@@ -99,7 +99,6 @@ export default function TripPlanner({
 
   return (
     <div className="planner-root">
-      <h2>Choose Route...</h2>
       <DndContext
         sensors={sensors}
         collisionDetection={closestCenter}

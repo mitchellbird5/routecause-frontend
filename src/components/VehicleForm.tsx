@@ -18,7 +18,6 @@ function VehicleForm() {
 
   return (
     <div className="vehicle-form-section">
-      <h2>Select Vehicle...</h2>
       <div className="vehicle-input-row">
         <input
           placeholder="Make"

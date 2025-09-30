@@ -25,12 +25,12 @@ export default function Home() {
       {/* Top panel: Select Vehicle + Choose Route */}
       <div className="top-panel">
         <div className="panel">
-          <h2>Select Vehicle</h2>
+          <h2>Select Vehicle...</h2>
           <VehicleForm />
         </div>
 
         <div className="panel">
-          <h2>Choose Route</h2>
+          <h2>Choose Route...</h2>
           <TripPlanner onTripPlanned={setTripResult} />
         </div>
       </div>
