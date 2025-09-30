@@ -1,8 +1,10 @@
+"use client";
 import { useState } from "react";
 import { fetchVehicles } from "../services/vehicleService";
 import { Vehicle } from "../types/vehicle.type";
+import { Builder } from "@builder.io/react";
 
-export default function VehicleForm() {
+function VehicleForm() {
   const [make, setMake] = useState("");
   const [model, setModel] = useState("");
   const [year, setYear] = useState("");
@@ -16,8 +18,7 @@ export default function VehicleForm() {
 
   return (
     <div className="vehicle-form-section">
-      <h2 className="section-title">Select Vehicle...</h2>
-
+      <h2>Select Vehicle...</h2>
       <div className="vehicle-input-row">
         <input
           placeholder="Make"
@@ -37,13 +38,8 @@ export default function VehicleForm() {
           onChange={(e) => setYear(e.target.value)}
           className="vehicle-input"
         />
-        <button className="vehicle-search-btn" onClick={searchVehicles}>
-          Search
-        </button>
+        <button className="vehicle-search-button" onClick={searchVehicles}>Search</button>
       </div>
-
-      <h3 className="subsection-title">Results:</h3>
-      {vehicles.length === 0 && <p className="muted-text">No vehicles found</p>}
       {vehicles.map((v) => (
         <div key={v.id} className="vehicle-list-item">
           <input
@@ -55,11 +51,16 @@ export default function VehicleForm() {
               setSelectedVehicleId(v.id);
               window.localStorage.setItem("selectedVehicle", JSON.stringify(v));
             }}
-            className="vehicle-radio"
           />
-          {v.make} | {v.model} | {v.model_year} | {v.transmission} | {v.fuel_type} | {v.cylinders} cyl | {v.engine_size}L
+          {v.make} | {v.model} | {v.model_year}
         </div>
       ))}
     </div>
   );
 }
+
+export default VehicleForm;
+
+Builder.registerComponent(VehicleForm, {
+  name: "Vehicle Form",
+});

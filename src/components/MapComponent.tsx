@@ -1,30 +1,35 @@
+"use client";
 import { useEffect } from "react";
 import { MapContainer, TileLayer, Polyline, useMap } from "react-leaflet";
+import { Builder } from "@builder.io/react";
 import "leaflet/dist/leaflet.css";
 
-type OsrmRoute = [number, number][];
+export type OsrmRoute = [number, number][];
+
+interface MapComponentProps {
+  routeCoords?: OsrmRoute;
+  height?: string;
+  width?: string;
+}
 
 function FitBounds({ coords }: { coords: OsrmRoute }) {
   const map = useMap();
-
   useEffect(() => {
     if (coords.length > 0) {
-      map.fitBounds(coords as any); // Leaflet expects LatLng tuples
+      map.fitBounds(coords as any);
     }
   }, [coords, map]);
-
   return null;
 }
 
-export default function MapComponent({ routeCoords }: { routeCoords: OsrmRoute }) {
+export default function MapComponent({
+  routeCoords = [],
+  height = "500px",
+  width = "100%",
+}: MapComponentProps) {
   return (
-    <MapContainer
-      style={{ height: "500px", width: "100%" }}
-      key={routeCoords.length} // Force remount when routeCoords changes
-    >
-      <TileLayer
-        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-      />
+    <MapContainer style={{ height, width }} key={routeCoords?.length ?? 0}>
+      <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
       {routeCoords.length > 0 && (
         <>
           <Polyline positions={routeCoords} pathOptions={{ color: "blue" }} />
@@ -34,3 +39,19 @@ export default function MapComponent({ routeCoords }: { routeCoords: OsrmRoute }
     </MapContainer>
   );
 }
+
+Builder.registerComponent(MapComponent, {
+  name: "Map Component",
+  inputs: [
+    {
+      name: "routeCoords",
+      type: "array",
+      subFields: [
+        { name: "0", type: "number" },
+        { name: "1", type: "number" },
+      ],
+    },
+    { name: "height", type: "string", defaultValue: "500px" },
+    { name: "width", type: "string", defaultValue: "100%" },
+  ],
+});

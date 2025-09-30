@@ -18,7 +18,7 @@
     "@dnd-kit/utilities": "^3.2.2",
     "react-leaflet": "^5.0.0",
     "leaflet": "^1.9.4",
-    "@measured/puck": "^0.20.2" 
+    "@builder.io/react": "^8.2.8"
   },
   "devDependencies": {
     "typescript": "^5",

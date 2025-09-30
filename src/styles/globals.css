@@ -1,112 +1,271 @@
-.trip-planner-container-dark {
-  background: #1e1e1e;
-  color: white;
-  padding: 20px;
-  font-family: Arial, sans-serif;
+/* =========================
+   THEME VARIABLES (DARK MODE DEFAULT)
+   ========================= */
+:root {
+  --color-bg: #1e1e1e;
+  --color-surface: #2a2a2a;
+  --color-surface-alt: #333333;
+  --color-text: #ffffff;
+  --color-border: #555555;
+
+  --color-accent: #0070f3;
+  --color-accent-hover: #005bb5;
+  --color-danger: #e63946;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+
+  --spacing-xs: 4px;
+  --spacing-sm: 6px;
+  --spacing-md: 10px;
+  --spacing-lg: 20px;
+
+  --font-base: Arial, sans-serif;
 }
 
-h1 {
+/* =========================
+   LIGHT THEME OVERRIDES
+   ========================= */
+body.theme-light {
+  --color-bg: #f9f9f9;
+  --color-surface: #ffffff;
+  --color-surface-alt: #f1f1f1;
+  --color-text: #1e1e1e;
+  --color-border: #cccccc;
+
+  --color-accent: #0066cc;
+  --color-accent-hover: #004b99;
+  --color-danger: #c1121f;
+}
+
+/* =========================
+   GLOBAL STYLES
+   ========================= */
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-base);
+  margin: 0;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  margin: 0 0 var(--spacing-md) 0;
+}
+
+h1.page-title {
   text-align: center;
+  font-size: 2rem;
+  margin-bottom: var(--spacing-lg);
 }
 
-.planner-root {
-  padding: 10px;
-  background: #2a2a2a;
-  border-radius: 8px;
+/* =========================
+   INPUT STYLE
+   ========================= */
+input {
+  padding: var(--spacing-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-alt);
+  color: var(--color-text);
+  font-size: 1rem;
+  transition: border-color 0.2s ease, background 0.3s ease;
 }
 
+input:focus {
+  border-color: var(--color-accent);
+  outline: none;
+  background: var(--color-bg);
+}
+
+/* =========================
+   BUTTON STYLE
+   ========================= */
+.button,
+.vehicle-search-button,
+.route-button {
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: var(--color-accent);
+  color: var(--color-text);
+  border: none;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font-weight: bold;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.button:hover,
+.vehicle-search-button:hover,
+.route-button:hover {
+  background: var(--color-accent-hover);
+  transform: translateY(-1px);
+}
+
+.button,
+.vehicle-search-button,
+.route-button,
+.license-button,
+.theme-toggle-button {
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: var(--color-accent);
+  color: var(--color-text);
+  border: none;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font-weight: bold;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.button:hover,
+.vehicle-search-button:hover,
+.route-button:hover,
+.license-button:hover,
+.theme-toggle-button:hover {
+  background: var(--color-accent-hover);
+  transform: translateY(-1px);
+}
+
+
+/* =========================
+   SORTABLE ITEM STYLE
+   ========================= */
 .sortable-row {
   display: flex;
   align-items: center;
-  margin-bottom: 8px;
-  background: #333;
-  padding: 8px;
-  border-radius: 5px;
-}
-
-.sortable-grip {
-  cursor: grab;
-  margin-right: 8px;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-sm);
 }
 
 .sortable-input {
   flex: 1;
-  padding: 6px;
-  border: none;
-  border-radius: 4px;
+}
+
+.sortable-grip {
+  cursor: grab;
 }
 
 .sortable-remove-btn {
-  background: transparent;
-  border: none;
-  color: red;
-  cursor: pointer;
-  margin-left: 8px;
-}
-
-.planner-actions {
-  margin-top: 10px;
-}
-
-.planner-action-btn {
-  padding: 8px 12px;
-  margin-right: 10px;
-  background: #0070f3;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
+  background: var(--color-danger);
   color: white;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: var(--spacing-xs) var(--spacing-sm);
+  cursor: pointer;
 }
 
-.planner-action-btn:hover {
-  background: #005bb5;
-}
-
-.trip-planner-container-dark {
-  background: #1e1e1e;
-  color: white;
-  padding: 20px;
-  font-family: Arial, sans-serif;
-}
-
-.page-title {
-  text-align: center;
-  font-size: 2rem;
-  margin-bottom: 20px;
-}
-
-.columns {
+/* =========================
+   VEHICLE FORM STYLE
+   ========================= */
+.vehicle-form-section {
   display: flex;
-  gap: 20px;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.vehicle-input-row {
+  display: flex;
+  gap: var(--spacing-sm);
   flex-wrap: wrap;
 }
 
-.column {
+.vehicle-input {
   flex: 1;
-  min-width: 300px;
 }
 
+/* =========================
+   HEADER BUTTON GROUP
+   ========================= */
+.header-buttons {
+  display: flex;
+  gap: var(--spacing-sm);
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
+/* =========================
+   LAYOUT
+   ========================= */
+.top-panel {
+  display: flex;
+  gap: var(--spacing-md); 
+  margin-bottom: var(--spacing-md);
+  flex-wrap: wrap;
+}
+
+.panel {
+  flex: 1 1 calc(50% - var(--spacing-md));
+  padding: var(--spacing-md);
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  box-sizing: border-box;
+}
+
+/* =========================
+   MAP SECTION
+   ========================= */
+.map-section {
+  height: 500px;
+  margin-top: var(--spacing-lg);
+}
+
+/* =========================
+   RESULTS SECTION
+   ========================= */
 .results-section {
-  margin-top: 30px;
+  margin-top: var(--spacing-lg);
+  padding: var(--spacing-md);
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
 }
 
 .results-title {
   font-size: 1.5rem;
-  margin-bottom: 10px;
+  margin-bottom: var(--spacing-md);
 }
 
 .results-table {
   width: 100%;
   border-collapse: collapse;
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
 }
 
 .results-table th,
 .results-table td {
-  border: 1px solid #555;
-  padding: 8px;
+  border: 1px solid var(--color-border);
+  padding: var(--spacing-sm);
   text-align: left;
 }
 
 .results-table th {
-  background: #333;
+  background: var(--color-surface-alt);
+}
+
+/* =========================
+   RESPONSIVE BREAKPOINTS
+   ========================= */
+@media (max-width: 1024px) {
+  .panel {
+    flex: 1 1 100%;
+  }
+}
+
+@media (max-width: 600px) {
+  h1.page-title {
+    font-size: 1.5rem;
+  }
+
+  .header-buttons {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .top-panel {
+    flex-direction: column;
+  }
+
+  .panel {
+    flex: 1 1 100%;
+  }
 }

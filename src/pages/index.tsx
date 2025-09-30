@@ -1,67 +1,64 @@
-import VehicleForm from "../components/VehicleForm";
-import dynamic from "next/dynamic";
-import { TripResult } from "../components/TripPlanner";
-import { useState } from "react";
-import License from "../components/License";
+"use client";
 
-const TripPlanner = dynamic(
-  () => import("../components/TripPlanner"),
-  { ssr: false }
-);
-const DynamicMap = dynamic(
-  () => import("../components/MapComponent"),
-  { ssr: false }
-);
+import dynamic from "next/dynamic";
+import { useState } from "react";
+import VehicleForm from "../components/VehicleForm";
+import License from "../components/License";
+import ThemeToggle from "../components/ThemeToggle";
+import { TripResult } from "../components/TripPlanner";
+
+// Load TripPlanner + Map dynamically
+const TripPlanner = dynamic(() => import("../components/TripPlanner"), { ssr: false });
+const DynamicMap = dynamic(() => import("../components/MapComponent"), { ssr: false });
 
 export default function Home() {
   const [tripResult, setTripResult] = useState<TripResult | null>(null);
-  const [routeCoords, setRouteCoords] = useState<[number, number][]>([]);
 
   return (
     <div className="trip-planner-container-dark">
-      <h1 className="page-title">Trip Planner</h1>
-      <License />
+      {/* Header with buttons */}
+      <header className="header-buttons">
+        <ThemeToggle />
+        <License />
+      </header>
 
-      <div className="columns">
-        <div className="column">
+      {/* Top panel: Select Vehicle + Choose Route */}
+      <div className="top-panel">
+        <div className="panel">
+          <h2>Select Vehicle</h2>
           <VehicleForm />
         </div>
-        <div className="column">
-          <TripPlanner
-            setTripResult={setTripResult}
-            setRouteCoords={setRouteCoords}
-          />
+
+        <div className="panel">
+          <h2>Choose Route</h2>
+          <TripPlanner onTripPlanned={setTripResult} />
         </div>
       </div>
 
+      {/* Results section */}
       {tripResult && (
         <div className="results-section">
           <h2 className="results-title">Trip Results</h2>
           <table className="results-table">
             <thead>
               <tr>
-                {Object.keys(tripResult).map((key) => (
-                  <th key={key}>{key}</th>
-                ))}
+                <th>Distance (km)</th>
+                <th>Duration (min)</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                {Object.values(tripResult).map((val, i) => (
-                  <td key={i}>
-                    {typeof val === "object"
-                      ? JSON.stringify(val)
-                      : val}
-                  </td>
-                ))}
+                <td>{tripResult.distance.toFixed(2)}</td>
+                <td>{tripResult.duration.toFixed(1)}</td>
               </tr>
             </tbody>
           </table>
         </div>
       )}
 
-      <div className="map-area">
-        <DynamicMap routeCoords={routeCoords} />
+      {/* Map section */}
+      <div className="map-section">
+        <DynamicMap routeCoords={tripResult?.route || []} />
       </div>
     </div>
   );
