@@ -11,47 +11,21 @@ import {
 import {
   arrayMove,
   SortableContext,
-  useSortable,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import { Builder } from "@builder.io/react";
+import { Vehicle } from "../types/vehicle.type";
+import { SortableItem } from "./SortableItem";
 
 export type TripResult = { [key: string]: any; route?: [number, number][] };
 
 export interface TripPlannerProps {
+  selectedVehicle?: Vehicle;
   onTripPlanned?: (result: TripResult) => void;
   onRouteChange?: (coords: [number, number][]) => void;
 }
 
-function SortableItem({
-  id,
-  value,
-  onChange,
-  onRemove,
-}: {
-  id: string;
-  value: string;
-  onChange: (val: string) => void;
-  onRemove: () => void;
-}) {
-  const { attributes, listeners, setNodeRef } = useSortable({ id });
-  return (
-    <div ref={setNodeRef} className="sortable-row" {...attributes}>
-      <span {...listeners} className="sortable-grip">☰</span>
-      <input
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder="Enter location"
-        className="sortable-input"
-      />
-      <button type="button" onClick={onRemove} className="sortable-remove-btn">
-        ✕
-      </button>
-    </div>
-  );
-}
-
 export default function TripPlanner({
+  selectedVehicle,
   onTripPlanned,
   onRouteChange,
 }: TripPlannerProps) {
@@ -67,8 +41,13 @@ export default function TripPlanner({
       locations[locations.length - 1],
     ]);
 
-  const removeStop = (i: number) =>
+  const removeStop = (i: number) => {
+    if (locations.length <= 2) {
+      alert("Start and End point required.");
+      return;
+    }
     setLocations((prev) => prev.filter((_, idx) => idx !== i));
+  };
 
   const updateLocation = (i: number, val: string) =>
     setLocations((prev) => prev.map((loc, idx) => (idx === i ? val : loc)));
@@ -83,11 +62,23 @@ export default function TripPlanner({
   };
 
   const planTrip = async () => {
+    if (!selectedVehicle) {
+      alert("Please select a vehicle before planning a trip.");
+      return;
+    }
+
     try {
       const res = await fetch(`/api/trip`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ locations, overview: "full" }),
+        body: JSON.stringify({
+          locations,
+          overview: "full",
+          make: selectedVehicle.make,
+          model: selectedVehicle.model,
+          model_year: selectedVehicle.model_year,
+          vehicle_id: selectedVehicle.id,
+        }),
       });
       const data: TripResult = await res.json();
       onTripPlanned?.(data);
@@ -98,7 +89,7 @@ export default function TripPlanner({
   };
 
   return (
-    <div className="planner-root">
+    <div className="sortable-row input-column">
       <DndContext
         sensors={sensors}
         collisionDetection={closestCenter}
@@ -119,18 +110,11 @@ export default function TripPlanner({
           ))}
         </SortableContext>
       </DndContext>
+
       <div className="planner-actions">
-        <button className="route-button" onClick={addStop}>+ Add Stop</button>
-        <button className="route-button" onClick={planTrip}>Plan Trip</button>
+        <button onClick={addStop} className="route-button">+ Add Stop</button>
+        <button onClick={planTrip} className="route-button">Plan Trip</button>
       </div>
     </div>
   );
 }
-
-Builder.registerComponent(TripPlanner, {
-  name: "Trip Planner",
-  inputs: [
-    { name: "onTripPlanned", type: "event" },
-    { name: "onRouteChange", type: "event" },
-  ],
-});

@@ -27,7 +27,7 @@ export default function ThemeToggle() {
 
   return (
     <button onClick={toggleTheme} className="button theme-toggle-button">
-      {isLight ? "🌙 Dark Mode" : "☀️ Light Mode"}
+      {isLight ? "Dark Mode" : "Light Mode"}
     </button>
   );
 }

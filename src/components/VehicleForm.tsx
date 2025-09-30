@@ -4,7 +4,11 @@ import { fetchVehicles } from "../services/vehicleService";
 import { Vehicle } from "../types/vehicle.type";
 import { Builder } from "@builder.io/react";
 
-function VehicleForm() {
+export interface VehicleFormProps {
+  onVehicleSelect?: (vehicle: Vehicle) => void;
+}
+
+function VehicleForm({ onVehicleSelect }: VehicleFormProps) {
   const [make, setMake] = useState("");
   const [model, setModel] = useState("");
   const [year, setYear] = useState("");
@@ -16,29 +20,37 @@ function VehicleForm() {
     setVehicles(results);
   };
 
+  const handleSelectVehicle = (vehicle: Vehicle) => {
+    setSelectedVehicleId(vehicle.id);
+    onVehicleSelect?.(vehicle);
+  };
+
   return (
     <div className="vehicle-form-section">
-      <div className="vehicle-input-row">
+      <div className="input-column">
         <input
           placeholder="Make"
           value={make}
           onChange={(e) => setMake(e.target.value)}
-          className="vehicle-input"
+          className="vehicle-input standard-input"
         />
         <input
           placeholder="Model"
           value={model}
           onChange={(e) => setModel(e.target.value)}
-          className="vehicle-input"
+          className="vehicle-input standard-input"
         />
         <input
           placeholder="Year"
           value={year}
           onChange={(e) => setYear(e.target.value)}
-          className="vehicle-input"
+          className="vehicle-input standard-input"
         />
-        <button className="vehicle-search-button" onClick={searchVehicles}>Search</button>
+        <button className="vehicle-search-button" onClick={searchVehicles}>
+          Search
+        </button>
       </div>
+
       {vehicles.map((v) => (
         <div key={v.id} className="vehicle-list-item">
           <input
@@ -46,10 +58,7 @@ function VehicleForm() {
             name="vehicle"
             value={v.id}
             checked={selectedVehicleId === v.id}
-            onChange={() => {
-              setSelectedVehicleId(v.id);
-              window.localStorage.setItem("selectedVehicle", JSON.stringify(v));
-            }}
+            onChange={() => handleSelectVehicle(v)}
           />
           {v.make} | {v.model} | {v.model_year}
         </div>
@@ -62,4 +71,7 @@ export default VehicleForm;
 
 Builder.registerComponent(VehicleForm, {
   name: "Vehicle Form",
+  inputs: [
+    { name: "onVehicleSelect", type: "event" }
+  ],
 });

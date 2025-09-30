@@ -24,7 +24,7 @@ function LicenseTab({ buttonLabel = "License" }: { buttonLabel?: string }) {
           >
             <button
               onClick={() => setIsVisible(false)}
-              className="button planner-action-btn"
+              className="button license-close-button"
             >
               ✕
             </button>
@@ -41,75 +41,44 @@ function LicenseTab({ buttonLabel = "License" }: { buttonLabel?: string }) {
               <li><em>Fuel Consumption Ratings (2015–2024)</em> (updated July 24, 2025)</li>
             </ul>
 
-            <a
-              href="https://open.canada.ca/data/en/dataset/98f1a129-f628-4ce4-b24d-6f16bf24dd64/resource/42495676-28b7-40f3-b0e0-3d7fe005ca56"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
+            <a href="https://open.canada.ca/data/en/dataset/98f1a129-f628-4ce4-b24d-6f16bf24dd64/resource/42495676-28b7-40f3-b0e0-3d7fe005ca56" target="_blank" rel="noopener noreferrer">
               Dataset Link (1995–2014)
             </a>
             <br />
-            <a
-              href="https://open.canada.ca/data/en/dataset/98f1a129-f628-4ce4-b24d-6f16bf24dd64/resource/505e609e-624c-443f-9155-97431e5e3732"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
+            <a href="https://open.canada.ca/data/en/dataset/98f1a129-f628-4ce4-b24d-6f16bf24dd64/resource/505e609e-624c-443f-9155-97431e5e3732" target="_blank" rel="noopener noreferrer">
               Dataset Link (2015–2024)
             </a>
 
             <h4>Routing Data</h4>
             <p>
               Provided by the{" "}
-              <a
-                href="https://project-osrm.org/"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
+              <a href="https://project-osrm.org/" target="_blank" rel="noopener noreferrer">
                 Open Source Routing Machine (OSRM)
-              </a>
-              .
+              </a>.
             </p>
 
             <h4>Map Data</h4>
             <p>
               Sourced from{" "}
-              <a
-                href="https://openstreetmap.org/copyright"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
+              <a href="https://openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">
                 OpenStreetMap (OSM)
               </a>{" "}
               and{" "}
-              <a
-                href="https://nominatim.openstreetmap.org/ui/about.html"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
+              <a href="https://nominatim.openstreetmap.org/ui/about.html" target="_blank" rel="noopener noreferrer">
                 Nominatim
-              </a>
-              . Licensed under the{" "}
-              <a
-                href="https://opendatacommons.org/licenses/odbl/1-0/"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
+              </a>.
+              Licensed under the{" "}
+              <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener noreferrer">
                 ODbL v1.0
-              </a>
-              .
+              </a>.
             </p>
 
             <h4>OSM Data Sources</h4>
             <p>
               Files sourced from{" "}
-              <a
-                href="https://www.geofabrik.de/geofabrik/index.html"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
+              <a href="https://www.geofabrik.de/geofabrik/index.html" target="_blank" rel="noopener noreferrer">
                 Geofabrik
-              </a>
-              .
+              </a>.
             </p>
           </div>
         </div>

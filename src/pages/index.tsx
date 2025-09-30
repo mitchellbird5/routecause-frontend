@@ -6,17 +6,19 @@ import VehicleForm from "../components/VehicleForm";
 import License from "../components/License";
 import ThemeToggle from "../components/ThemeToggle";
 import { TripResult } from "../components/TripPlanner";
+import { Vehicle } from "../types/vehicle.type";
 
-// Load TripPlanner + Map dynamically
 const TripPlanner = dynamic(() => import("../components/TripPlanner"), { ssr: false });
 const DynamicMap = dynamic(() => import("../components/MapComponent"), { ssr: false });
 
 export default function Home() {
   const [tripResult, setTripResult] = useState<TripResult | null>(null);
+  const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | undefined>(undefined);
+
+  console.log("tripResult:", tripResult);
 
   return (
     <div className="trip-planner-container-dark">
-      {/* Sticky Header bar */}
       <header className="header-bar">
         <div className="header-title">
           <h2>EcoTravel</h2>
@@ -27,41 +29,47 @@ export default function Home() {
         </div>
       </header>
 
-      {/* Top panel: Select Vehicle + Choose Route */}
       <div className="top-panel">
         <div className="panel">
           <h2>Select Vehicle...</h2>
-          <VehicleForm />
+          <VehicleForm onVehicleSelect={setSelectedVehicle} />
         </div>
 
         <div className="panel">
           <h2>Choose Route...</h2>
-          <TripPlanner onTripPlanned={setTripResult} />
+          <TripPlanner
+            selectedVehicle={selectedVehicle}
+            onTripPlanned={setTripResult}
+          />
         </div>
       </div>
 
-      {/* Results section */}
-      {tripResult && (
-        <div className="results-section">
-          <h2 className="results-title">Trip Results</h2>
-          <table className="results-table">
-            <thead>
-              <tr>
-                <th>Distance (km)</th>
-                <th>Duration (min)</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>{tripResult.distance.toFixed(2)}</td>
-                <td>{tripResult.duration.toFixed(1)}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      )}
+      {/* RESULTS */}
+      <div className="results-section">
+        <h2 className="results-title">Trip Results</h2>
+        <table className="results-table">
+          <thead>
+            <tr>
+              <th>Distance (km)</th>
+              <th>Hours</th>
+              <th>Minutes</th>
+              <th>Fuel Used (L)</th>
+              <th>CO₂ Emissions (kg)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>{tripResult?.distance_km?.toFixed(2) ?? "-"}</td>
+              <td>{tripResult?.hours ?? "-"}</td>
+              <td>{tripResult?.minutes ?? "-"}</td>
+              <td>{tripResult?.fuel_used_l?.toFixed(2) ?? "-"}</td>
+              <td>{tripResult?.co2_kg?.toFixed(2) ?? "-"}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
 
-      {/* Map section */}
+
       <div className="map-section">
         <DynamicMap routeCoords={tripResult?.route || []} />
       </div>
