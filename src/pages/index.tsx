@@ -16,10 +16,15 @@ export default function Home() {
 
   return (
     <div className="trip-planner-container-dark">
-      {/* Header with buttons */}
-      <header className="header-buttons">
-        <ThemeToggle />
-        <License />
+      {/* Sticky Header bar */}
+      <header className="header-bar">
+        <div className="header-title">
+          <h2>EcoTravel</h2>
+        </div>
+        <div className="header-buttons">
+          <ThemeToggle />
+          <License />
+        </div>
       </header>
 
       {/* Top panel: Select Vehicle + Choose Route */}
