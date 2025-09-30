@@ -15,17 +15,37 @@ export default function VehicleForm() {
   };
 
   return (
-    <div>
-      <h2>Step 1: Search Vehicles</h2>
-      <input placeholder="Make" value={make} onChange={(e) => setMake(e.target.value)} />
-      <input placeholder="Model" value={model} onChange={(e) => setModel(e.target.value)} />
-      <input placeholder="Year" value={year} onChange={(e) => setYear(e.target.value)} />
-      <button onClick={searchVehicles}>Search</button>
+    <div className="vehicle-form-section">
+      <h2 className="section-title">Select Vehicle...</h2>
 
-      <h3>Results:</h3>
-      {vehicles.length === 0 && <p>No vehicles found</p>}
+      <div className="vehicle-input-row">
+        <input
+          placeholder="Make"
+          value={make}
+          onChange={(e) => setMake(e.target.value)}
+          className="vehicle-input"
+        />
+        <input
+          placeholder="Model"
+          value={model}
+          onChange={(e) => setModel(e.target.value)}
+          className="vehicle-input"
+        />
+        <input
+          placeholder="Year"
+          value={year}
+          onChange={(e) => setYear(e.target.value)}
+          className="vehicle-input"
+        />
+        <button className="vehicle-search-btn" onClick={searchVehicles}>
+          Search
+        </button>
+      </div>
+
+      <h3 className="subsection-title">Results:</h3>
+      {vehicles.length === 0 && <p className="muted-text">No vehicles found</p>}
       {vehicles.map((v) => (
-        <div key={v.id}>
+        <div key={v.id} className="vehicle-list-item">
           <input
             type="radio"
             name="vehicle"
@@ -35,6 +55,7 @@ export default function VehicleForm() {
               setSelectedVehicleId(v.id);
               window.localStorage.setItem("selectedVehicle", JSON.stringify(v));
             }}
+            className="vehicle-radio"
           />
           {v.make} | {v.model} | {v.model_year} | {v.transmission} | {v.fuel_type} | {v.cylinders} cyl | {v.engine_size}L
         </div>

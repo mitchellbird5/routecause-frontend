@@ -6,25 +6,10 @@ export default function LicenseTab() {
   return (
     <>
       {/* License Button */}
-      <div
-        style={{
-          position: "fixed",
-          top: "10px",
-          right: "10px",
-          zIndex: 1000,
-        }}
-      >
+      <div className="license-button-container">
         <button
           onClick={() => setIsVisible(true)}
-          style={{
-            background: "#007bff",
-            color: "white",
-            padding: "10px 14px",
-            border: "none",
-            borderRadius: "4px",
-            cursor: "pointer",
-            fontWeight: "bold",
-          }}
+          className="license-action-button"
         >
           License
         </button>
@@ -32,47 +17,16 @@ export default function LicenseTab() {
 
       {/* Modal Overlay */}
       {isVisible && (
-        <div
-          style={{
-            position: "fixed",
-            top: 0,
-            left: 0,
-            width: "100vw",
-            height: "100vh",
-            background: "rgba(0,0,0,0.5)",
-            zIndex: 1001,
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center",
-          }}
-          onClick={() => setIsVisible(false)}
-        >
+        <div className="license-overlay" onClick={() => setIsVisible(false)}>
           {/* Modal Box */}
           <div
-            style={{
-              background: "white",
-              padding: "20px",
-              borderRadius: "8px",
-              maxWidth: "900px",
-              maxHeight: "80vh",
-              overflowY: "auto",
-              boxShadow: "0 4px 12px rgba(0,0,0,0.3)",
-              position: "relative",
-            }}
-            onClick={(e) => e.stopPropagation()} // prevent closing when clicking inside modal
+            className="license-modal-panel"
+            onClick={(e) => e.stopPropagation()}
           >
             {/* Close Button */}
             <button
               onClick={() => setIsVisible(false)}
-              style={{
-                position: "absolute",
-                top: "10px",
-                right: "10px",
-                background: "transparent",
-                border: "none",
-                fontSize: "20px",
-                cursor: "pointer",
-              }}
+              className="license-close-button"
             >
               ✕
             </button>
