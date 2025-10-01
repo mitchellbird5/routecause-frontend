@@ -1,36 +1,77 @@
 /* =========================
-   PANEL LAYOUT FOR VEHICLE & ROUTE
+   MAIN PANEL LAYOUT
    ========================= */
-.page-container {
+.main-panel {
   display: flex;
   gap: var(--spacing-lg);
   flex-wrap: wrap;
-}
-
-.panel {
-  flex: 1 1 calc(50% - var(--spacing-md));
-  padding: var(--spacing-md);
-  background: var(--color-surface);
-  border-radius: var(--radius-md);
+  margin-top: var(--spacing-lg);
+  padding: var(--spacing-lg) var(--spacing-lg) 0 var(--spacing-lg); /* remove bottom padding */
   box-sizing: border-box;
 }
 
-/* =========================
-   LAYOUT
-   ========================= */
-.top-panel {
+/* Left side: vertical split */
+.left-panel {
   display: flex;
-  gap: var(--spacing-md);
-  margin-bottom: var(--spacing-md);
-  flex-wrap: wrap;
+  flex-direction: column;
+  flex: 1;
+  gap: var(--spacing-lg);
+  padding: 0;
+  box-sizing: border-box;
 }
 
-/* =========================
-   PANEL LAYOUT FOR MAP
-   ========================= */
+.select-vehicle-panel,
+.choose-route-panel {
+  flex: 1;
+  padding: var(--spacing-lg);
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  box-shadow: 0px 2px 8px rgba(0,0,0,0.1);
+  box-sizing: border-box;
+  overflow: auto;
+}
 
 .map-panel {
+  flex: 1;
   display: flex;
-  justify-content: center; /* center horizontally */
-  margin-top: var(--spacing-lg);
+  flex-direction: column;
+  padding: var(--spacing-lg);
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  box-shadow: 0px 2px 8px rgba(0,0,0,0.1);
+  box-sizing: border-box;
+  min-height: 0;
+}
+
+.map-section {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+}
+
+.map-section > .leaflet-container {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-md);
+}
+
+/* RESULTS SECTION */
+.results-section {
+  margin-top: var(--spacing-lg); /* match the gap used in main-panel */
+  padding: var(--spacing-lg);
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  box-shadow: 0px 2px 8px rgba(0,0,0,0.1);
+  box-sizing: border-box;
+
+  width: calc(100% - (var(--spacing-lg) * 2));
+  margin-left: var(--spacing-lg);
+  margin-right: var(--spacing-lg);
+}
+
+/* RESPONSIVE */
+@media (max-width: 1024px) {
+  .panel {
+    flex: 1 1 100%;
+  }
 }

@@ -15,8 +15,6 @@ export default function Home() {
   const [tripResult, setTripResult] = useState<TripResult | null>(null);
   const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | undefined>(undefined);
 
-  console.log("tripResult:", tripResult);
-
   return (
     <div className="trip-planner-container-dark">
       <header className="header-bar">
@@ -29,22 +27,29 @@ export default function Home() {
         </div>
       </header>
 
-      <div className="top-panel">
-        <div className="panel">
-          <h2>Select Vehicle...</h2>
-          <VehicleForm onVehicleSelect={setSelectedVehicle} />
+      <div className="main-panel">
+        <div className="left-panel">
+          <div className="panel select-vehicle-panel">
+            <h2>Select Vehicle...</h2>
+            <VehicleForm onVehicleSelect={setSelectedVehicle} />
+          </div>
+
+          <div className="panel choose-route-panel">
+            <h2>Choose Route...</h2>
+            <TripPlanner
+              selectedVehicle={selectedVehicle}
+              onTripPlanned={setTripResult}
+            />
+          </div>
         </div>
 
-        <div className="panel">
-          <h2>Choose Route...</h2>
-          <TripPlanner
-            selectedVehicle={selectedVehicle}
-            onTripPlanned={setTripResult}
-          />
+        <div className="panel map-panel">
+          <div className="map-section">
+            <DynamicMap routeCoords={tripResult?.route || []} />
+          </div>
         </div>
       </div>
 
-      {/* RESULTS */}
       <div className="results-section">
         <h2 className="results-title">Trip Results</h2>
         <table className="results-table">
@@ -67,13 +72,6 @@ export default function Home() {
             </tr>
           </tbody>
         </table>
-      </div>
-
-      {/* MAP PANEL */}
-      <div className="map-panel">
-        <div className="map-section">
-          <DynamicMap routeCoords={tripResult?.route || []} />
-        </div>
       </div>
     </div>
   );
