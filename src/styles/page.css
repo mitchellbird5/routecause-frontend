@@ -1,0 +1,26 @@
+/* =========================
+   PANEL LAYOUT FOR VEHICLE & ROUTE
+   ========================= */
+.page-container {
+  display: flex;
+  gap: var(--spacing-lg);
+  flex-wrap: wrap;
+}
+
+.panel {
+  flex: 1 1 calc(50% - var(--spacing-md));
+  padding: var(--spacing-md);
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  box-sizing: border-box;
+}
+
+/* =========================
+   LAYOUT
+   ========================= */
+.top-panel {
+  display: flex;
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-md);
+  flex-wrap: wrap;
+}

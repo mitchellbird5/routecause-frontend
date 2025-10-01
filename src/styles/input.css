@@ -1,0 +1,49 @@
+/* =========================
+   INPUT STYLE
+   ========================= */
+input {
+  padding: var(--spacing-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-alt);
+  color: var(--color-text);
+  font-size: 1rem;
+  transition: border-color 0.2s ease, background 0.3s ease;
+}
+
+input:focus {
+  border-color: var(--color-accent);
+  outline: none;
+  background: var(--color-bg);
+}
+
+/* =========================
+   INPUT COLUMNS
+   ========================= */
+.input-column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+/* =========================
+   STANDARD INPUT STYLE
+   ========================= */
+.standard-input {
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-alt);
+  color: var(--color-text);
+  font-size: 1rem;
+  height: 36px;
+  width: 100%;
+  box-sizing: border-box;
+  transition: border-color 0.2s ease, background 0.3s ease;
+}
+
+.standard-input:focus {
+  border-color: var(--color-accent);
+  outline: none;
+  background: var(--color-bg);
+}

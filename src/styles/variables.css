@@ -1,0 +1,48 @@
+:root {
+  /* THEME COLORS (DARK MODE DEFAULT) */
+  --color-bg: #1e1e1e;
+  --color-surface: #2a2a2a;
+  --color-surface-alt: #333333;
+  --color-text: #ffffff;
+  --color-border: #555555;
+
+  --color-accent: #0070f3;
+  --color-accent-hover: #005bb5;
+  --color-danger: #e63946;
+
+  /* BORDER RADII */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+
+  /* SPACING */
+  --spacing-xs: 4px;
+  --spacing-sm: 6px;
+  --spacing-md: 10px;
+  --spacing-lg: 20px;
+
+  /* FONT */
+  --font-base: Arial, sans-serif;
+
+  /* BUTTON STYLES */
+  --button-text-color: #ffffff;
+  --button-height: 35px;
+  --button-padding-vertical: 8px;
+  --button-padding-horizontal: 16px;
+  --button-text-color-light: #1e1e1e;
+  --button-font-size: 1rem;
+}
+
+/* LIGHT THEME OVERRIDES */
+body.theme-light {
+  --color-bg: #f9f9f9;
+  --color-surface: #ffffff;
+  --color-surface-alt: #f1f1f1;
+  --color-text: #1e1e1e;
+  --color-border: #cccccc;
+
+  --color-accent: #0066cc;
+  --color-accent-hover: #004b99;
+  --color-danger: #c1121f;
+
+  --button-text-color: #ffffff;
+}

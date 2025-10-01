@@ -1,0 +1,50 @@
+/* =========================
+   MAP SECTION
+   ========================= */
+.map-section {
+  height: 500px;
+  margin-top: var(--spacing-lg);
+}
+
+/* =========================
+   RESULTS SECTION
+   ========================= */
+.results-section {
+  margin-top: var(--spacing-lg);
+  padding: var(--spacing-md);
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+}
+
+/* =========================
+   RESULTS TABLE STYLE
+   ========================= */
+.results-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+.results-table th,
+.results-table td {
+  border: 1px solid var(--color-border);
+  padding: var(--spacing-sm);
+  text-align: center;
+  font-size: 0.95rem;
+}
+
+.results-table th {
+  background: var(--color-surface-alt);
+  font-weight: bold;
+}
+
+.results-table tbody tr:nth-child(even) {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+body.theme-light .results-table tbody tr:nth-child(even) {
+  background: rgba(0, 0, 0, 0.03);
+}
