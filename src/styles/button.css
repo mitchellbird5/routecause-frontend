@@ -20,6 +20,7 @@
   font-size: var(--button-font-size);
   box-sizing: border-box;
   transition: background 0.2s ease, transform 0.2s ease, color 0.2s ease;
+  gap: var(--form-element-gap); /* ensures consistent spacing inside button content */
 }
 
 .button:hover,
@@ -30,3 +31,4 @@
   background: var(--color-accent-hover);
   transform: translateY(-1px);
 }
+

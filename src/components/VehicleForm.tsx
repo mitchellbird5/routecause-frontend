@@ -40,8 +40,8 @@ function VehicleForm({ onVehicleSelect }: VehicleFormProps) {
   );
 
   return (
-    <div className="vehicle-form-section">
-      <div className="vehicle-input-row">
+    <div className="vehicle-form-section form-group">
+      <div className="vehicle-input-row form-row">
         <input
           placeholder="Make"
           value={make}
@@ -60,14 +60,17 @@ function VehicleForm({ onVehicleSelect }: VehicleFormProps) {
           onChange={(e) => setYear(e.target.value)}
           className="vehicle-input standard-input"
         />
-        <button className="vehicle-search-button" onClick={searchVehicles}>
+      </div>
+
+      <div className="form-button-group">
+        <button className="vehicle-search-button button" onClick={searchVehicles}>
           Search Vehicles
         </button>
       </div>
 
       {showModal && (
         <div className="vehicle-overlay">
-          <div className="vehicle-modal-panel">
+          <div className="vehicle-modal-panel form-group">
             <button className="vehicle-close-button" onClick={() => setShowModal(false)}>
               ✕
             </button>
@@ -109,7 +112,7 @@ function VehicleForm({ onVehicleSelect }: VehicleFormProps) {
               )}
             </div>
 
-            <div className="vehicle-confirm-button">
+            <div className="form-button-group">
               <button
                 className="button"
                 onClick={() => {
@@ -123,7 +126,6 @@ function VehicleForm({ onVehicleSelect }: VehicleFormProps) {
                 Confirm
               </button>
             </div>
-
           </div>
         </div>
       )}

@@ -1,11 +1,10 @@
 @import './variables.css';
 @import './button.css';
 @import './header.css';
-@import './input.css';
+@import './inputs.css';
 @import './license.css';
 @import './outputs.css';
 @import './page.css';
-@import './route.css';
 @import './vehicle.css';
 
 /* GLOBAL STYLES */

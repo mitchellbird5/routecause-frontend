@@ -32,7 +32,7 @@ function InitialView({ center }: { center: [number, number] }) {
 
 export default function MapComponent({
   routeCoords = [],
-  height = "500px",
+  height = "100%",
   width = "100%",
 }: MapComponentProps) {
   return (

@@ -16,9 +16,14 @@
 
   /* SPACING */
   --spacing-xs: 4px;
-  --spacing-sm: 6px;
+  --spacing-sm: 6px;  /* used for element gaps */
   --spacing-md: 10px;
   --spacing-lg: 20px;
+
+  /* PANEL SPLIT SIZES */
+  --left-panel-width: 40%;   /* left column (vehicle + route) */
+  --map-panel-width: 60%;    /* right column (map) */
+  --panel-height: 600px;     /* 🔧 adjustable shared height */
 
   /* FONT */
   --font-base: Arial, sans-serif;
@@ -29,6 +34,9 @@
   --button-padding-vertical: 8px;
   --button-padding-horizontal: 16px;
   --button-font-size: 1rem;
+
+  /* FORM ELEMENT SPACING */
+  --form-element-gap: var(--spacing-sm); /* consistent gap for inputs/buttons */
 }
 
 /* LIGHT THEME OVERRIDES */
@@ -44,6 +52,6 @@ body.theme-light {
   --color-danger: #dc3545;           /* Red */
   --color-danger-hover: #a71d2a;     /* Dark Red */
 
-  --button-text-color: #ffffff;      /* White for contrast */
+  --button-text-color: #ffffff;      
   --button-text-color-secondary: #1e1e1e;
 }

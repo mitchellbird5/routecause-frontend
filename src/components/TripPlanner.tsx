@@ -89,32 +89,39 @@ export default function TripPlanner({
   };
 
   return (
-    <div className="sortable-row input-column">
-      <DndContext
-        sensors={sensors}
-        collisionDetection={closestCenter}
-        onDragEnd={handleDragEnd}
-      >
-        <SortableContext
-          items={locations.map((_, i) => i.toString())}
-          strategy={verticalListSortingStrategy}
+    <>
+      <div className="input-column">
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          onDragEnd={handleDragEnd}
         >
-          {locations.map((loc, i) => (
-            <SortableItem
-              key={i}
-              id={i.toString()}
-              value={loc}
-              onChange={(val) => updateLocation(i, val)}
-              onRemove={() => removeStop(i)}
-            />
-          ))}
-        </SortableContext>
-      </DndContext>
+          <SortableContext
+            items={locations.map((_, i) => i.toString())}
+            strategy={verticalListSortingStrategy}
+          >
+            {locations.map((loc, i) => (
+              <SortableItem
+                key={i}
+                id={i.toString()}
+                value={loc}
+                onChange={(val) => updateLocation(i, val)}
+                onRemove={() => removeStop(i)}
+              />
+            ))}
+          </SortableContext>
+        </DndContext>
+      </div>
 
       <div className="planner-actions">
-        <button onClick={addStop} className="route-button">+ Add Stop</button>
-        <button onClick={planTrip} className="route-button">Plan Trip</button>
+        <button onClick={addStop} className="route-button button">
+          + Add Stop
+        </button>
+        <button onClick={planTrip} className="route-button button">
+          Plan Trip
+        </button>
       </div>
-    </div>
+    </>
   );
+
 }
