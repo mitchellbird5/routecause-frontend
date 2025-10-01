@@ -22,3 +22,112 @@
   color: var(--color-text);
   font-size: 1rem;
 }
+
+.vehicle-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 2000;
+  animation: fadeIn 0.2s ease-in-out;
+}
+
+.vehicle-modal-panel {
+  background: var(--color-surface);
+  color: var(--color-text);
+  padding: var(--spacing-lg);
+  border-radius: var(--radius-md);
+  max-width: 800px;
+  width: 90%;
+  max-height: 80vh;
+  overflow-y: auto;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+  animation: slideUp 0.3s ease-out;
+  position: relative;
+}
+
+.vehicle-close-button {
+  position: absolute;
+  top: var(--spacing-sm);
+  right: var(--spacing-sm);
+  background: var(--color-danger);
+  padding: var(--spacing-xs) var(--spacing-sm);
+  font-size: 1rem;
+  border: none;
+  cursor: pointer;
+  color: white;
+}
+
+.vehicle-modal-panel h3 {
+  margin-top: 0;
+}
+
+.modal-search-input {
+  width: 100%;
+  padding: var(--spacing-sm);
+  margin-bottom: var(--spacing-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-alt);
+  color: var(--color-text);
+}
+
+.vehicle-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.vehicle-list-item {
+  display: flex;
+  gap: var(--spacing-md);
+  padding: var(--spacing-sm);
+  border-bottom: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  transition: background 0.2s ease, transform 0.1s ease;
+  cursor: pointer;
+}
+
+.vehicle-list-item:hover {
+  background: rgba(255, 255, 255, 0.05); /* subtle highlight */
+  transform: translateY(-2px);
+}
+
+
+.vehicle-details p {
+  margin: 2px 0;
+  font-size: 0.95rem;
+  color: var(--color-text);
+}
+
+.vehicle-confirm-button {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--spacing-md);
+}
+
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}

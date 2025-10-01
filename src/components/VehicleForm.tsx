@@ -14,20 +14,34 @@ function VehicleForm({ onVehicleSelect }: VehicleFormProps) {
   const [year, setYear] = useState("");
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [selectedVehicleId, setSelectedVehicleId] = useState<number | null>(null);
+  const [showModal, setShowModal] = useState(false);
+  const [filterText, setFilterText] = useState("");
 
   const searchVehicles = async () => {
     const results = await fetchVehicles(make, model, year);
     setVehicles(results);
+    setShowModal(true);
+    setFilterText("");
   };
 
   const handleSelectVehicle = (vehicle: Vehicle) => {
     setSelectedVehicleId(vehicle.id);
     onVehicleSelect?.(vehicle);
+    setShowModal(false);
   };
+
+  const filteredVehicles = vehicles.filter(
+    (v) =>
+      v.make.toLowerCase().includes(filterText.toLowerCase()) ||
+      v.model.toLowerCase().includes(filterText.toLowerCase()) ||
+      v.model_year.toString().includes(filterText) ||
+      v.fuel_type.toLowerCase().includes(filterText.toLowerCase()) ||
+      v.transmission.toLowerCase().includes(filterText.toLowerCase())
+  );
 
   return (
     <div className="vehicle-form-section">
-      <div className="input-column">
+      <div className="vehicle-input-row">
         <input
           placeholder="Make"
           value={make}
@@ -47,22 +61,72 @@ function VehicleForm({ onVehicleSelect }: VehicleFormProps) {
           className="vehicle-input standard-input"
         />
         <button className="vehicle-search-button" onClick={searchVehicles}>
-          Search
+          Search Vehicles
         </button>
       </div>
 
-      {vehicles.map((v) => (
-        <div key={v.id} className="vehicle-list-item">
-          <input
-            type="radio"
-            name="vehicle"
-            value={v.id}
-            checked={selectedVehicleId === v.id}
-            onChange={() => handleSelectVehicle(v)}
-          />
-          {v.make} | {v.model} | {v.model_year}
+      {showModal && (
+        <div className="vehicle-overlay">
+          <div className="vehicle-modal-panel">
+            <button className="vehicle-close-button" onClick={() => setShowModal(false)}>
+              ✕
+            </button>
+            <h3>Select a Vehicle</h3>
+            <input
+              placeholder="Search vehicles..."
+              value={filterText}
+              onChange={(e) => setFilterText(e.target.value)}
+              className="vehicle-input modal-search-input"
+            />
+            <div className="vehicle-list">
+              {filteredVehicles.length > 0 ? (
+                filteredVehicles.map((v) => (
+                  <div
+                    key={v.id}
+                    className="vehicle-list-item"
+                    onClick={() => setSelectedVehicleId(v.id)}
+                  >
+                    <input
+                      type="radio"
+                      name="vehicle"
+                      value={v.id}
+                      checked={selectedVehicleId === v.id}
+                      onChange={() => setSelectedVehicleId(v.id)}
+                    />
+                    <div className="vehicle-details">
+                      <strong>
+                        {v.make} {v.model} ({v.model_year})
+                      </strong>
+                      <p>Fuel: {v.fuel_type}</p>
+                      <p>Transmission: {v.transmission}</p>
+                      <p>Cylinders: {v.cylinders}</p>
+                      <p>Engine Size: {v.engine_size}</p>
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <p>No vehicles found.</p>
+              )}
+            </div>
+
+            <div className="vehicle-confirm-button">
+              <button
+                className="button"
+                onClick={() => {
+                  const vehicle = vehicles.find((v) => v.id === selectedVehicleId);
+                  if (vehicle) {
+                    onVehicleSelect?.(vehicle);
+                    setShowModal(false);
+                  }
+                }}
+              >
+                Confirm
+              </button>
+            </div>
+
+          </div>
         </div>
-      ))}
+      )}
     </div>
   );
 }
@@ -71,7 +135,5 @@ export default VehicleForm;
 
 Builder.registerComponent(VehicleForm, {
   name: "Vehicle Form",
-  inputs: [
-    { name: "onVehicleSelect", type: "event" }
-  ],
+  inputs: [{ name: "onVehicleSelect", type: "event" }],
 });
