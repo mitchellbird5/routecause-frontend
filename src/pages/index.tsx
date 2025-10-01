@@ -69,9 +69,11 @@ export default function Home() {
         </table>
       </div>
 
-
-      <div className="map-section">
-        <DynamicMap routeCoords={tripResult?.route || []} />
+      {/* MAP PANEL */}
+      <div className="map-panel">
+        <div className="map-section">
+          <DynamicMap routeCoords={tripResult?.route || []} />
+        </div>
       </div>
     </div>
   );

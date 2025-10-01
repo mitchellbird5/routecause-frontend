@@ -24,3 +24,13 @@
   margin-bottom: var(--spacing-md);
   flex-wrap: wrap;
 }
+
+/* =========================
+   PANEL LAYOUT FOR MAP
+   ========================= */
+
+.map-panel {
+  display: flex;
+  justify-content: center; /* center horizontally */
+  margin-top: var(--spacing-lg);
+}

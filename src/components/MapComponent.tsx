@@ -22,14 +22,26 @@ function FitBounds({ coords }: { coords: OsrmRoute }) {
   return null;
 }
 
+function InitialView({ center }: { center: [number, number] }) {
+  const map = useMap();
+  useEffect(() => {
+    map.setView(center, 2); // zoom level = 2
+  }, [map, center]);
+  return null;
+}
+
 export default function MapComponent({
   routeCoords = [],
   height = "500px",
   width = "100%",
 }: MapComponentProps) {
   return (
-    <MapContainer style={{ height, width }} key={routeCoords?.length ?? 0}>
+    <MapContainer
+      style={{ height, width }}
+      key={routeCoords?.length ?? 0}
+    >
       <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+      <InitialView center={[0, 0]} />
       {routeCoords.length > 0 && (
         <>
           <Polyline positions={routeCoords} pathOptions={{ color: "blue" }} />
