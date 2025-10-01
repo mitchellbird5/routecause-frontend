@@ -28,7 +28,6 @@
   --button-height: 35px;
   --button-padding-vertical: 8px;
   --button-padding-horizontal: 16px;
-  --button-text-color-light: #1e1e1e;
   --button-font-size: 1rem;
 }
 
@@ -40,9 +39,11 @@ body.theme-light {
   --color-text: #1e1e1e;
   --color-border: #cccccc;
 
-  --color-accent: #0066cc;
-  --color-accent-hover: #004b99;
-  --color-danger: #c1121f;
+  --color-accent: #339af0;           /* Sky Blue */
+  --color-accent-hover: #2279c3;     /* Darker Blue */
+  --color-danger: #dc3545;           /* Red */
+  --color-danger-hover: #a71d2a;     /* Dark Red */
 
-  --button-text-color: #ffffff;
+  --button-text-color: #ffffff;      /* White for contrast */
+  --button-text-color-secondary: #1e1e1e;
 }
