@@ -63,7 +63,7 @@ Builder.registerComponent(MapComponent, {
         { name: "1", type: "number" },
       ],
     },
-    { name: "height", type: "string", defaultValue: "500px" },
+    { name: "height", type: "string", defaultValue: "100%" },
     { name: "width", type: "string", defaultValue: "100%" },
   ],
 });

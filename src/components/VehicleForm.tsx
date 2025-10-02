@@ -14,6 +14,7 @@ function VehicleForm({ onVehicleSelect }: VehicleFormProps) {
   const [year, setYear] = useState("");
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [selectedVehicleId, setSelectedVehicleId] = useState<number | null>(null);
+  const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
   const [showModal, setShowModal] = useState(false);
   const [filterText, setFilterText] = useState("");
 
@@ -26,6 +27,7 @@ function VehicleForm({ onVehicleSelect }: VehicleFormProps) {
 
   const handleSelectVehicle = (vehicle: Vehicle) => {
     setSelectedVehicleId(vehicle.id);
+    setSelectedVehicle(vehicle); // store selected vehicle
     onVehicleSelect?.(vehicle);
     setShowModal(false);
   };
@@ -41,6 +43,7 @@ function VehicleForm({ onVehicleSelect }: VehicleFormProps) {
 
   return (
     <div className="vehicle-form-section form-group">
+      {/* INPUT ROW */}
       <div className="vehicle-input-row form-row">
         <input
           placeholder="Make"
@@ -62,12 +65,30 @@ function VehicleForm({ onVehicleSelect }: VehicleFormProps) {
         />
       </div>
 
+      {/* SEARCH BUTTON */}
       <div className="form-button-group">
         <button className="vehicle-search-button button" onClick={searchVehicles}>
           Search Vehicles
         </button>
       </div>
 
+      {/* SELECTED VEHICLE DISPLAY */}
+      {selectedVehicle && (
+        <div className="selected-vehicle-card">
+          <div className="selected-vehicle-title">Selected Vehicle</div>
+          <div className="selected-vehicle-details">
+            <p className="selected-vehicle-bold-text">
+              {selectedVehicle.make} {selectedVehicle.model} ({selectedVehicle.model_year})
+            </p>
+            <p>Fuel: {selectedVehicle.fuel_type}</p>
+            <p>Transmission: {selectedVehicle.transmission}</p>
+            <p>Cylinders: {selectedVehicle.cylinders}</p>
+            <p>Engine Size: {selectedVehicle.engine_size}</p>
+          </div>
+        </div>
+      )}
+
+      {/* VEHICLE MODAL */}
       {showModal && (
         <div className="vehicle-overlay">
           <div className="vehicle-modal-panel form-group">
@@ -112,14 +133,13 @@ function VehicleForm({ onVehicleSelect }: VehicleFormProps) {
               )}
             </div>
 
-            <div className="form-button-group">
+            <div className="vehicle-confirm-button">
               <button
                 className="button"
                 onClick={() => {
                   const vehicle = vehicles.find((v) => v.id === selectedVehicleId);
                   if (vehicle) {
-                    onVehicleSelect?.(vehicle);
-                    setShowModal(false);
+                    handleSelectVehicle(vehicle);
                   }
                 }}
               >

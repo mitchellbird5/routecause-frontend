@@ -16,14 +16,14 @@
 
   /* SPACING */
   --spacing-xs: 4px;
-  --spacing-sm: 6px;  /* used for element gaps */
+  --spacing-sm: 6px;
   --spacing-md: 10px;
   --spacing-lg: 20px;
 
   /* PANEL SPLIT SIZES */
-  --left-panel-width: 40%;   /* left column (vehicle + route) */
-  --map-panel-width: 60%;    /* right column (map) */
-  --panel-height: 600px;     /* 🔧 adjustable shared height */
+  --left-panel-width: 40%;
+  --map-panel-width: 60%;
+  --panel-height: 600px;
 
   /* FONT */
   --font-base: Arial, sans-serif;
@@ -36,7 +36,30 @@
   --button-font-size: 1rem;
 
   /* FORM ELEMENT SPACING */
-  --form-element-gap: var(--spacing-sm); /* consistent gap for inputs/buttons */
+  --form-element-gap: var(--spacing-sm);
+
+  /* SCROLLBAR COLORS (DARK MODE) */
+  --scrollbar-bg: var(--color-surface-alt);
+  --scrollbar-thumb: var(--color-border);
+  --scrollbar-thumb-hover: var(--color-accent-hover);
+
+  /* SELECTED VEHICLE CARD VARIABLES */
+  --selected-vehicle-card-font-size: 0.9rem;
+  --selected-vehicle-card-line-height: 1.2;
+
+  /* Selected Vehicle Title */
+  --selected-vehicle-title-font-size: 0.9rem;
+  --selected-vehicle-title-font-weight: bold;
+  --selected-vehicle-title-margin-bottom: 4px;
+
+  /* Bold Vehicle Text */
+  --selected-vehicle-bold-text-font-size: 0.85rem;
+  --selected-vehicle-bold-text-margin-bottom: 2px;
+
+  /* Selected Vehicle Details */
+  --selected-vehicle-details-font-size: 0.75rem;
+  --selected-vehicle-details-line-height: 1.2;
+  --selected-vehicle-details-margin: 2px 0;
 }
 
 /* LIGHT THEME OVERRIDES */
@@ -47,11 +70,15 @@ body.theme-light {
   --color-text: #1e1e1e;
   --color-border: #cccccc;
 
-  --color-accent: #339af0;           /* Sky Blue */
-  --color-accent-hover: #2279c3;     /* Darker Blue */
-  --color-danger: #dc3545;           /* Red */
-  --color-danger-hover: #a71d2a;     /* Dark Red */
+  --color-accent: #339af0;
+  --color-accent-hover: #2279c3;
+  --color-danger: #dc3545;
 
-  --button-text-color: #ffffff;      
+  --button-text-color: #ffffff;
   --button-text-color-secondary: #1e1e1e;
+
+  /* SCROLLBAR COLORS (LIGHT MODE) */
+  --scrollbar-bg: var(--color-surface-alt);
+  --scrollbar-thumb: var(--color-border);
+  --scrollbar-thumb-hover: var(--color-accent-hover);
 }
