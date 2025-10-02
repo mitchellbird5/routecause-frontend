@@ -1,161 +1,44 @@
-"use client";
 import { useState } from "react";
 import { fetchVehicles } from "../services/vehicleService";
 import { Vehicle } from "../types/vehicle.type";
-import { Builder } from "@builder.io/react";
 
-export interface VehicleFormProps {
-  onVehicleSelect?: (vehicle: Vehicle) => void;
-}
-
-function VehicleForm({ onVehicleSelect }: VehicleFormProps) {
+export default function VehicleForm() {
   const [make, setMake] = useState("");
   const [model, setModel] = useState("");
   const [year, setYear] = useState("");
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [selectedVehicleId, setSelectedVehicleId] = useState<number | null>(null);
-  const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
-  const [showModal, setShowModal] = useState(false);
-  const [filterText, setFilterText] = useState("");
 
   const searchVehicles = async () => {
     const results = await fetchVehicles(make, model, year);
     setVehicles(results);
-    setShowModal(true);
-    setFilterText("");
   };
-
-  const handleSelectVehicle = (vehicle: Vehicle) => {
-    setSelectedVehicleId(vehicle.id);
-    setSelectedVehicle(vehicle); // store selected vehicle
-    onVehicleSelect?.(vehicle);
-    setShowModal(false);
-  };
-
-  const filteredVehicles = vehicles.filter(
-    (v) =>
-      v.make.toLowerCase().includes(filterText.toLowerCase()) ||
-      v.model.toLowerCase().includes(filterText.toLowerCase()) ||
-      v.model_year.toString().includes(filterText) ||
-      v.fuel_type.toLowerCase().includes(filterText.toLowerCase()) ||
-      v.transmission.toLowerCase().includes(filterText.toLowerCase())
-  );
 
   return (
-    <div className="vehicle-form-section form-group">
-      {/* INPUT ROW */}
-      <div className="vehicle-input-row form-row">
-        <input
-          placeholder="Make"
-          value={make}
-          onChange={(e) => setMake(e.target.value)}
-          className="vehicle-input standard-input"
-        />
-        <input
-          placeholder="Model"
-          value={model}
-          onChange={(e) => setModel(e.target.value)}
-          className="vehicle-input standard-input"
-        />
-        <input
-          placeholder="Year"
-          value={year}
-          onChange={(e) => setYear(e.target.value)}
-          className="vehicle-input standard-input"
-        />
-      </div>
+    <div>
+      <h2>Step 1: Search Vehicles</h2>
+      <input placeholder="Make" value={make} onChange={(e) => setMake(e.target.value)} />
+      <input placeholder="Model" value={model} onChange={(e) => setModel(e.target.value)} />
+      <input placeholder="Year" value={year} onChange={(e) => setYear(e.target.value)} />
+      <button onClick={searchVehicles}>Search</button>
 
-      {/* SEARCH BUTTON */}
-      <div className="form-button-group">
-        <button className="vehicle-search-button button" onClick={searchVehicles}>
-          Search Vehicles
-        </button>
-      </div>
-
-      {/* SELECTED VEHICLE DISPLAY */}
-      {selectedVehicle && (
-        <div className="selected-vehicle-card">
-          <div className="selected-vehicle-title">Selected Vehicle</div>
-          <div className="selected-vehicle-details">
-            <p className="selected-vehicle-bold-text">
-              {selectedVehicle.make} {selectedVehicle.model} ({selectedVehicle.model_year})
-            </p>
-            <p>Fuel: {selectedVehicle.fuel_type}</p>
-            <p>Transmission: {selectedVehicle.transmission}</p>
-            <p>Cylinders: {selectedVehicle.cylinders}</p>
-            <p>Engine Size: {selectedVehicle.engine_size}</p>
-          </div>
+      <h3>Results:</h3>
+      {vehicles.length === 0 && <p>No vehicles found</p>}
+      {vehicles.map((v) => (
+        <div key={v.id}>
+          <input
+            type="radio"
+            name="vehicle"
+            value={v.id}
+            checked={selectedVehicleId === v.id}
+            onChange={() => {
+              setSelectedVehicleId(v.id);
+              window.localStorage.setItem("selectedVehicle", JSON.stringify(v));
+            }}
+          />
+          {v.make} | {v.model} | {v.model_year} | {v.transmission} | {v.fuel_type} | {v.cylinders} cyl | {v.engine_size}L
         </div>
-      )}
-
-      {/* VEHICLE MODAL */}
-      {showModal && (
-        <div className="vehicle-overlay">
-          <div className="vehicle-modal-panel form-group">
-            <button className="vehicle-close-button" onClick={() => setShowModal(false)}>
-              ✕
-            </button>
-            <h3>Select a Vehicle</h3>
-            <input
-              placeholder="Search vehicles..."
-              value={filterText}
-              onChange={(e) => setFilterText(e.target.value)}
-              className="vehicle-input modal-search-input"
-            />
-            <div className="vehicle-list">
-              {filteredVehicles.length > 0 ? (
-                filteredVehicles.map((v) => (
-                  <div
-                    key={v.id}
-                    className="vehicle-list-item"
-                    onClick={() => setSelectedVehicleId(v.id)}
-                  >
-                    <input
-                      type="radio"
-                      name="vehicle"
-                      value={v.id}
-                      checked={selectedVehicleId === v.id}
-                      onChange={() => setSelectedVehicleId(v.id)}
-                    />
-                    <div className="vehicle-details">
-                      <strong>
-                        {v.make} {v.model} ({v.model_year})
-                      </strong>
-                      <p>Fuel: {v.fuel_type}</p>
-                      <p>Transmission: {v.transmission}</p>
-                      <p>Cylinders: {v.cylinders}</p>
-                      <p>Engine Size: {v.engine_size}</p>
-                    </div>
-                  </div>
-                ))
-              ) : (
-                <p>No vehicles found.</p>
-              )}
-            </div>
-
-            <div className="vehicle-confirm-button">
-              <button
-                className="button"
-                onClick={() => {
-                  const vehicle = vehicles.find((v) => v.id === selectedVehicleId);
-                  if (vehicle) {
-                    handleSelectVehicle(vehicle);
-                  }
-                }}
-              >
-                Confirm
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      ))}
     </div>
   );
 }
-
-export default VehicleForm;
-
-Builder.registerComponent(VehicleForm, {
-  name: "Vehicle Form",
-  inputs: [{ name: "onVehicleSelect", type: "event" }],
-});

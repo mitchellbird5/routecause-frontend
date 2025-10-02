@@ -1,59 +1,10 @@
-@import './variables.css';
-@import './button.css';
-@import './header.css';
-@import './inputs.css';
-@import './license.css';
-@import './outputs.css';
-@import './page.css';
-@import './vehicle.css';
-
-/* GLOBAL STYLES */
 body {
-  background: var(--color-bg);
-  color: var(--color-text);
-  font-family: var(--font-base);
-  margin: 0;
-  transition: background 0.3s ease, color 0.3s ease;
+  font-family: Arial, sans-serif;
+  padding: 20px;
 }
-
-h1, h2, h3, h4, h5, h6 {
-  margin: 0 0 var(--spacing-md) 0;
+input {
+  margin: 5px;
 }
-
-h1.page-title {
-  text-align: center;
-  font-size: 2rem;
-  margin-bottom: var(--spacing-lg);
-}
-
-/* RESPONSIVE BREAKPOINTS */
-@media (max-width: 1024px) {
-  .panel {
-    flex: 1 1 100%;
-  }
-}
-
-@media (max-width: 600px) {
-  h1.page-title {
-    font-size: 1.5rem;
-  }
-
-  .header-buttons {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .top-panel {
-    flex-direction: column;
-  }
-
-  .panel {
-    flex: 1 1 100%;
-  }
-
-  .results-table th,
-  .results-table td {
-    font-size: 0.85rem;
-    padding: var(--spacing-xs);
-  }
+button {
+  margin: 5px;
 }
