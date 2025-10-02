@@ -1,0 +1,84 @@
+:root {
+  /* THEME COLORS (DARK MODE DEFAULT) */
+  --color-bg: #1e1e1e;
+  --color-surface: #2a2a2a;
+  --color-surface-alt: #333333;
+  --color-text: #ffffff;
+  --color-border: #555555;
+
+  --color-accent: #0070f3;
+  --color-accent-hover: #005bb5;
+  --color-danger: #e63946;
+
+  /* BORDER RADII */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+
+  /* SPACING */
+  --spacing-xs: 4px;
+  --spacing-sm: 6px;
+  --spacing-md: 10px;
+  --spacing-lg: 20px;
+
+  /* PANEL SPLIT SIZES */
+  --left-panel-width: 40%;
+  --map-panel-width: 60%;
+  --panel-height: 600px;
+
+  /* FONT */
+  --font-base: Arial, sans-serif;
+
+  /* BUTTON STYLES */
+  --button-text-color: #ffffff;
+  --button-height: 35px;
+  --button-padding-vertical: 8px;
+  --button-padding-horizontal: 16px;
+  --button-font-size: 1rem;
+
+  /* FORM ELEMENT SPACING */
+  --form-element-gap: var(--spacing-sm);
+
+  /* SCROLLBAR COLORS (DARK MODE) */
+  --scrollbar-bg: var(--color-surface-alt);
+  --scrollbar-thumb: var(--color-border);
+  --scrollbar-thumb-hover: var(--color-accent-hover);
+
+  /* SELECTED VEHICLE CARD VARIABLES */
+  --selected-vehicle-card-font-size: 0.9rem;
+  --selected-vehicle-card-line-height: 1.2;
+
+  /* Selected Vehicle Title */
+  --selected-vehicle-title-font-size: 0.9rem;
+  --selected-vehicle-title-font-weight: bold;
+  --selected-vehicle-title-margin-bottom: 4px;
+
+  /* Bold Vehicle Text */
+  --selected-vehicle-bold-text-font-size: 0.85rem;
+  --selected-vehicle-bold-text-margin-bottom: 2px;
+
+  /* Selected Vehicle Details */
+  --selected-vehicle-details-font-size: 0.75rem;
+  --selected-vehicle-details-line-height: 1.2;
+  --selected-vehicle-details-margin: 2px 0;
+}
+
+/* LIGHT THEME OVERRIDES */
+body.theme-light {
+  --color-bg: #f9f9f9;
+  --color-surface: #ffffff;
+  --color-surface-alt: #f1f1f1;
+  --color-text: #1e1e1e;
+  --color-border: #cccccc;
+
+  --color-accent: #339af0;
+  --color-accent-hover: #2279c3;
+  --color-danger: #dc3545;
+
+  --button-text-color: #ffffff;
+  --button-text-color-secondary: #1e1e1e;
+
+  /* SCROLLBAR COLORS (LIGHT MODE) */
+  --scrollbar-bg: var(--color-surface-alt);
+  --scrollbar-thumb: var(--color-border);
+  --scrollbar-thumb-hover: var(--color-accent-hover);
+}

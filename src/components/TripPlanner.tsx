@@ -1,3 +1,5 @@
+"use client";
+
 import { useState } from "react";
 import {
   DndContext,
@@ -9,80 +11,46 @@ import {
 import {
   arrayMove,
   SortableContext,
-  useSortable,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
+import { Vehicle } from "../types/vehicle.type";
+import { SortableItem } from "./SortableItem";
 
-function SortableItem({
-  id,
-  value,
-  width,
-  height,
-  onChange,
-  onRemove, // ⬅️ new
-}: {
-  id: string;
-  value: string;
-  width?: string;
-  height?: string;
-  onChange: (val: string) => void;
-  onRemove: () => void; // ⬅️ new
-}) {
-  const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id });
-  const style = {
-    transform: CSS.Transform.toString(transform),
-    transition,
-    padding: "8px",
-    margin: "4px 0",
-    border: "1px solid #ccc",
-    borderRadius: "6px",
-    background: "white",
-    width: width,
-    height: height,
-    display: "flex",
-    alignItems: "center",
-    gap: "8px"
-  };
+export type TripResult = { [key: string]: any; route?: [number, number][] };
 
-  return (
-    <div ref={setNodeRef} style={style} {...attributes}>
-      <span {...listeners} style={{ cursor: "grab" }}>☰</span>
-      <input
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder="Enter location"
-        style={{ flex: 1, border: "none", outline: "none" }}
-      />
-      <button type="button" onClick={onRemove} style={{ color: "red" }}>
-        ✕
-      </button>
-    </div>
-  );
+export interface TripPlannerProps {
+  selectedVehicle?: Vehicle;
+  onTripPlanned?: (result: TripResult) => void;
+  onRouteChange?: (coords: [number, number][]) => void;
 }
 
-
-export default function TripPlanner() {
-  const [locations, setLocations] = useState<string[]>(["", ""]); // start + end
-  const [tripResult, setTripResult] = useState<Record<string, any> | null>(null);
-
+export default function TripPlanner({
+  selectedVehicle,
+  onTripPlanned,
+  onRouteChange,
+}: TripPlannerProps) {
+  const [locations, setLocations] = useState<string[]>(["", ""]);
   const sensors = useSensors(
-    useSensor(PointerSensor, {
-      activationConstraint: { distance: 5 }, // helps input focus
-    })
+    useSensor(PointerSensor, { activationConstraint: { distance: 5 } })
   );
 
   const addStop = () =>
-    setLocations([...locations.slice(0, -1), "", locations[locations.length - 1]]);
+    setLocations([
+      ...locations.slice(0, -1),
+      "",
+      locations[locations.length - 1],
+    ]);
 
-  const removeStop = (index: number) => {
+  const removeStop = (i: number) => {
     if (locations.length <= 2) {
-      alert("Trip must have at least a start and a finish!");
+      alert("Start and End point required.");
       return;
     }
-    const newLocs = locations.filter((_, i) => i !== index);
-    setLocations(newLocs);
+    setLocations((prev) => prev.filter((_, idx) => idx !== i));
   };
+
+  const updateLocation = (i: number, val: string) =>
+    setLocations((prev) => prev.map((loc, idx) => (idx === i ? val : loc)));
 
   const handleDragEnd = (event: any) => {
     const { active, over } = event;
@@ -93,87 +61,67 @@ export default function TripPlanner() {
     }
   };
 
-  const updateLocation = (index: number, value: string) => {
-    const newLocs = [...locations];
-    newLocs[index] = value;
-    setLocations(newLocs);
-  };
-
   const planTrip = async () => {
-    const selectedVehicleStr = window.localStorage.getItem("selectedVehicle");
-    if (!selectedVehicleStr) {
-      alert("Please select a vehicle first");
+    if (!selectedVehicle) {
+      alert("Please select a vehicle before planning a trip.");
       return;
     }
-    const selectedVehicle = JSON.parse(selectedVehicleStr);
 
-    const res = await fetch(`/api/trip`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        vehicle_id: Number(selectedVehicle.id),
-        make: selectedVehicle.make,
-        model: selectedVehicle.model,
-        model_year: selectedVehicle.model_year,
-        locations,
-      }),
-    });
-
-    const data = await res.json();
-    setTripResult(data);
+    try {
+      const res = await fetch(`/api/trip`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          locations,
+          overview: "full",
+          make: selectedVehicle.make,
+          model: selectedVehicle.model,
+          model_year: selectedVehicle.model_year,
+          vehicle_id: selectedVehicle.id,
+        }),
+      });
+      const data: TripResult = await res.json();
+      onTripPlanned?.(data);
+      if (data.route) onRouteChange?.(data.route);
+    } catch (e) {
+      console.error("Trip planning error:", e);
+    }
   };
 
   return (
-    <div>
-      <h2>Step 2: Plan Trip</h2>
-      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-        <SortableContext items={locations.map((_, i) => i.toString())} strategy={verticalListSortingStrategy}>
-          {locations.map((loc, i) => (
-            <SortableItem
-              key={i}
-              id={i.toString()}
-              value={loc}
-              onChange={(val) => updateLocation(i, val)}
-              onRemove={() => removeStop(i)}
-              width="400px"
-              height="20px"
-            />
-          ))}
-        </SortableContext>
-      </DndContext>
+    <>
+      <div className="input-column">
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          onDragEnd={handleDragEnd}
+        >
+          <SortableContext
+            items={locations.map((_, i) => i.toString())}
+            strategy={verticalListSortingStrategy}
+          >
+            {locations.map((loc, i) => (
+              <SortableItem
+                key={i}
+                id={i.toString()}
+                value={loc}
+                onChange={(val) => updateLocation(i, val)}
+                onRemove={() => removeStop(i)}
+              />
+            ))}
+          </SortableContext>
+        </DndContext>
+      </div>
 
-      <button onClick={addStop}>+ Add Stop</button>
-      <button onClick={planTrip}>Plan Trip</button>
-
-      {/* Render trip result nicely */}
-      {tripResult && (
-        <div style={{ marginTop: "20px" }}>
-          <h3>Trip Result</h3>
-          <table style={{ borderCollapse: "collapse", width: "100%" }}>
-            <thead>
-              <tr>
-                {Object.keys(tripResult).map((key) => (
-                  <th
-                    key={key}
-                    style={{ border: "1px solid #ccc", padding: "8px", textAlign: "left" }}
-                  >
-                    {key}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                {Object.values(tripResult!).map((val, i) => (
-                  <td key={i} style={{ border: "1px solid #ccc", padding: "8px" }}>
-                    {typeof val === "object" ? JSON.stringify(val) : val}
-                  </td>
-                ))}
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      )}
-    </div>
+      <div className="planner-actions">
+        <button onClick={addStop} className="route-button button">
+          + Add Stop
+        </button>
+        <button onClick={planTrip} className="route-button button">
+          Plan Trip
+        </button>
+      </div>
+    </>
   );
+
 }
