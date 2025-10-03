@@ -15,6 +15,7 @@ export default function Home() {
   const [tripResult, setTripResult] = useState<TripResult | null>(null);
   const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | undefined>(undefined);
   const [stopCoords, setStopCoords] = useState<[number, number][]>([]);
+  const [hoveredStopIndex, setHoveredStopIndex] = useState<number | null>(null);
 
   return (
     <div className="trip-planner-container-dark">
@@ -44,13 +45,20 @@ export default function Home() {
                 setTripResult((prev) => ({ ...prev, route }));
                 setStopCoords(stops);
               }}
+              hoveredStopIndex={hoveredStopIndex}
+              setHoveredStopIndex={setHoveredStopIndex}
             />
           </div>
         </div>
 
         <div className="panel map-panel">
           <div className="map-section">
-            <DynamicMap routeCoords={tripResult?.route || []} stopCoords={stopCoords} />
+            <DynamicMap 
+              routeCoords={tripResult?.route || []} 
+              stopCoords={stopCoords} 
+              hoveredStopIndex={hoveredStopIndex}
+              setHoveredStopIndex={setHoveredStopIndex}
+            />
           </div>
         </div>
       </div>

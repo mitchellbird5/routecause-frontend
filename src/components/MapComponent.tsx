@@ -20,6 +20,8 @@ interface MapComponentProps {
   stopCoords?: StopCoords;
   height?: string;
   width?: string;
+  hoveredStopIndex?: number | null;
+  setHoveredStopIndex?: (i: number | null) => void;
 }
 
 function FitBounds({ coords }: { coords: OsrmRoute }) {
@@ -32,19 +34,13 @@ function FitBounds({ coords }: { coords: OsrmRoute }) {
   return null;
 }
 
-function InitialView({ center }: { center: [number, number] }) {
-  const map = useMap();
-  useEffect(() => {
-    map.setView(center, 2);
-  }, [map, center]);
-  return null;
-}
-
 export default function MapComponent({
   routeCoords = [],
   stopCoords = [],
   height = "100%",
   width = "100%",
+  hoveredStopIndex,
+  setHoveredStopIndex,
 }: MapComponentProps) {
   const createSvgIcon = (colorClass: string) => {
     return new L.Icon({
@@ -66,13 +62,13 @@ export default function MapComponent({
     <MapContainer
       style={{ height, width }}
       key={routeCoords?.length ?? 0}
+      center={[0, 0]} // initial center
+      zoom={2}        // initial zoom
     >
       <TileLayer 
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" 
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
       />
-
-      <InitialView center={[0, 0]} />
 
       {routeCoords.length > 0 && (
         <>
@@ -92,6 +88,10 @@ export default function MapComponent({
               ? markerIcons.last
               : markerIcons.middle
           }
+          eventHandlers={{
+            mouseover: () => setHoveredStopIndex?.(i),
+            mouseout: () => setHoveredStopIndex?.(null),
+          }}
         >
           <Popup>
             {i === 0 ? "Start" : i === stopCoords.length - 1 ? "End" : `Stop ${i}`}

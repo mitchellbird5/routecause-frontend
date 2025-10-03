@@ -32,12 +32,15 @@ export interface TripPlannerProps {
     routeCoords: OsrmRoute, 
     stopCoords: StopCoords
   ) => void;
+  hoveredStopIndex?: number | null;
+  setHoveredStopIndex?: (i: number | null) => void;
 }
 
 export default function TripPlanner({
   selectedVehicle,
   onTripPlanned,
   onRouteChange,
+  hoveredStopIndex,
 }: TripPlannerProps) {
   const [locations, setLocations] = useState<string[]>(["", ""]);
   const sensors = useSensors(
@@ -120,6 +123,7 @@ export default function TripPlanner({
                 value={loc}
                 onChange={(val) => updateLocation(i, val)}
                 onRemove={() => removeStop(i)}
+                isDimmed={hoveredStopIndex !== null && hoveredStopIndex !== i}
               />
             ))}
           </SortableContext>
