@@ -5,7 +5,7 @@ import { useState } from "react";
 import VehicleForm from "../components/VehicleForm";
 import License from "../components/License";
 import ThemeToggle from "../components/ThemeToggle";
-import { TripResult } from "../components/TripPlanner";
+import { TripResult } from "../types/trip.type";
 import { Vehicle } from "../types/vehicle.type";
 
 const TripPlanner = dynamic(() => import("../components/TripPlanner"), { ssr: false });
@@ -14,6 +14,7 @@ const DynamicMap = dynamic(() => import("../components/MapComponent"), { ssr: fa
 export default function Home() {
   const [tripResult, setTripResult] = useState<TripResult | null>(null);
   const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | undefined>(undefined);
+  const [stopCoords, setStopCoords] = useState<[number, number][]>([]);
 
   return (
     <div className="trip-planner-container-dark">
@@ -39,13 +40,17 @@ export default function Home() {
             <TripPlanner
               selectedVehicle={selectedVehicle}
               onTripPlanned={setTripResult}
+              onRouteChange={(route, stops) => {
+                setTripResult((prev) => ({ ...prev, route }));
+                setStopCoords(stops);
+              }}
             />
           </div>
         </div>
 
         <div className="panel map-panel">
           <div className="map-section">
-            <DynamicMap routeCoords={tripResult?.route || []} />
+            <DynamicMap routeCoords={tripResult?.route || []} stopCoords={stopCoords} />
           </div>
         </div>
       </div>

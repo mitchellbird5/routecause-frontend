@@ -1,0 +1,41 @@
+import { TripResult, Coordinate } from "@/types/trip.type";
+
+
+export const fetchTripResults = async(
+    locations: string[],
+    make: string,
+    model: string,
+    model_year: string,
+    id: number
+): Promise<TripResult> => {
+    const res = await fetch(`/api/trip`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          locations,
+          overview: "full",
+          make: make,
+          model: model,
+          model_year: model_year,
+          vehicle_id: id,
+        }),
+    });
+
+    return res.json();
+};
+
+export const fetchGeocode = async (
+  address: string
+): Promise<[number, number]> => {
+  const geoRes = await fetch(`/api/geocode?address=${encodeURIComponent(address)}`);
+  if (!geoRes.ok) {
+    console.error("Failed to fetch geocode for", address);
+    return [0, 0]; // fallback coordinates
+  }
+  const coords = await geoRes.json();
+  if (!coords || !coords.lat || !coords.lon) {
+    console.error("Invalid geocode response for", address, coords);
+    return [0, 0];
+  }
+  return [coords.lat, coords.lon];
+};
