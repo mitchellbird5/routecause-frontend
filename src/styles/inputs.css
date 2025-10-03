@@ -74,6 +74,14 @@ input:focus {
   transform: scale(1.02);
 }
 
+.sortable-dimmed-row {
+  opacity: 0.6;
+  transform: scale(0.99);
+  transform-origin: center;
+  filter: grayscale(20%);
+  transition: all 0.2s ease;
+}
+
 /* input inside sortable row grows */
 .sortable-input {
   flex: 1;

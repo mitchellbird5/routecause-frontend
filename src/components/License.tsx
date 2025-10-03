@@ -1,6 +1,5 @@
 "use client";
 import { useState } from "react";
-import { Builder } from "@builder.io/react";
 
 function LicenseTab({ buttonLabel = "License" }: { buttonLabel?: string }) {
   const [isVisible, setIsVisible] = useState(false);
@@ -88,8 +87,3 @@ function LicenseTab({ buttonLabel = "License" }: { buttonLabel?: string }) {
 }
 
 export default LicenseTab;
-
-Builder.registerComponent(LicenseTab, {
-  name: "License Tab",
-  inputs: [{ name: "buttonLabel", type: "string", defaultValue: "License" }],
-});

@@ -15,19 +15,32 @@ import {
 } from "@dnd-kit/sortable";
 import { Vehicle } from "../types/vehicle.type";
 import { SortableItem } from "./SortableItem";
-
-export type TripResult = { [key: string]: any; route?: [number, number][] };
+import {
+  OsrmRoute,
+  StopCoords,
+  TripResult
+} from "../types/trip.type"
+import { 
+  fetchTripResults,
+  fetchGeocode 
+} from "@/services/tripService";
 
 export interface TripPlannerProps {
   selectedVehicle?: Vehicle;
   onTripPlanned?: (result: TripResult) => void;
-  onRouteChange?: (coords: [number, number][]) => void;
+  onRouteChange?: (
+    routeCoords: OsrmRoute, 
+    stopCoords: StopCoords
+  ) => void;
+  hoveredStopIndex?: number | null;
+  setHoveredStopIndex?: (i: number | null) => void;
 }
 
 export default function TripPlanner({
   selectedVehicle,
   onTripPlanned,
   onRouteChange,
+  hoveredStopIndex,
 }: TripPlannerProps) {
   const [locations, setLocations] = useState<string[]>(["", ""]);
   const sensors = useSensors(
@@ -68,21 +81,24 @@ export default function TripPlanner({
     }
 
     try {
-      const res = await fetch(`/api/trip`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          locations,
-          overview: "full",
-          make: selectedVehicle.make,
-          model: selectedVehicle.model,
-          model_year: selectedVehicle.model_year,
-          vehicle_id: selectedVehicle.id,
-        }),
-      });
-      const data: TripResult = await res.json();
+      // Plan trip from backend
+      const data = await fetchTripResults(
+        locations,
+        selectedVehicle.make,
+        selectedVehicle.model,
+        selectedVehicle.model_year,
+        selectedVehicle.id
+      );
+
+      const stopCoords = await Promise.all(
+        locations.map(async (loc) => {
+          const coords = await fetchGeocode(loc);
+          return coords;
+        })
+      );
+
       onTripPlanned?.(data);
-      if (data.route) onRouteChange?.(data.route);
+      onRouteChange?.(data.route ?? [], stopCoords);
     } catch (e) {
       console.error("Trip planning error:", e);
     }
@@ -107,6 +123,7 @@ export default function TripPlanner({
                 value={loc}
                 onChange={(val) => updateLocation(i, val)}
                 onRemove={() => removeStop(i)}
+                isDimmed={hoveredStopIndex !== null && hoveredStopIndex !== i}
               />
             ))}
           </SortableContext>

@@ -9,10 +9,24 @@ interface SortableItemProps {
   value: string;
   onChange: (val: string) => void;
   onRemove: () => void;
+  isDimmed?: boolean;
 }
 
-export function SortableItem({ id, value, onChange, onRemove }: SortableItemProps) {
-  const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id });
+export function SortableItem({ 
+    id, 
+    value, 
+    onChange, 
+    onRemove, 
+    isDimmed 
+}: SortableItemProps) {
+
+  const { 
+    attributes, 
+    listeners, 
+    setNodeRef, 
+    transform, 
+    transition 
+  } = useSortable({ id });
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -24,7 +38,11 @@ export function SortableItem({ id, value, onChange, onRemove }: SortableItemProp
   };
 
   return (
-    <div ref={setNodeRef} style={style} className="sortable-row">
+    <div 
+      ref={setNodeRef} 
+      style={style} 
+      className={`sortable-row ${isDimmed ? "sortable-dimmed-row" : ""}`}
+    >
       <span {...listeners} className="sortable-grip">☰</span>
       <input
         type="text"

@@ -2,7 +2,6 @@
 import { useState } from "react";
 import { fetchVehicles } from "../services/vehicleService";
 import { Vehicle } from "../types/vehicle.type";
-import { Builder } from "@builder.io/react";
 
 export interface VehicleFormProps {
   onVehicleSelect?: (vehicle: Vehicle) => void;
@@ -154,8 +153,3 @@ function VehicleForm({ onVehicleSelect }: VehicleFormProps) {
 }
 
 export default VehicleForm;
-
-Builder.registerComponent(VehicleForm, {
-  name: "Vehicle Form",
-  inputs: [{ name: "onVehicleSelect", type: "event" }],
-});
