@@ -8,13 +8,12 @@ import {
   Marker,
   Popup 
 } from "react-leaflet";
-import { Builder } from "@builder.io/react";
 import "leaflet/dist/leaflet.css";
-import L from "leaflet"
+import L from "leaflet";
 import {
   OsrmRoute,
   StopCoords
-} from "../types/trip.type"
+} from "../types/trip.type";
 
 interface MapComponentProps {
   routeCoords?: OsrmRoute;
@@ -36,7 +35,7 @@ function FitBounds({ coords }: { coords: OsrmRoute }) {
 function InitialView({ center }: { center: [number, number] }) {
   const map = useMap();
   useEffect(() => {
-    map.setView(center, 2); // zoom level = 2
+    map.setView(center, 2);
   }, [map, center]);
   return null;
 }
@@ -47,23 +46,20 @@ export default function MapComponent({
   height = "100%",
   width = "100%",
 }: MapComponentProps) {
+  const createSvgIcon = (colorClass: string) => {
+    return new L.Icon({
+      iconUrl: "/images/map-marker.svg", // your SVG file
+      iconSize: [30, 40], // fixed size
+      iconAnchor: [15, 40], // bottom center
+      popupAnchor: [0, -40],
+      className: colorClass,
+    });
+  };
 
   const markerIcons = {
-    first: new L.Icon({
-      iconUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon-2x-green.png",
-      iconSize: [25, 41],
-      iconAnchor: [12, 41],
-    }),
-    last: new L.Icon({
-      iconUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon-2x-red.png",
-      iconSize: [25, 41],
-      iconAnchor: [12, 41],
-    }),
-    middle: new L.Icon({
-      iconUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon-2x-blue.png",
-      iconSize: [25, 41],
-      iconAnchor: [12, 41],
-    }),
+    first: createSvgIcon("marker-green"),
+    middle: createSvgIcon("marker-blue"),
+    last: createSvgIcon("marker-red"),
   };
 
   return (
@@ -75,7 +71,9 @@ export default function MapComponent({
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" 
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
       />
+
       <InitialView center={[0, 0]} />
+
       {routeCoords.length > 0 && (
         <>
           <Polyline positions={routeCoords} pathOptions={{ color: "blue" }} />
@@ -96,31 +94,10 @@ export default function MapComponent({
           }
         >
           <Popup>
-            {i === 0
-              ? "Start"
-              : i === stopCoords.length - 1
-              ? "End"
-              : `Stop ${i}`}
+            {i === 0 ? "Start" : i === stopCoords.length - 1 ? "End" : `Stop ${i}`}
           </Popup>
         </Marker>
       ))}
-
     </MapContainer>
   );
 }
-
-Builder.registerComponent(MapComponent, {
-  name: "Map Component",
-  inputs: [
-    {
-      name: "routeCoords",
-      type: "array",
-      subFields: [
-        { name: "0", type: "number" },
-        { name: "1", type: "number" },
-      ],
-    },
-    { name: "height", type: "string", defaultValue: "100%" },
-    { name: "width", type: "string", defaultValue: "100%" },
-  ],
-});

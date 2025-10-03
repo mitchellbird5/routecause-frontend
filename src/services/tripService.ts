@@ -33,9 +33,12 @@ export const fetchGeocode = async (
     return [0, 0]; // fallback coordinates
   }
   const coords = await geoRes.json();
-  if (!coords || !coords.lat || !coords.lon) {
+  if (!coords || !coords.latitude || !coords.longitude) {
     console.error("Invalid geocode response for", address, coords);
     return [0, 0];
   }
-  return [coords.lat, coords.lon];
+  return [
+    parseFloat(coords.latitude), 
+    parseFloat(coords.longitude)
+  ];
 };
