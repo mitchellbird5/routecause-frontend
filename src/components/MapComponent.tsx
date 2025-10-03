@@ -106,17 +106,7 @@ export default function MapComponent({
       </MapContainer>
 
       {/* Buttons overlay inside map */}
-      <div
-        style={{
-          position: "absolute",
-          bottom: "10px",
-          left: "10px",
-          display: "flex",
-          flexDirection: "column",
-          gap: "8px",
-          zIndex: 1000,
-        }}
-      >
+      <div className="map-button-overlay">
         <button
           className="route-button button plan-trip-button"
           onClick={onPlanTrip}
