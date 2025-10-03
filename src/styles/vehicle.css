@@ -112,7 +112,37 @@
   margin-top: var(--spacing-md);
 }
 
+/* =========================
+   UNIFORM BUTTON & INPUT SPACING
+   ========================= */
+.select-vehicle-panel .vehicle-input-row,
+.choose-route-panel .planner-actions {
+  display: flex;
+  gap: var(--spacing-sm);
+}
+
+.vehicle-input,
+.vehicle-search-button,
+.route-button {
+  margin: 0;
+}
+
+/* =========================
+   UNIFY HEADING SPACING
+   ========================= */
+.select-vehicle-panel h2,
+.choose-route-panel h2 {
+  margin-bottom: var(--spacing-sm);
+}
+
+
 /* ===== Selected Vehicle Card ===== */
+.selected-vehicle-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
 .selected-vehicle-card {
   background: var(--color-surface-alt);
   padding: var(--spacing-sm);
@@ -121,6 +151,16 @@
   box-shadow: 0px 2px 6px rgba(0, 0, 0, 0.1);
   font-size: var(--selected-vehicle-card-font-size);
   line-height: var(--selected-vehicle-card-line-height);
+}
+
+.selected-vehicle-clear-btn {
+  width: 20px;
+  height: 20px;
+  font-size: 0.8rem;
+}
+
+.selected-vehicle-clear-btn:hover {
+  background: darkred;
 }
 
 /* ===== Selected Vehicle Title ===== */

@@ -104,38 +104,67 @@ export default function TripPlanner({
     }
   };
 
+  const clearTrip = () => {
+    setLocations(["", ""]); // Reset stop boxes
+    onTripPlanned?.({ route: [] }); // Clear trip results
+    onRouteChange?.([], []); // Clear map
+  };
+
+
   return (
     <>
       <div className="input-column">
-        <DndContext
-          sensors={sensors}
-          collisionDetection={closestCenter}
-          onDragEnd={handleDragEnd}
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCenter}
+        onDragEnd={handleDragEnd}
+      >
+        <SortableContext
+          items={locations.map((_, i) => i.toString())}
+          strategy={verticalListSortingStrategy}
         >
-          <SortableContext
-            items={locations.map((_, i) => i.toString())}
-            strategy={verticalListSortingStrategy}
-          >
-            {locations.map((loc, i) => (
+          {locations.map((loc, i) => {
+            let placeholder = "";
+
+            if (i === 0) {
+              placeholder = "Start Address";
+            } else if (i === locations.length - 1) {
+              placeholder = "Final Address";
+            } else {
+              placeholder = `Stop ${i}`;
+            }
+
+            return (
               <SortableItem
                 key={i}
                 id={i.toString()}
                 value={loc}
+                placeholder={placeholder} // pass placeholder prop
                 onChange={(val) => updateLocation(i, val)}
                 onRemove={() => removeStop(i)}
                 isDimmed={hoveredStopIndex !== null && hoveredStopIndex !== i}
               />
-            ))}
-          </SortableContext>
-        </DndContext>
-      </div>
+            );
+          })}
+        </SortableContext>
+      </DndContext>
+    </div>
 
       <div className="planner-actions">
-        <button onClick={addStop} className="route-button button">
-          + Add Stop
+        <button 
+          onClick={addStop} 
+          className="route-button button">
+            + Add Stop
         </button>
-        <button onClick={planTrip} className="route-button button">
-          Plan Trip
+        <button 
+          onClick={planTrip} 
+          className="route-button button plan-trip-button">
+            Plan Trip
+        </button>
+        <button 
+          onClick={clearTrip} 
+          className="route-button button clear-trip-button">
+            Clear Trip
         </button>
       </div>
     </>

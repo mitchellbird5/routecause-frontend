@@ -10,6 +10,7 @@ interface SortableItemProps {
   onChange: (val: string) => void;
   onRemove: () => void;
   isDimmed?: boolean;
+  placeholder: string
 }
 
 export function SortableItem({ 
@@ -17,7 +18,8 @@ export function SortableItem({
     value, 
     onChange, 
     onRemove, 
-    isDimmed 
+    isDimmed,
+    placeholder="", 
 }: SortableItemProps) {
 
   const { 
@@ -46,6 +48,7 @@ export function SortableItem({
       <span {...listeners} className="sortable-grip">☰</span>
       <input
         type="text"
+        placeholder={placeholder}
         value={value}
         onChange={handleInputChange}
         className="sortable-input"
