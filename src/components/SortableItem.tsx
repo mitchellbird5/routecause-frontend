@@ -32,9 +32,9 @@ export function SortableItem({
 
   const style = {
     transform: CSS.Transform.toString(transform),
-    transition,
+    transition: transform ? "transform 200ms ease" : "none",
   };
-
+  
   const handleInputChange = (e: ChangeEvent<HTMLInputElement>) => {
     onChange(e.target.value);
   };
