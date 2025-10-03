@@ -20,13 +20,11 @@ import {
   StopCoords,
   TripResult
 } from "../types/trip.type"
-import { 
-  fetchTripResults,
-  fetchGeocode 
-} from "@/services/tripService";
 
 export interface TripPlannerProps {
   selectedVehicle?: Vehicle;
+  locations: string[];
+  setLocations: (locs: string[]) => void;
   onTripPlanned?: (result: TripResult) => void;
   onRouteChange?: (
     routeCoords: OsrmRoute, 
@@ -38,11 +36,12 @@ export interface TripPlannerProps {
 
 export default function TripPlanner({
   selectedVehicle,
+  locations,
+  setLocations,
   onTripPlanned,
   onRouteChange,
   hoveredStopIndex,
 }: TripPlannerProps) {
-  const [locations, setLocations] = useState<string[]>(["", ""]);
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } })
   );
@@ -59,11 +58,11 @@ export default function TripPlanner({
       alert("Start and End point required.");
       return;
     }
-    setLocations((prev) => prev.filter((_, idx) => idx !== i));
+    setLocations(locations.filter((_, idx) => idx !== i));
   };
 
   const updateLocation = (i: number, val: string) =>
-    setLocations((prev) => prev.map((loc, idx) => (idx === i ? val : loc)));
+    setLocations(locations.map((loc, idx) => (idx === i ? val : loc)));
 
   const handleDragEnd = (event: any) => {
     const { active, over } = event;
@@ -73,43 +72,6 @@ export default function TripPlanner({
       setLocations(arrayMove(locations, oldIndex, newIndex));
     }
   };
-
-  const planTrip = async () => {
-    if (!selectedVehicle) {
-      alert("Please select a vehicle before planning a trip.");
-      return;
-    }
-
-    try {
-      // Plan trip from backend
-      const data = await fetchTripResults(
-        locations,
-        selectedVehicle.make,
-        selectedVehicle.model,
-        selectedVehicle.model_year,
-        selectedVehicle.id
-      );
-
-      const stopCoords = await Promise.all(
-        locations.map(async (loc) => {
-          const coords = await fetchGeocode(loc);
-          return coords;
-        })
-      );
-
-      onTripPlanned?.(data);
-      onRouteChange?.(data.route ?? [], stopCoords);
-    } catch (e) {
-      console.error("Trip planning error:", e);
-    }
-  };
-
-  const clearTrip = () => {
-    setLocations(["", ""]); // Reset stop boxes
-    onTripPlanned?.({ route: [] }); // Clear trip results
-    onRouteChange?.([], []); // Clear map
-  };
-
 
   return (
     <>
@@ -139,7 +101,7 @@ export default function TripPlanner({
                 key={i}
                 id={i.toString()}
                 value={loc}
-                placeholder={placeholder} // pass placeholder prop
+                placeholder={placeholder} 
                 onChange={(val) => updateLocation(i, val)}
                 onRemove={() => removeStop(i)}
                 isDimmed={hoveredStopIndex !== null && hoveredStopIndex !== i}
@@ -155,16 +117,6 @@ export default function TripPlanner({
           onClick={addStop} 
           className="route-button button">
             + Add Stop
-        </button>
-        <button 
-          onClick={planTrip} 
-          className="route-button button plan-trip-button">
-            Plan Trip
-        </button>
-        <button 
-          onClick={clearTrip} 
-          className="route-button button clear-trip-button">
-            Clear Trip
         </button>
       </div>
     </>

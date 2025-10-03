@@ -22,6 +22,8 @@ interface MapComponentProps {
   width?: string;
   hoveredStopIndex?: number | null;
   setHoveredStopIndex?: (i: number | null) => void;
+  onPlanTrip?: () => void;
+  onClearTrip?: () => void;
 }
 
 function FitBounds({ coords }: { coords: OsrmRoute }) {
@@ -41,6 +43,8 @@ export default function MapComponent({
   width = "100%",
   hoveredStopIndex,
   setHoveredStopIndex,
+  onPlanTrip,
+  onClearTrip,
 }: MapComponentProps) {
   const createSvgIcon = (colorClass: string) => {
     return new L.Icon({
@@ -59,45 +63,73 @@ export default function MapComponent({
   };
 
   return (
-    <MapContainer
-      style={{ height, width }}
-      key={routeCoords?.length ?? 0}
-      center={[0, 0]} // initial center
-      zoom={2}        // initial zoom
-    >
-      <TileLayer 
-        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" 
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-      />
+    <div style={{ position: "relative", height, width }}>
+      <MapContainer
+        style={{ height: "100%", width: "100%" }}
+        key={routeCoords?.length ?? 0}
+        center={[0, 0]}
+        zoom={2}
+      >
+        <TileLayer
+          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+        />
 
-      {routeCoords.length > 0 && (
-        <>
-          <Polyline positions={routeCoords} pathOptions={{ color: "blue" }} />
-          <FitBounds coords={routeCoords} />
-        </>
-      )}
+        {routeCoords.length > 0 && (
+          <>
+            <Polyline positions={routeCoords} pathOptions={{ color: "blue" }} />
+            <FitBounds coords={routeCoords} />
+          </>
+        )}
 
-      {stopCoords.map((coord, i) => (
-        <Marker
-          key={i}
-          position={coord}
-          icon={
-            i === 0
-              ? markerIcons.first
-              : i === stopCoords.length - 1
-              ? markerIcons.last
-              : markerIcons.middle
-          }
-          eventHandlers={{
-            mouseover: () => setHoveredStopIndex?.(i),
-            mouseout: () => setHoveredStopIndex?.(null),
-          }}
+        {stopCoords.map((coord, i) => (
+          <Marker
+            key={i}
+            position={coord}
+            icon={
+              i === 0
+                ? markerIcons.first
+                : i === stopCoords.length - 1
+                ? markerIcons.last
+                : markerIcons.middle
+            }
+            eventHandlers={{
+              mouseover: () => setHoveredStopIndex?.(i),
+              mouseout: () => setHoveredStopIndex?.(null),
+            }}
+          >
+            <Popup>
+              {i === 0 ? "Start" : i === stopCoords.length - 1 ? "End" : `Stop ${i}`}
+            </Popup>
+          </Marker>
+        ))}
+      </MapContainer>
+
+      {/* Buttons overlay inside map */}
+      <div
+        style={{
+          position: "absolute",
+          bottom: "10px",
+          left: "10px",
+          display: "flex",
+          flexDirection: "column",
+          gap: "8px",
+          zIndex: 1000,
+        }}
+      >
+        <button
+          className="route-button button plan-trip-button"
+          onClick={onPlanTrip}
         >
-          <Popup>
-            {i === 0 ? "Start" : i === stopCoords.length - 1 ? "End" : `Stop ${i}`}
-          </Popup>
-        </Marker>
-      ))}
-    </MapContainer>
+          Plan Trip
+        </button>
+        <button
+          className="route-button button clear-trip-button"
+          onClick={onClearTrip}
+        >
+          Clear Trip
+        </button>
+      </div>
+    </div>
   );
 }

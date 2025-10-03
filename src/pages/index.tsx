@@ -7,6 +7,10 @@ import License from "../components/License";
 import ThemeToggle from "../components/ThemeToggle";
 import { TripResult } from "../types/trip.type";
 import { Vehicle } from "../types/vehicle.type";
+import { 
+  fetchTripResults,
+  fetchGeocode 
+} from "@/services/tripService";
 
 const TripPlanner = dynamic(() => import("../components/TripPlanner"), { ssr: false });
 const DynamicMap = dynamic(() => import("../components/MapComponent"), { ssr: false });
@@ -16,6 +20,39 @@ export default function Home() {
   const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | undefined>(undefined);
   const [stopCoords, setStopCoords] = useState<[number, number][]>([]);
   const [hoveredStopIndex, setHoveredStopIndex] = useState<number | null>(null);
+  const [locations, setLocations] = useState<string[]>(["", ""]);
+
+  const planTrip = async () => {
+    if (!selectedVehicle) {
+      alert("Please select a vehicle before planning a trip.");
+      return;
+    }
+
+    try {
+      const data = await fetchTripResults(
+        locations,
+        selectedVehicle.make,
+        selectedVehicle.model,
+        selectedVehicle.model_year,
+        selectedVehicle.id
+      );
+
+      const coords = await Promise.all(
+        locations.map(async (loc) => await fetchGeocode(loc))
+      );
+
+      setTripResult(data);
+      setStopCoords(coords);
+    } catch (e) {
+      console.error("Trip planning error:", e);
+    }
+  };
+
+  const clearTrip = () => {
+    setLocations(["", ""]);
+    setTripResult({ route: [] } as TripResult);
+    setStopCoords([]);
+  };
 
   return (
     <div className="trip-planner-container-dark">
@@ -40,6 +77,8 @@ export default function Home() {
             <h2>Choose Route...</h2>
             <TripPlanner
               selectedVehicle={selectedVehicle}
+              locations={locations}
+              setLocations={setLocations}
               onTripPlanned={setTripResult}
               onRouteChange={(route, stops) => {
                 setTripResult((prev) => ({ ...prev, route }));
@@ -58,6 +97,8 @@ export default function Home() {
               stopCoords={stopCoords} 
               hoveredStopIndex={hoveredStopIndex}
               setHoveredStopIndex={setHoveredStopIndex}
+              onPlanTrip={planTrip}
+              onClearTrip={clearTrip}
             />
           </div>
         </div>
