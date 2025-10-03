@@ -32,3 +32,54 @@
   transform: translateY(-1px);
 }
 
+/* =========================
+   PLAN TRIP BUTTON
+   ========================= */
+.plan-trip-button {
+  background: rgb(0, 140, 0);
+  color: var(--button-text-color);
+  font-weight: bold;
+  border: none;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  height: var(--button-height);
+  padding: var(--button-padding-vertical) var(--button-padding-horizontal);
+  font-size: var(--button-font-size);
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.plan-trip-button:hover {
+  background: rgb(0, 110, 0); /* darker green */
+  transform: translateY(-1px);
+}
+
+.plan-trip-button:active {
+  background: rgb(0, 90, 0); /* even darker green */
+  transform: translateY(0) scale(0.98);
+}
+
+/* =========================
+   CLEAR TRIP BUTTON
+   ========================= */
+.clear-trip-button {
+  background: rgb(190, 0, 0);
+  color: var(--button-text-color);
+  font-weight: bold;
+  border: none;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  height: var(--button-height);
+  padding: var(--button-padding-vertical) var(--button-padding-horizontal);
+  font-size: var(--button-font-size);
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.clear-trip-button:hover {
+  background: rgb(160, 0, 0); /* darker red */
+  transform: translateY(-1px);
+}
+
+.clear-trip-button:active {
+  background: rgb(130, 0, 0); /* even darker red */
+  transform: translateY(0) scale(0.98);
+}

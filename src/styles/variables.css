@@ -48,18 +48,19 @@
   --selected-vehicle-card-line-height: 1.2;
 
   /* Selected Vehicle Title */
-  --selected-vehicle-title-font-size: 0.9rem;
+  --selected-vehicle-title-font-size: 1rem;
   --selected-vehicle-title-font-weight: bold;
   --selected-vehicle-title-margin-bottom: 4px;
 
   /* Bold Vehicle Text */
-  --selected-vehicle-bold-text-font-size: 0.85rem;
+  --selected-vehicle-bold-text-font-size: 0.95rem;
   --selected-vehicle-bold-text-margin-bottom: 2px;
 
   /* Selected Vehicle Details */
   --selected-vehicle-details-font-size: 0.75rem;
   --selected-vehicle-details-line-height: 1.2;
-  --selected-vehicle-details-margin: 2px 0;
+  --selected-vehicle-details-margin: 2px 4px;
+  --selected-vehicle-clear-btn-size: 20px
 }
 
 /* LIGHT THEME OVERRIDES */

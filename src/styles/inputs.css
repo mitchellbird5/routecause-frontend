@@ -103,14 +103,18 @@ input:focus {
 }
 
 .sortable-remove-btn {
+  font-size: 1.5em;
+  width: 1.2em;   /* square, tied to font-size */
+  height: 1.2em;  /* square, tied to font-size */
+  line-height: 1em;
   background: var(--color-danger);
   color: white;
   border: none;
   border-radius: var(--radius-sm);
-  padding: 0 var(--spacing-sm);
   cursor: pointer;
-  font-size: 0.9rem;
-  height: 26px; /* keeps button balanced inside 36px row */
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .sortable-remove-btn:hover {
@@ -125,28 +129,5 @@ input:focus {
   gap: var(--spacing-sm);
   margin-top: var(--spacing-sm);
   justify-content: flex-start;
-  margin-bottom: var(--spacing-sm);
-}
-
-/* =========================
-   UNIFORM BUTTON & INPUT SPACING
-   ========================= */
-.select-vehicle-panel .vehicle-input-row,
-.choose-route-panel .planner-actions {
-  display: flex;
-  gap: var(--spacing-sm);
-}
-
-.vehicle-input,
-.vehicle-search-button,
-.route-button {
-  margin: 0;
-}
-
-/* =========================
-   UNIFY HEADING SPACING
-   ========================= */
-.select-vehicle-panel h2,
-.choose-route-panel h2 {
   margin-bottom: var(--spacing-sm);
 }

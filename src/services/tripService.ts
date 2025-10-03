@@ -1,4 +1,4 @@
-import { TripResult, Coordinate } from "@/types/trip.type";
+import { TripResult, Coordinate } from "../types/trip.type";
 
 
 export const fetchTripResults = async(

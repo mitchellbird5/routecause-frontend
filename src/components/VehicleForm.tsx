@@ -4,7 +4,7 @@ import { fetchVehicles } from "../services/vehicleService";
 import { Vehicle } from "../types/vehicle.type";
 
 export interface VehicleFormProps {
-  onVehicleSelect?: (vehicle: Vehicle) => void;
+  onVehicleSelect?: (vehicle: Vehicle | undefined) => void;
 }
 
 function VehicleForm({ onVehicleSelect }: VehicleFormProps) {
@@ -71,10 +71,22 @@ function VehicleForm({ onVehicleSelect }: VehicleFormProps) {
         </button>
       </div>
 
-      {/* SELECTED VEHICLE DISPLAY */}
       {selectedVehicle && (
         <div className="selected-vehicle-card">
-          <div className="selected-vehicle-title">Selected Vehicle</div>
+          <div className="selected-vehicle-header">
+            <div className="selected-vehicle-title">Selected Vehicle</div>
+            <button
+              className="sortable-remove-btn selected-vehicle-clear-btn"
+              onClick={() => {
+                setSelectedVehicle(null);
+                setSelectedVehicleId(null);
+                onVehicleSelect?.(undefined);
+              }}
+            >
+              ✕
+            </button>
+          </div>
+
           <div className="selected-vehicle-details">
             <p className="selected-vehicle-bold-text">
               {selectedVehicle.make} {selectedVehicle.model} ({selectedVehicle.model_year})
@@ -86,6 +98,8 @@ function VehicleForm({ onVehicleSelect }: VehicleFormProps) {
           </div>
         </div>
       )}
+
+
 
       {/* VEHICLE MODAL */}
       {showModal && (
