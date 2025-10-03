@@ -102,23 +102,19 @@ input:focus {
   cursor: grabbing;
 }
 
-.sortable-remove-btn,
-.selected-vehicle-clear-btn {
+.sortable-remove-btn {
+  font-size: 1.5em;
+  width: 1.2em;   /* square, tied to font-size */
+  height: 1.2em;  /* square, tied to font-size */
+  line-height: 1em;
   background: var(--color-danger);
   color: white;
   border: none;
   border-radius: var(--radius-sm);
   cursor: pointer;
-  font-size: 0.9rem;
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-.sortable-remove-btn {
-  width: 26px;
-  height: 26px;
-  font-size: 0.9rem;
 }
 
 .sortable-remove-btn:hover {
