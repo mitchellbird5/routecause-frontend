@@ -58,6 +58,23 @@
   transform: translateY(0) scale(0.98);
 }
 
+.map-button-overlay {
+  position: absolute;
+  bottom: var(--spacing-lg);
+  left: var(--spacing-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  z-index: 1000; /* keeps buttons above map, but below modal */
+}
+
+.map-button-overlay .button {
+  height: var(--button-height);
+  padding: var(--button-padding-vertical) var(--button-padding-horizontal);
+  font-size: var(--button-font-size);
+}
+
+
 /* =========================
    CLEAR TRIP BUTTON
    ========================= */
