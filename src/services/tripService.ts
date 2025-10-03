@@ -26,7 +26,7 @@ export const fetchTripResults = async(
 
 export const fetchGeocode = async (
   address: string
-): Promise<[number, number]> => {
+): Promise<Coordinate> => {
   const geoRes = await fetch(`/api/geocode?address=${encodeURIComponent(address)}`);
   if (!geoRes.ok) {
     console.error("Failed to fetch geocode for", address);
