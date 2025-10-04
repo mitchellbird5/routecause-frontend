@@ -21,6 +21,7 @@ export default function Home() {
   const [stopCoords, setStopCoords] = useState<StopCoords>([]);
   const [hoveredStopIndex, setHoveredStopIndex] = useState<number | null>(null);
   const [locations, setLocations] = useState<string[]>(["", ""]);
+  const [isDraggingMarker, setIsDraggingMarker] = useState<boolean>(false);
 
   const planTrip = async () => {
     if (!selectedVehicle) {
@@ -79,18 +80,19 @@ export default function Home() {
               locations={locations}
               setLocations={setLocations}
               hoveredStopIndex={hoveredStopIndex}
-              setHoveredStopIndex={setHoveredStopIndex}
+              isDraggingMarker={isDraggingMarker}
             />
           </div>
         </div>
 
         <div className="panel map-panel">
           <div className="map-section">
-            <DynamicMap 
-              routeCoords={tripResult?.route || []} 
-              stopCoords={stopCoords} 
+            <DynamicMap
+              routeCoords={tripResult?.route || []}
+              stopCoords={stopCoords}
               hoveredStopIndex={hoveredStopIndex}
               setHoveredStopIndex={setHoveredStopIndex}
+              setIsDraggingMarker={setIsDraggingMarker}
               onPlanTrip={planTrip}
               onClearTrip={clearTrip}
             />

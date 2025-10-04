@@ -1,26 +1,25 @@
 "use client";
 
-import { 
-  useEffect, 
-  useState, 
-  useRef, 
+import {
+  useEffect,
+  useState,
+  useRef,
   useMemo,
-  useCallback 
+  useCallback,
 } from "react";
-import { 
-  MapContainer, 
+import {
+  MapContainer,
   TileLayer,
-  Polyline, 
+  Polyline,
   useMap,
   Marker,
-  Popup 
 } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import {
   OsrmRoute,
   StopCoords,
-  Coordinate
+  Coordinate,
 } from "../types/trip.type";
 
 interface MapComponentProps {
@@ -32,6 +31,7 @@ interface MapComponentProps {
   setHoveredStopIndex?: (i: number | null) => void;
   onPlanTrip?: () => void;
   onClearTrip?: () => void;
+  setIsDraggingMarker?: (dragging: boolean) => void;
 }
 
 interface DraggableMarkerProps {
@@ -40,6 +40,8 @@ interface DraggableMarkerProps {
   icon: L.DivIcon;
   extraEventHandlers?: { [key: string]: (...args: any[]) => void };
   onPositionChange?: (newPos: Coordinate, index: number) => void;
+  setHoveredStopIndex?: (i: number | null) => void;
+  setIsDraggingMarker?: (dragging: boolean) => void;
 }
 
 function FitBounds({ coords }: { coords: OsrmRoute }) {
@@ -58,6 +60,8 @@ const DraggableMarker: React.FC<DraggableMarkerProps> = ({
   icon,
   extraEventHandlers = {},
   onPositionChange,
+  setHoveredStopIndex,
+  setIsDraggingMarker,
 }) => {
   const [position, setPosition] = useState<Coordinate>(initialPosition);
   const markerRef = useRef<L.Marker | null>(null);
@@ -67,6 +71,8 @@ const DraggableMarker: React.FC<DraggableMarkerProps> = ({
     (e: L.LeafletMouseEvent) => {
       e.originalEvent.preventDefault();
       map.dragging.disable();
+
+      setIsDraggingMarker?.(true);
 
       if (!markerRef.current) return;
 
@@ -79,11 +85,13 @@ const DraggableMarker: React.FC<DraggableMarkerProps> = ({
       const offsetY =
         e.originalEvent.clientY - (rect.top + rect.height / 2);
 
-      const panMargin = 50; // px tolerance before auto-pan
-      const panSpeed = 10;   // constant pan speed in pixels/frame
+      const panMargin = 50;
+      const panSpeed = 10;
 
       let animationId: number;
-      const lastMousePos = { current: map.mouseEventToContainerPoint(e.originalEvent) };
+      const lastMousePos = {
+        current: map.mouseEventToContainerPoint(e.originalEvent),
+      };
 
       const autoPanAndDrag = () => {
         if (!lastMousePos.current) return;
@@ -94,20 +102,16 @@ const DraggableMarker: React.FC<DraggableMarkerProps> = ({
         let panX = 0;
         let panY = 0;
 
-        // Horizontal panning
         if (point.x < panMargin) panX = -panSpeed;
         else if (point.x > mapSize.x - panMargin) panX = panSpeed;
 
-        // Vertical panning
         if (point.y < panMargin) panY = -panSpeed;
         else if (point.y > mapSize.y - panMargin) panY = panSpeed;
 
-        // Combine horizontal + vertical for diagonal panning
         if (panX !== 0 || panY !== 0) {
           map.panBy([panX, panY], { animate: false });
         }
 
-        // Update marker position
         const adjustedPoint = L.point(
           point.x - offsetX,
           point.y - offsetY
@@ -121,7 +125,9 @@ const DraggableMarker: React.FC<DraggableMarkerProps> = ({
       };
 
       const onMouseMove = (moveEvent: MouseEvent) => {
-        lastMousePos.current = map.mouseEventToContainerPoint(moveEvent);
+        lastMousePos.current = map.mouseEventToContainerPoint(
+          moveEvent
+        );
       };
 
       const stopDrag = () => {
@@ -129,6 +135,9 @@ const DraggableMarker: React.FC<DraggableMarkerProps> = ({
         window.removeEventListener("mouseup", stopDrag);
         cancelAnimationFrame(animationId);
         map.dragging.enable();
+
+        setIsDraggingMarker?.(false);
+        setHoveredStopIndex?.(keyProp); // persist hover for dimming
       };
 
       window.addEventListener("mousemove", onMouseMove);
@@ -136,7 +145,7 @@ const DraggableMarker: React.FC<DraggableMarkerProps> = ({
 
       animationId = requestAnimationFrame(autoPanAndDrag);
     },
-    [map, onPositionChange, keyProp]
+    [map, onPositionChange, keyProp, setHoveredStopIndex, setIsDraggingMarker]
   );
 
   const mergedEventHandlers = useMemo(
@@ -155,14 +164,9 @@ const DraggableMarker: React.FC<DraggableMarkerProps> = ({
       position={position}
       ref={markerRef}
       icon={icon}
-    >
-    </Marker>
+    />
   );
 };
-
-
-  
-
 
 export default function MapComponent({
   routeCoords = [],
@@ -174,14 +178,15 @@ export default function MapComponent({
   onPlanTrip,
   onClearTrip,
 }: MapComponentProps) {
+  const [isDraggingMarker, setIsDraggingMarker] = useState(false);
 
   const marker: L.DivIcon = L.divIcon({
     html: `<div>
               <img src="/images/map-marker.svg" style="width:30px;height:40px;" />
           </div>`,
     className: "custom-marker",
-    iconSize: [50, 50], // hitbox size
-    iconAnchor: [25, 40], // keep anchor pointing to bottom center
+    iconSize: [50, 50],
+    iconAnchor: [25, 40],
     popupAnchor: [0, -40],
   });
 
@@ -200,7 +205,10 @@ export default function MapComponent({
 
         {routeCoords.length > 0 && (
           <>
-            <Polyline positions={routeCoords} pathOptions={{ color: "blue" }} />
+            <Polyline
+              positions={routeCoords}
+              pathOptions={{ color: "blue" }}
+            />
             <FitBounds coords={routeCoords} />
           </>
         )}
@@ -212,13 +220,16 @@ export default function MapComponent({
             icon={marker}
             extraEventHandlers={{
               mouseover: () => setHoveredStopIndex?.(i),
-              mouseout: () => setHoveredStopIndex?.(null),
+              mouseout: () => {
+                if (!isDraggingMarker) setHoveredStopIndex?.(null);
+              },
             }}
+            setHoveredStopIndex={setHoveredStopIndex}
+            setIsDraggingMarker={setIsDraggingMarker}
           />
         ))}
       </MapContainer>
 
-      {/* Buttons overlay inside map */}
       <div className="map-button-overlay">
         <button
           className="route-button button plan-trip-button"
