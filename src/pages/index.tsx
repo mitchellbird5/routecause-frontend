@@ -5,7 +5,7 @@ import { useState } from "react";
 import VehicleForm from "../components/VehicleForm";
 import License from "../components/License";
 import ThemeToggle from "../components/ThemeToggle";
-import { TripResult } from "../types/trip.type";
+import { TripResult, StopCoords } from "../types/trip.type";
 import { Vehicle } from "../types/vehicle.type";
 import { 
   fetchTripResults,
@@ -18,7 +18,7 @@ const DynamicMap = dynamic(() => import("../components/MapComponent"), { ssr: fa
 export default function Home() {
   const [tripResult, setTripResult] = useState<TripResult | null>(null);
   const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | undefined>(undefined);
-  const [stopCoords, setStopCoords] = useState<[number, number][]>([]);
+  const [stopCoords, setStopCoords] = useState<StopCoords>([]);
   const [hoveredStopIndex, setHoveredStopIndex] = useState<number | null>(null);
   const [locations, setLocations] = useState<string[]>(["", ""]);
 
@@ -76,14 +76,8 @@ export default function Home() {
           <div className="panel choose-route-panel">
             <h2>Choose Route...</h2>
             <TripPlanner
-              selectedVehicle={selectedVehicle}
               locations={locations}
               setLocations={setLocations}
-              onTripPlanned={setTripResult}
-              onRouteChange={(route, stops) => {
-                setTripResult((prev) => ({ ...prev, route }));
-                setStopCoords(stops);
-              }}
               hoveredStopIndex={hoveredStopIndex}
               setHoveredStopIndex={setHoveredStopIndex}
             />

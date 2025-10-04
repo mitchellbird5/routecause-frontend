@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import {
   DndContext,
   closestCenter,
@@ -13,33 +12,19 @@ import {
   SortableContext,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import { Vehicle } from "../types/vehicle.type";
 import { SortableItem } from "./SortableItem";
-import {
-  OsrmRoute,
-  StopCoords,
-  TripResult
-} from "../types/trip.type"
+
 
 export interface TripPlannerProps {
-  selectedVehicle?: Vehicle;
   locations: string[];
   setLocations: (locs: string[]) => void;
-  onTripPlanned?: (result: TripResult) => void;
-  onRouteChange?: (
-    routeCoords: OsrmRoute, 
-    stopCoords: StopCoords
-  ) => void;
   hoveredStopIndex?: number | null;
   setHoveredStopIndex?: (i: number | null) => void;
 }
 
 export default function TripPlanner({
-  selectedVehicle,
   locations,
   setLocations,
-  onTripPlanned,
-  onRouteChange,
   hoveredStopIndex,
 }: TripPlannerProps) {
   const sensors = useSensors(

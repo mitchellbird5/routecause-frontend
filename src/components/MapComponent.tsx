@@ -1,5 +1,12 @@
 "use client";
-import { useEffect } from "react";
+
+import { 
+  useEffect, 
+  useState, 
+  useRef, 
+  useMemo,
+  useCallback 
+} from "react";
 import { 
   MapContainer, 
   TileLayer,
@@ -12,7 +19,8 @@ import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import {
   OsrmRoute,
-  StopCoords
+  StopCoords,
+  Coordinate
 } from "../types/trip.type";
 
 interface MapComponentProps {
@@ -26,6 +34,14 @@ interface MapComponentProps {
   onClearTrip?: () => void;
 }
 
+interface DraggableMarkerProps {
+  keyProp: number;
+  initialPosition: Coordinate;
+  icon: L.DivIcon;
+  extraEventHandlers?: { [key: string]: (...args: any[]) => void };
+  onPositionChange?: (newPos: Coordinate, index: number) => void;
+}
+
 function FitBounds({ coords }: { coords: OsrmRoute }) {
   const map = useMap();
   useEffect(() => {
@@ -35,6 +51,118 @@ function FitBounds({ coords }: { coords: OsrmRoute }) {
   }, [coords, map]);
   return null;
 }
+
+const DraggableMarker: React.FC<DraggableMarkerProps> = ({
+  keyProp,
+  initialPosition,
+  icon,
+  extraEventHandlers = {},
+  onPositionChange,
+}) => {
+  const [position, setPosition] = useState<Coordinate>(initialPosition);
+  const markerRef = useRef<L.Marker | null>(null);
+  const map = useMap();
+
+  const startDrag = useCallback(
+    (e: L.LeafletMouseEvent) => {
+      e.originalEvent.preventDefault();
+      map.dragging.disable();
+
+      if (!markerRef.current) return;
+
+      const markerElement = markerRef.current.getElement();
+      if (!markerElement) return;
+
+      const rect = markerElement.getBoundingClientRect();
+      const offsetX =
+        e.originalEvent.clientX - (rect.left + rect.width / 2);
+      const offsetY =
+        e.originalEvent.clientY - (rect.top + rect.height / 2);
+
+      const panMargin = 50; // px tolerance before auto-pan
+      const panSpeed = 10;   // constant pan speed in pixels/frame
+
+      let animationId: number;
+      const lastMousePos = { current: map.mouseEventToContainerPoint(e.originalEvent) };
+
+      const autoPanAndDrag = () => {
+        if (!lastMousePos.current) return;
+
+        const point = lastMousePos.current;
+        const mapSize = map.getSize();
+
+        let panX = 0;
+        let panY = 0;
+
+        // Horizontal panning
+        if (point.x < panMargin) panX = -panSpeed;
+        else if (point.x > mapSize.x - panMargin) panX = panSpeed;
+
+        // Vertical panning
+        if (point.y < panMargin) panY = -panSpeed;
+        else if (point.y > mapSize.y - panMargin) panY = panSpeed;
+
+        // Combine horizontal + vertical for diagonal panning
+        if (panX !== 0 || panY !== 0) {
+          map.panBy([panX, panY], { animate: false });
+        }
+
+        // Update marker position
+        const adjustedPoint = L.point(
+          point.x - offsetX,
+          point.y - offsetY
+        );
+        const latlng = map.containerPointToLatLng(adjustedPoint);
+        const newPos: Coordinate = [latlng.lat, latlng.lng];
+        setPosition(newPos);
+        onPositionChange?.(newPos, keyProp);
+
+        animationId = requestAnimationFrame(autoPanAndDrag);
+      };
+
+      const onMouseMove = (moveEvent: MouseEvent) => {
+        lastMousePos.current = map.mouseEventToContainerPoint(moveEvent);
+      };
+
+      const stopDrag = () => {
+        window.removeEventListener("mousemove", onMouseMove);
+        window.removeEventListener("mouseup", stopDrag);
+        cancelAnimationFrame(animationId);
+        map.dragging.enable();
+      };
+
+      window.addEventListener("mousemove", onMouseMove);
+      window.addEventListener("mouseup", stopDrag);
+
+      animationId = requestAnimationFrame(autoPanAndDrag);
+    },
+    [map, onPositionChange, keyProp]
+  );
+
+  const mergedEventHandlers = useMemo(
+    () => ({
+      mousedown: startDrag,
+      ...extraEventHandlers,
+    }),
+    [startDrag, extraEventHandlers]
+  );
+
+  return (
+    <Marker
+      key={keyProp}
+      draggable={false}
+      eventHandlers={mergedEventHandlers}
+      position={position}
+      ref={markerRef}
+      icon={icon}
+    >
+    </Marker>
+  );
+};
+
+
+  
+
 
 export default function MapComponent({
   routeCoords = [],
@@ -46,21 +174,16 @@ export default function MapComponent({
   onPlanTrip,
   onClearTrip,
 }: MapComponentProps) {
-  const createSvgIcon = (colorClass: string) => {
-    return new L.Icon({
-      iconUrl: "/images/map-marker.svg", // your SVG file
-      iconSize: [30, 40], // fixed size
-      iconAnchor: [15, 40], // bottom center
-      popupAnchor: [0, -40],
-      className: colorClass,
-    });
-  };
 
-  const markerIcons = {
-    first: createSvgIcon("marker-green"),
-    middle: createSvgIcon("marker-blue"),
-    last: createSvgIcon("marker-red"),
-  };
+  const marker: L.DivIcon = L.divIcon({
+    html: `<div>
+              <img src="/images/map-marker.svg" style="width:30px;height:40px;" />
+          </div>`,
+    className: "custom-marker",
+    iconSize: [50, 50], // hitbox size
+    iconAnchor: [25, 40], // keep anchor pointing to bottom center
+    popupAnchor: [0, -40],
+  });
 
   return (
     <div style={{ position: "relative", height, width }}>
@@ -83,25 +206,15 @@ export default function MapComponent({
         )}
 
         {stopCoords.map((coord, i) => (
-          <Marker
-            key={i}
-            position={coord}
-            icon={
-              i === 0
-                ? markerIcons.first
-                : i === stopCoords.length - 1
-                ? markerIcons.last
-                : markerIcons.middle
-            }
-            eventHandlers={{
+          <DraggableMarker
+            keyProp={i}
+            initialPosition={coord}
+            icon={marker}
+            extraEventHandlers={{
               mouseover: () => setHoveredStopIndex?.(i),
               mouseout: () => setHoveredStopIndex?.(null),
             }}
-          >
-            <Popup>
-              {i === 0 ? "Start" : i === stopCoords.length - 1 ? "End" : `Stop ${i}`}
-            </Popup>
-          </Marker>
+          />
         ))}
       </MapContainer>
 

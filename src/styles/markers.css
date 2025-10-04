@@ -1,0 +1,9 @@
+.custom-marker {
+  position: relative;
+}
+
+.custom-marker div {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
