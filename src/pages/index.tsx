@@ -9,7 +9,8 @@ import { TripResult, StopCoords } from "../types/trip.type";
 import { Vehicle } from "../types/vehicle.type";
 import { 
   fetchTripResults,
-  fetchGeocode 
+  fetchGeocode,
+  fetchReverseGeocode 
 } from "@/services/tripService";
 
 const TripPlanner = dynamic(() => import("../components/TripPlanner"), { ssr: false });
@@ -90,11 +91,26 @@ export default function Home() {
             <DynamicMap
               routeCoords={tripResult?.route || []}
               stopCoords={stopCoords}
+              setStopCoords={setStopCoords}
               hoveredStopIndex={hoveredStopIndex}
               setHoveredStopIndex={setHoveredStopIndex}
               setIsDraggingMarker={setIsDraggingMarker}
               onPlanTrip={planTrip}
               onClearTrip={clearTrip}
+              onMarkerDragEnd={async (newPos, index) => {
+                const updatedCoords = [...stopCoords];
+                updatedCoords[index] = newPos;
+                setStopCoords(updatedCoords);
+
+                try {
+                  const newAddress = await fetchReverseGeocode(newPos[0], newPos[1]);
+                  setLocations((prev) =>
+                    prev.map((loc, i) => (i === index ? newAddress : loc))
+                  );
+                } catch (err) {
+                  console.error("Reverse geocode failed", err);
+                }
+              }}
             />
           </div>
         </div>

@@ -29,9 +29,12 @@ interface MapComponentProps {
   width?: string;
   hoveredStopIndex?: number | null;
   setHoveredStopIndex?: (i: number | null) => void;
+  setStopCoords?: React.Dispatch<React.SetStateAction<StopCoords>>;
   onPlanTrip?: () => void;
   onClearTrip?: () => void;
   setIsDraggingMarker?: (dragging: boolean) => void;
+  onLocationUpdate?: (index: number, address: string) => void;
+  onMarkerDragEnd?: (newPos: Coordinate, index: number) => void;
 }
 
 interface DraggableMarkerProps {
@@ -40,6 +43,7 @@ interface DraggableMarkerProps {
   icon: L.DivIcon;
   extraEventHandlers?: { [key: string]: (...args: any[]) => void };
   onPositionChange?: (newPos: Coordinate, index: number) => void;
+  onMarkerDragEnd?: (newPos: Coordinate, index: number) => void;
   setHoveredStopIndex?: (i: number | null) => void;
   setIsDraggingMarker?: (dragging: boolean) => void;
 }
@@ -60,6 +64,7 @@ const DraggableMarker: React.FC<DraggableMarkerProps> = ({
   icon,
   extraEventHandlers = {},
   onPositionChange,
+  onMarkerDragEnd,
   setHoveredStopIndex,
   setIsDraggingMarker,
 }) => {
@@ -138,6 +143,7 @@ const DraggableMarker: React.FC<DraggableMarkerProps> = ({
 
         setIsDraggingMarker?.(false);
         setHoveredStopIndex?.(keyProp); // persist hover for dimming
+        onMarkerDragEnd?.(position, keyProp);
       };
 
       window.addEventListener("mousemove", onMouseMove);
@@ -145,7 +151,14 @@ const DraggableMarker: React.FC<DraggableMarkerProps> = ({
 
       animationId = requestAnimationFrame(autoPanAndDrag);
     },
-    [map, onPositionChange, keyProp, setHoveredStopIndex, setIsDraggingMarker]
+    [
+      map, 
+      onPositionChange, 
+      keyProp, 
+      setHoveredStopIndex, 
+      setIsDraggingMarker,
+      onMarkerDragEnd
+    ]
   );
 
   const mergedEventHandlers = useMemo(
@@ -175,6 +188,8 @@ export default function MapComponent({
   width = "100%",
   hoveredStopIndex,
   setHoveredStopIndex,
+  setStopCoords,
+  onMarkerDragEnd,
   onPlanTrip,
   onClearTrip,
 }: MapComponentProps) {
@@ -226,6 +241,16 @@ export default function MapComponent({
             }}
             setHoveredStopIndex={setHoveredStopIndex}
             setIsDraggingMarker={setIsDraggingMarker}
+            onPositionChange={(pos, index) => {
+              if (setStopCoords) {
+                setStopCoords((prev) => {
+                  const updated = [...prev];
+                  updated[index] = pos;
+                  return updated;
+                });
+              }
+            }}
+            onMarkerDragEnd={onMarkerDragEnd}
           />
         ))}
       </MapContainer>
