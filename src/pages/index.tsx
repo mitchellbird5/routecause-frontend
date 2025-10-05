@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import VehicleForm from "../components/VehicleForm";
 import License from "../components/License";
 import ThemeToggle from "../components/ThemeToggle";
@@ -23,31 +23,39 @@ export default function Home() {
   const [hoveredStopIndex, setHoveredStopIndex] = useState<number | null>(null);
   const [locations, setLocations] = useState<string[]>(["", ""]);
   const [isDraggingMarker, setIsDraggingMarker] = useState<boolean>(false);
+  const [shouldRecalculate, setShouldRecalculate] = useState(false);
+
+  useEffect(() => {
+    if (shouldRecalculate && selectedVehicle && stopCoords.length > 1) {
+      planTrip();
+      setShouldRecalculate(false);
+    }
+  }, [shouldRecalculate, stopCoords, locations, selectedVehicle]);
 
   const planTrip = async () => {
-    if (!selectedVehicle) {
-      alert("Please select a vehicle before planning a trip.");
-      return;
-    }
+  if (!selectedVehicle) {
+    alert("Please select a vehicle before planning a trip.");
+    return;
+  }
 
-    try {
-      const data = await fetchTripResults(
-        locations,
-        selectedVehicle.make,
-        selectedVehicle.model,
-        selectedVehicle.model_year,
-        selectedVehicle.id
-      );
+  try {
+    const data = await fetchTripResults(
+      locations,
+      selectedVehicle.make,
+      selectedVehicle.model,
+      selectedVehicle.model_year,
+      selectedVehicle.id
+    );
 
-      const coords = await Promise.all(
-        locations.map(async (loc) => await fetchGeocode(loc))
-      );
+    const coords = await Promise.all(
+      locations.map(async (loc) => await fetchGeocode(loc))
+    );
 
-      setTripResult(data);
-      setStopCoords(coords);
-    } catch (e) {
-      console.error("Trip planning error:", e);
-    }
+    setTripResult(data);
+    setStopCoords(coords);
+  } catch (e) {
+    console.error("Trip planning error:", e);
+  }
   };
 
   const clearTrip = () => {
@@ -110,6 +118,9 @@ export default function Home() {
                 } catch (err) {
                   console.error("Reverse geocode failed", err);
                 }
+
+                // Mark for recalculation AFTER both updates are queued
+                setShouldRecalculate(true);
               }}
             />
           </div>
