@@ -86,7 +86,11 @@ export default function Home() {
     const [moved] = updated.splice(oldIndex, 1);
     updated.splice(newIndex, 0, moved);
     setStops(updated);
-    setShouldRecalculate(true);
+
+    // Only recalculate if all stops have valid coords
+    if (updated.every(stop => stop.coords[0] !== 0 && stop.coords[1] !== 0)) {
+      setShouldRecalculate(true);
+    }
   };
 
   const planTrip = async () => {
