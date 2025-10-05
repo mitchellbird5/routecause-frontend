@@ -5,13 +5,9 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import VehicleForm from "../components/VehicleForm";
 import License from "../components/License";
 import ThemeToggle from "../components/ThemeToggle";
-import { TripResult, StopCoords, Coordinate } from "../types/trip.type";
+import { TripResult, Stops, Coordinate } from "../types/trip.type";
 import { Vehicle } from "../types/vehicle.type";
-import { 
-  fetchTripResults,
-  fetchGeocode,
-  fetchReverseGeocode 
-} from "@/services/tripService";
+import { fetchTripResults, fetchGeocode, fetchReverseGeocode } from "@/services/tripService";
 
 const TripPlanner = dynamic(() => import("../components/TripPlanner"), { ssr: false });
 const DynamicMap = dynamic(() => import("../components/MapComponent"), { ssr: false });
@@ -19,40 +15,48 @@ const DynamicMap = dynamic(() => import("../components/MapComponent"), { ssr: fa
 export default function Home() {
   const [tripResult, setTripResult] = useState<TripResult | null>(null);
   const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | undefined>(undefined);
-  const [stopCoords, setStopCoords] = useState<StopCoords>([]);
+  const [stops, setStops] = useState<Stops>([
+    { address: "", coords: [0, 0] },
+    { address: "", coords: [0, 0] }
+  ]);
   const [hoveredStopIndex, setHoveredStopIndex] = useState<number | null>(null);
-  const [locations, setLocations] = useState<string[]>(["", ""]); // two empty inputs
-  const [isDraggingMarker, setIsDraggingMarker] = useState<boolean>(false);
+  const [isDraggingMarker, setIsDraggingMarker] = useState(false);
   const [shouldRecalculate, setShouldRecalculate] = useState(false);
 
   const debounceTimeout = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
-    if (shouldRecalculate && selectedVehicle && stopCoords.length > 1) {
+    if (shouldRecalculate && selectedVehicle && stops.length > 1) {
       planTrip();
       setShouldRecalculate(false);
     }
-  }, [shouldRecalculate, stopCoords, locations, selectedVehicle]);
+  }, [shouldRecalculate, stops, selectedVehicle]);
 
-  const updateLocationAndCoords = useCallback(async (index: number, val: string) => {
-    setLocations((prev) => prev.map((loc, i) => (i === index ? val : loc)));
+  const updateStop = useCallback(async (index: number, address: string) => {
+    setStops(prev => {
+      const newStops = [...prev];
+      newStops[index] = { ...newStops[index], address };
+      return newStops;
+    });
 
-    if (debounceTimeout.current) {
-      clearTimeout(debounceTimeout.current);
-    }
+    if (debounceTimeout.current) clearTimeout(debounceTimeout.current);
 
     debounceTimeout.current = setTimeout(async () => {
-      if (!val) {
-        setStopCoords((prev) => prev.filter((_, i) => i !== index));
+      if (!address) {
+        setStops(prev => {
+          const newStops = [...prev];
+          newStops[index] = { ...newStops[index], coords: [0, 0] };
+          return newStops;
+        });
         return;
       }
 
       try {
-        const coords = await fetchGeocode(val);
-        setStopCoords((prev) => {
-          const newCoords = [...prev];
-          newCoords[index] = coords;
-          return newCoords;
+        const coords = await fetchGeocode(address);
+        setStops(prev => {
+          const newStops = [...prev];
+          newStops[index] = { address, coords };
+          return newStops;
         });
         setShouldRecalculate(true);
       } catch (err) {
@@ -62,21 +66,28 @@ export default function Home() {
   }, []);
 
   const addStop = () => {
-    setLocations((prev) => [...prev, ""]);
+    const middleIndex = stops.length - 1;
+    const newStops = [...stops];
+    newStops.splice(middleIndex, 0, { address: "", coords: [0, 0] });
+    setStops(newStops);
   };
 
-  useEffect(() => {
-    setStopCoords((prev) => {
-      const newCoords = [...prev];
-      while (newCoords.length < locations.length) {
-        newCoords.push([0, 0]);
-      }
-      while (newCoords.length > locations.length) {
-        newCoords.pop();
-      }
-      return newCoords;
-    });
-  }, [locations.length]);
+  const removeStop = (index: number) => {
+    if (stops.length <= 2) {
+      alert("Start and End point required.");
+      return;
+    }
+    setStops(prev => prev.filter((_, i) => i !== index));
+    setShouldRecalculate(true);
+  };
+
+  const reorderStops = (oldIndex: number, newIndex: number) => {
+    const updated = [...stops];
+    const [moved] = updated.splice(oldIndex, 1);
+    updated.splice(newIndex, 0, moved);
+    setStops(updated);
+    setShouldRecalculate(true);
+  };
 
   const planTrip = async () => {
     if (!selectedVehicle) {
@@ -85,7 +96,7 @@ export default function Home() {
     }
     try {
       const data = await fetchTripResults(
-        locations,
+        stops.map(s => s.address),
         selectedVehicle.make,
         selectedVehicle.model,
         selectedVehicle.model_year,
@@ -98,21 +109,21 @@ export default function Home() {
   };
 
   const clearTrip = () => {
-    setLocations(["", ""]);
+    setStops([
+      { address: "", coords: [0, 0] },
+      { address: "", coords: [0, 0] }
+    ]);
     setTripResult({ route: [] } as TripResult);
-    setStopCoords([]);
   };
 
   const handleMarkerDragEnd = async (newPos: Coordinate, index: number) => {
-    const updatedCoords = [...stopCoords];
-    updatedCoords[index] = newPos;
-    setStopCoords(updatedCoords);
-
     try {
       const newAddress = await fetchReverseGeocode(newPos[0], newPos[1]);
-      setLocations((prev) =>
-        prev.map((loc, i) => (i === index ? newAddress : loc))
-      );
+      setStops(prev => {
+        const newStops = [...prev];
+        newStops[index] = { address: newAddress, coords: newPos };
+        return newStops;
+      });
     } catch (err) {
       console.error("Reverse geocode failed", err);
     }
@@ -122,13 +133,8 @@ export default function Home() {
   return (
     <div className="trip-planner-container-dark">
       <header className="header-bar">
-        <div className="header-title">
-          <h2>EcoTravel</h2>
-        </div>
-        <div className="header-buttons">
-          <ThemeToggle />
-          <License />
-        </div>
+        <div className="header-title"><h2>EcoTravel</h2></div>
+        <div className="header-buttons"><ThemeToggle /><License /></div>
       </header>
 
       <div className="main-panel">
@@ -141,12 +147,13 @@ export default function Home() {
           <div className="panel choose-route-panel">
             <h2>Choose Route...</h2>
             <TripPlanner
-              locations={locations}
-              setLocations={setLocations}
+              stops={stops}
               hoveredStopIndex={hoveredStopIndex}
               isDraggingMarker={isDraggingMarker}
-              onLocationChange={updateLocationAndCoords}
+              onStopChange={updateStop}
               addStop={addStop}
+              removeStop={removeStop}
+              reorderStops={reorderStops}
             />
           </div>
         </div>
@@ -155,7 +162,7 @@ export default function Home() {
           <div className="map-section">
             <DynamicMap
               routeCoords={tripResult?.route || []}
-              stopCoords={stopCoords}
+              stops={stops}
               setHoveredStopIndex={setHoveredStopIndex}
               setIsDraggingMarker={setIsDraggingMarker}
               onPlanTrip={planTrip}

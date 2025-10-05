@@ -13,50 +13,41 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { SortableItem } from "./SortableItem";
+import { Stops } from "../types/trip.type";
 
 export interface TripPlannerProps {
-  locations: string[];
-  setLocations: (locs: string[]) => void;
+  stops: Stops;
   hoveredStopIndex?: number | null;
   isDraggingMarker?: boolean;
-  onLocationChange: (index: number, value: string) => void;
+  onStopChange: (index: number, address: string) => void;
   addStop: () => void;
+  removeStop: (index: number) => void;
+  reorderStops: (oldIndex: number, newIndex: number) => void;
 }
 
 export default function TripPlanner({
-  locations,
-  setLocations,
+  stops,
   hoveredStopIndex,
   isDraggingMarker = false,
-  onLocationChange,
+  onStopChange,
   addStop,
+  removeStop,
+  reorderStops,
 }: TripPlannerProps) {
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } })
   );
 
-  const removeStop = (i: number) => {
-    if (locations.length <= 2) {
-      alert("Start and End point required.");
-      return;
-    }
-    setLocations(locations.filter((_, idx) => idx !== i));
-  };
-
   const updateLocation = (i: number, val: string) => {
-    onLocationChange(i, val);
+    onStopChange(i, val);
   };
 
   const handleDragEnd = (event: any) => {
     const { active, over } = event;
     if (active.id !== over.id) {
-      const oldIndex = locations.findIndex(
-        (_, i) => i.toString() === active.id
-      );
-      const newIndex = locations.findIndex(
-        (_, i) => i.toString() === over.id
-      );
-      setLocations(arrayMove(locations, oldIndex, newIndex));
+      const oldIndex = parseInt(active.id);
+      const newIndex = parseInt(over.id);
+      reorderStops(oldIndex, newIndex);
     }
   };
 
@@ -69,14 +60,14 @@ export default function TripPlanner({
           onDragEnd={handleDragEnd}
         >
           <SortableContext
-            items={locations.map((_, i) => i.toString())}
+            items={stops.map((_, i) => i.toString())}
             strategy={verticalListSortingStrategy}
           >
-            {locations.map((loc, i) => {
+            {stops.map((stop, i) => {
               let placeholder = "";
 
               if (i === 0) placeholder = "Start Address";
-              else if (i === locations.length - 1) placeholder = "Final Address";
+              else if (i === stops.length - 1) placeholder = "Final Address";
               else placeholder = `Stop ${i}`;
 
               const shouldDim =
@@ -88,7 +79,7 @@ export default function TripPlanner({
                 <SortableItem
                   key={i}
                   id={i.toString()}
-                  value={loc}
+                  value={stop.address}
                   placeholder={placeholder}
                   onChange={(val) => updateLocation(i, val)}
                   onRemove={() => removeStop(i)}

@@ -15,15 +15,11 @@ import {
 } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
-import {
-  OsrmRoute,
-  StopCoords,
-  Coordinate,
-} from "../types/trip.type";
+import { Stops, Coordinate, OsrmRoute } from "../types/trip.type";
 
 interface MapComponentProps {
   routeCoords?: OsrmRoute;
-  stopCoords?: StopCoords;
+  stops?: Stops;
   height?: string;
   width?: string;
   setHoveredStopIndex?: (i: number | null) => void;
@@ -49,17 +45,14 @@ function FitBounds({ coords }: { coords: Coordinate[] }) {
     if (coords.length === 0) return;
 
     if (coords.length === 1) {
-      map.flyTo(coords[0], 12, { duration: 1.5 }); // zoom level 12 for one marker
+      map.flyTo(coords[0], 12, { duration: 1.5 });
     } else {
-      map.flyToBounds(coords as any, {
-        padding: [50, 50],
-      });
+      map.flyToBounds(coords as any, { padding: [50, 50] });
     }
   }, [coords, map]);
 
   return null;
 }
-
 
 const DraggableMarker: React.FC<DraggableMarkerProps> = ({
   keyProp,
@@ -137,14 +130,7 @@ const DraggableMarker: React.FC<DraggableMarkerProps> = ({
       window.addEventListener("mouseup", stopDrag);
       animationId = requestAnimationFrame(autoPanAndDrag);
     },
-    [
-      map,
-      keyProp,
-      setHoveredStopIndex,
-      setIsDraggingMarker,
-      onMarkerDragEnd,
-      position,
-    ]
+    [map, keyProp, setHoveredStopIndex, setIsDraggingMarker, onMarkerDragEnd, position]
   );
 
   const mergedEventHandlers = useMemo(
@@ -169,7 +155,7 @@ const DraggableMarker: React.FC<DraggableMarkerProps> = ({
 
 export default function MapComponent({
   routeCoords = [],
-  stopCoords = [],
+  stops = [],
   height = "100%",
   width = "100%",
   setHoveredStopIndex,
@@ -187,10 +173,7 @@ export default function MapComponent({
     popupAnchor: [0, -40],
   });
 
-  // Auto recenter when stopCoords change
-  const validCoords = stopCoords.filter(
-    (coord) => coord[0] !== 0 && coord[1] !== 0
-  );
+  const validCoords = stops.map(s => s.coords).filter(c => c[0] !== 0 && c[1] !== 0);
 
   return (
     <div style={{ position: "relative", height, width }}>
@@ -233,16 +216,10 @@ export default function MapComponent({
       </MapContainer>
 
       <div className="map-button-overlay">
-        <button
-          className="route-button button plan-trip-button"
-          onClick={onPlanTrip}
-        >
+        <button className="route-button button plan-trip-button" onClick={onPlanTrip}>
           Plan Trip
         </button>
-        <button
-          className="route-button button clear-trip-button"
-          onClick={onClearTrip}
-        >
+        <button className="route-button button clear-trip-button" onClick={onClearTrip}>
           Clear Trip
         </button>
       </div>
