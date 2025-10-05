@@ -22,12 +22,19 @@ export default function Home() {
   const [hoveredStopIndex, setHoveredStopIndex] = useState<number | null>(null);
   const [isDraggingMarker, setIsDraggingMarker] = useState(false);
   const [shouldRecalculate, setShouldRecalculate] = useState(false);
+  const [routeValid, setRouteValid] = useState(true);
+
 
   const debounceTimeout = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
     if (shouldRecalculate && selectedVehicle && stops.length > 1) {
-      planTrip();
+      const allValid = stops.every(stop => stop.coords[0] !== 0 && stop.coords[1] !== 0);
+      setRouteValid(allValid);
+
+      if (allValid) {
+        planTrip();
+      }
       setShouldRecalculate(false);
     }
   }, [shouldRecalculate, stops, selectedVehicle]);
@@ -167,6 +174,7 @@ export default function Home() {
             <DynamicMap
               routeCoords={tripResult?.route || []}
               stops={stops}
+              routeValid={routeValid}
               setHoveredStopIndex={setHoveredStopIndex}
               setIsDraggingMarker={setIsDraggingMarker}
               onPlanTrip={planTrip}
