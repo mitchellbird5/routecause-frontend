@@ -26,7 +26,6 @@ interface MapComponentProps {
   stopCoords?: StopCoords;
   height?: string;
   width?: string;
-  hoveredStopIndex?: number | null;
   setHoveredStopIndex?: (i: number | null) => void;
   onPlanTrip?: () => void;
   onClearTrip?: () => void;
@@ -173,7 +172,6 @@ export default function MapComponent({
   stopCoords = [],
   height = "100%",
   width = "100%",
-  hoveredStopIndex,
   setHoveredStopIndex,
   onMarkerDragEnd,
   onPlanTrip,
