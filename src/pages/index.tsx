@@ -156,7 +156,6 @@ export default function Home() {
             <DynamicMap
               routeCoords={tripResult?.route || []}
               stopCoords={stopCoords}
-              setStopCoords={setStopCoords}
               hoveredStopIndex={hoveredStopIndex}
               setHoveredStopIndex={setHoveredStopIndex}
               setIsDraggingMarker={setIsDraggingMarker}

@@ -28,7 +28,6 @@ interface MapComponentProps {
   width?: string;
   hoveredStopIndex?: number | null;
   setHoveredStopIndex?: (i: number | null) => void;
-  setStopCoords?: React.Dispatch<React.SetStateAction<StopCoords>>;
   onPlanTrip?: () => void;
   onClearTrip?: () => void;
   setIsDraggingMarker?: (dragging: boolean) => void;
@@ -176,7 +175,6 @@ export default function MapComponent({
   width = "100%",
   hoveredStopIndex,
   setHoveredStopIndex,
-  setStopCoords,
   onMarkerDragEnd,
   onPlanTrip,
   onClearTrip,
