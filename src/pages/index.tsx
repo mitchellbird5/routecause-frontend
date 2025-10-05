@@ -23,6 +23,7 @@ export default function Home() {
   const [isDraggingMarker, setIsDraggingMarker] = useState(false);
   const [shouldRecalculate, setShouldRecalculate] = useState(false);
   const [routeValid, setRouteValid] = useState(true);
+  const [hasPlannedRoute, setHasPlannedRoute] = useState(false);
 
 
   const debounceTimeout = useRef<NodeJS.Timeout | null>(null);
@@ -34,7 +35,11 @@ export default function Home() {
 
       if (allValid) {
         planTrip();
+        setHasPlannedRoute(true);
+      } else {
+        setHasPlannedRoute(false);
       }
+
       setShouldRecalculate(false);
     }
   }, [shouldRecalculate, stops, selectedVehicle]);
@@ -141,6 +146,14 @@ export default function Home() {
     setShouldRecalculate(true);
   };
 
+  const shouldShowRouteWarning =
+    stops.length >= 2 &&
+    stops[0].coords[0] !== 0 &&
+    stops[0].coords[1] !== 0 &&
+    stops[stops.length - 1].coords[0] !== 0 &&
+    stops[stops.length - 1].coords[1] !== 0 &&
+    !routeValid;
+
   return (
     <div className="trip-planner-container-dark">
       <header className="header-bar">
@@ -174,10 +187,9 @@ export default function Home() {
             <DynamicMap
               routeCoords={tripResult?.route || []}
               stops={stops}
-              routeValid={routeValid}
+              shouldShowRouteWarning={shouldShowRouteWarning}
               setHoveredStopIndex={setHoveredStopIndex}
               setIsDraggingMarker={setIsDraggingMarker}
-              onPlanTrip={planTrip}
               onClearTrip={clearTrip}
               onMarkerDragEnd={handleMarkerDragEnd}
             />

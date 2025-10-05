@@ -22,9 +22,8 @@ interface MapComponentProps {
   stops?: Stops;
   height?: string;
   width?: string;
-  routeValid?: boolean;
+  shouldShowRouteWarning?: boolean;
   setHoveredStopIndex?: (i: number | null) => void;
-  onPlanTrip?: () => void;
   onClearTrip?: () => void;
   setIsDraggingMarker?: (dragging: boolean) => void;
   onMarkerDragEnd?: (newPos: Coordinate, index: number) => void;
@@ -159,10 +158,9 @@ export default function MapComponent({
   stops = [],
   height = "100%",
   width = "100%",
-  routeValid,
+  shouldShowRouteWarning,
   setHoveredStopIndex,
   onMarkerDragEnd,
-  onPlanTrip,
   onClearTrip,
 }: MapComponentProps) {
   const [isDraggingMarker, setIsDraggingMarker] = useState(false);
@@ -216,7 +214,7 @@ export default function MapComponent({
 
         {validCoords.length > 0 && <FitBounds coords={validCoords} />}
 
-        {routeValid === false && (
+        {shouldShowRouteWarning && (
           <div className="route-warning">
             ⚠ Cannot plot route: missing or invalid stop.
           </div>
@@ -225,9 +223,6 @@ export default function MapComponent({
       </MapContainer>
 
       <div className="map-button-overlay">
-        <button className="route-button button plan-trip-button" onClick={onPlanTrip}>
-          Plan Trip
-        </button>
         <button className="route-button button clear-trip-button" onClick={onClearTrip}>
           Clear Trip
         </button>
