@@ -1,11 +1,11 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import VehicleForm from "../components/VehicleForm";
 import License from "../components/License";
 import ThemeToggle from "../components/ThemeToggle";
-import { TripResult, StopCoords } from "../types/trip.type";
+import { TripResult, StopCoords, Coordinate } from "../types/trip.type";
 import { Vehicle } from "../types/vehicle.type";
 import { 
   fetchTripResults,
@@ -21,9 +21,11 @@ export default function Home() {
   const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | undefined>(undefined);
   const [stopCoords, setStopCoords] = useState<StopCoords>([]);
   const [hoveredStopIndex, setHoveredStopIndex] = useState<number | null>(null);
-  const [locations, setLocations] = useState<string[]>(["", ""]);
+  const [locations, setLocations] = useState<string[]>(["", ""]); // two empty inputs
   const [isDraggingMarker, setIsDraggingMarker] = useState<boolean>(false);
   const [shouldRecalculate, setShouldRecalculate] = useState(false);
+
+  const debounceTimeout = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
     if (shouldRecalculate && selectedVehicle && stopCoords.length > 1) {
@@ -32,36 +34,89 @@ export default function Home() {
     }
   }, [shouldRecalculate, stopCoords, locations, selectedVehicle]);
 
+  const updateLocationAndCoords = useCallback(async (index: number, val: string) => {
+    setLocations((prev) => prev.map((loc, i) => (i === index ? val : loc)));
+
+    if (debounceTimeout.current) {
+      clearTimeout(debounceTimeout.current);
+    }
+
+    debounceTimeout.current = setTimeout(async () => {
+      if (!val) {
+        setStopCoords((prev) => prev.filter((_, i) => i !== index));
+        return;
+      }
+
+      try {
+        const coords = await fetchGeocode(val);
+        setStopCoords((prev) => {
+          const newCoords = [...prev];
+          newCoords[index] = coords;
+          return newCoords;
+        });
+        setShouldRecalculate(true);
+      } catch (err) {
+        console.error("Geocode failed", err);
+      }
+    }, 800);
+  }, []);
+
+  const addStop = () => {
+    setLocations((prev) => [...prev, ""]);
+  };
+
+  useEffect(() => {
+    setStopCoords((prev) => {
+      const newCoords = [...prev];
+      while (newCoords.length < locations.length) {
+        newCoords.push([0, 0]);
+      }
+      while (newCoords.length > locations.length) {
+        newCoords.pop();
+      }
+      return newCoords;
+    });
+  }, [locations.length]);
+
   const planTrip = async () => {
-  if (!selectedVehicle) {
-    alert("Please select a vehicle before planning a trip.");
-    return;
-  }
-
-  try {
-    const data = await fetchTripResults(
-      locations,
-      selectedVehicle.make,
-      selectedVehicle.model,
-      selectedVehicle.model_year,
-      selectedVehicle.id
-    );
-
-    const coords = await Promise.all(
-      locations.map(async (loc) => await fetchGeocode(loc))
-    );
-
-    setTripResult(data);
-    setStopCoords(coords);
-  } catch (e) {
-    console.error("Trip planning error:", e);
-  }
+    if (!selectedVehicle) {
+      alert("Please select a vehicle before planning a trip.");
+      return;
+    }
+    try {
+      const data = await fetchTripResults(
+        locations,
+        selectedVehicle.make,
+        selectedVehicle.model,
+        selectedVehicle.model_year,
+        selectedVehicle.id
+      );
+      setTripResult(data);
+    } catch (e) {
+      console.error("Trip planning error:", e);
+    }
   };
 
   const clearTrip = () => {
     setLocations(["", ""]);
     setTripResult({ route: [] } as TripResult);
     setStopCoords([]);
+  };
+
+  const handleMarkerDragEnd = async (newPos: Coordinate, index: number) => {
+    const updatedCoords = [...stopCoords];
+    updatedCoords[index] = newPos;
+    setStopCoords(updatedCoords);
+
+    try {
+      const newAddress = await fetchReverseGeocode(newPos[0], newPos[1]);
+      setLocations((prev) =>
+        prev.map((loc, i) => (i === index ? newAddress : loc))
+      );
+    } catch (err) {
+      console.error("Reverse geocode failed", err);
+    }
+    setShouldRecalculate(true);
   };
 
   return (
@@ -90,6 +145,8 @@ export default function Home() {
               setLocations={setLocations}
               hoveredStopIndex={hoveredStopIndex}
               isDraggingMarker={isDraggingMarker}
+              onLocationChange={updateLocationAndCoords}
+              addStop={addStop}
             />
           </div>
         </div>
@@ -105,23 +162,7 @@ export default function Home() {
               setIsDraggingMarker={setIsDraggingMarker}
               onPlanTrip={planTrip}
               onClearTrip={clearTrip}
-              onMarkerDragEnd={async (newPos, index) => {
-                const updatedCoords = [...stopCoords];
-                updatedCoords[index] = newPos;
-                setStopCoords(updatedCoords);
-
-                try {
-                  const newAddress = await fetchReverseGeocode(newPos[0], newPos[1]);
-                  setLocations((prev) =>
-                    prev.map((loc, i) => (i === index ? newAddress : loc))
-                  );
-                } catch (err) {
-                  console.error("Reverse geocode failed", err);
-                }
-
-                // Mark for recalculation AFTER both updates are queued
-                setShouldRecalculate(true);
-              }}
+              onMarkerDragEnd={handleMarkerDragEnd}
             />
           </div>
         </div>

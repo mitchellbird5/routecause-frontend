@@ -4,7 +4,6 @@ import {
   useEffect,
   useRef,
   useMemo,
-  useCallback,
   useState,
 } from "react";
 import {
@@ -38,7 +37,7 @@ interface MapComponentProps {
 
 interface DraggableMarkerProps {
   keyProp: number;
-  position: Coordinate; // <-- controlled position
+  position: Coordinate;
   icon: L.DivIcon;
   extraEventHandlers?: Record<string, (...args: any[]) => void>;
   onMarkerDragEnd?: (newPos: Coordinate, index: number) => void;
@@ -46,15 +45,23 @@ interface DraggableMarkerProps {
   setIsDraggingMarker?: (dragging: boolean) => void;
 }
 
-function FitBounds({ coords }: { coords: OsrmRoute }) {
+function FitBounds({ coords }: { coords: Coordinate[] }) {
   const map = useMap();
   useEffect(() => {
-    if (coords.length > 0) {
-      map.fitBounds(coords as any);
+    if (coords.length === 0) return;
+
+    if (coords.length === 1) {
+      map.flyTo(coords[0], 12, { duration: 1.5 }); // zoom level 12 for one marker
+    } else {
+      map.flyToBounds(coords as any, {
+        padding: [50, 50],
+      });
     }
   }, [coords, map]);
+
   return null;
 }
+
 
 const DraggableMarker: React.FC<DraggableMarkerProps> = ({
   keyProp,
@@ -68,8 +75,8 @@ const DraggableMarker: React.FC<DraggableMarkerProps> = ({
   const markerRef = useRef<L.Marker | null>(null);
   const map = useMap();
 
-  const startDrag = useCallback(
-    (e: L.LeafletMouseEvent) => {
+  const startDrag = useMemo(
+    () => (e: L.LeafletMouseEvent) => {
       e.originalEvent.preventDefault();
       map.dragging.disable();
       setIsDraggingMarker?.(true);
@@ -85,10 +92,11 @@ const DraggableMarker: React.FC<DraggableMarkerProps> = ({
       const panMargin = 50;
       const panSpeed = 10;
       let animationId: number;
-
       let currentLatLng: Coordinate = position;
 
-      const lastMousePos = { current: map.mouseEventToContainerPoint(e.originalEvent) };
+      const lastMousePos = {
+        current: map.mouseEventToContainerPoint(e.originalEvent),
+      };
 
       const autoPanAndDrag = () => {
         if (!lastMousePos.current) return;
@@ -109,9 +117,7 @@ const DraggableMarker: React.FC<DraggableMarkerProps> = ({
         const latlng = map.containerPointToLatLng(adjustedPoint);
         currentLatLng = [latlng.lat, latlng.lng];
 
-        // visually update marker
         markerRef.current?.setLatLng(latlng);
-
         animationId = requestAnimationFrame(autoPanAndDrag);
       };
 
@@ -126,8 +132,6 @@ const DraggableMarker: React.FC<DraggableMarkerProps> = ({
         map.dragging.enable();
         setIsDraggingMarker?.(false);
         setHoveredStopIndex?.(keyProp);
-
-        // send final position up
         onMarkerDragEnd?.(currentLatLng, keyProp);
       };
 
@@ -135,7 +139,14 @@ const DraggableMarker: React.FC<DraggableMarkerProps> = ({
       window.addEventListener("mouseup", stopDrag);
       animationId = requestAnimationFrame(autoPanAndDrag);
     },
-    [map, keyProp, setHoveredStopIndex, setIsDraggingMarker, onMarkerDragEnd, position]
+    [
+      map,
+      keyProp,
+      setHoveredStopIndex,
+      setIsDraggingMarker,
+      onMarkerDragEnd,
+      position,
+    ]
   );
 
   const mergedEventHandlers = useMemo(
@@ -151,7 +162,7 @@ const DraggableMarker: React.FC<DraggableMarkerProps> = ({
       key={keyProp}
       draggable={false}
       eventHandlers={mergedEventHandlers}
-      position={position} // ← controlled by parent
+      position={position}
       ref={markerRef}
       icon={icon}
     />
@@ -180,6 +191,11 @@ export default function MapComponent({
     popupAnchor: [0, -40],
   });
 
+  // Auto recenter when stopCoords change
+  const validCoords = stopCoords.filter(
+    (coord) => coord[0] !== 0 && coord[1] !== 0
+  );
+
   return (
     <div style={{ position: "relative", height, width }}>
       <MapContainer
@@ -199,7 +215,7 @@ export default function MapComponent({
           </>
         )}
 
-        {stopCoords.map((coord, i) => (
+        {validCoords.map((coord, i) => (
           <DraggableMarker
             key={i}
             keyProp={i}
@@ -216,13 +232,21 @@ export default function MapComponent({
             onMarkerDragEnd={onMarkerDragEnd}
           />
         ))}
+
+        {validCoords.length > 0 && <FitBounds coords={validCoords} />}
       </MapContainer>
 
       <div className="map-button-overlay">
-        <button className="route-button button plan-trip-button" onClick={onPlanTrip}>
+        <button
+          className="route-button button plan-trip-button"
+          onClick={onPlanTrip}
+        >
           Plan Trip
         </button>
-        <button className="route-button button clear-trip-button" onClick={onClearTrip}>
+        <button
+          className="route-button button clear-trip-button"
+          onClick={onClearTrip}
+        >
           Clear Trip
         </button>
       </div>

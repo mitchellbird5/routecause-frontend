@@ -19,6 +19,8 @@ export interface TripPlannerProps {
   setLocations: (locs: string[]) => void;
   hoveredStopIndex?: number | null;
   isDraggingMarker?: boolean;
+  onLocationChange: (index: number, value: string) => void;
+  addStop: () => void;
 }
 
 export default function TripPlanner({
@@ -26,17 +28,12 @@ export default function TripPlanner({
   setLocations,
   hoveredStopIndex,
   isDraggingMarker = false,
+  onLocationChange,
+  addStop,
 }: TripPlannerProps) {
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } })
   );
-
-  const addStop = () =>
-    setLocations([
-      ...locations.slice(0, -1),
-      "",
-      locations[locations.length - 1],
-    ]);
 
   const removeStop = (i: number) => {
     if (locations.length <= 2) {
@@ -46,8 +43,9 @@ export default function TripPlanner({
     setLocations(locations.filter((_, idx) => idx !== i));
   };
 
-  const updateLocation = (i: number, val: string) =>
-    setLocations(locations.map((loc, idx) => (idx === i ? val : loc)));
+  const updateLocation = (i: number, val: string) => {
+    onLocationChange(i, val);
+  };
 
   const handleDragEnd = (event: any) => {
     const { active, over } = event;
@@ -77,17 +75,14 @@ export default function TripPlanner({
             {locations.map((loc, i) => {
               let placeholder = "";
 
-              if (i === 0) {
-                placeholder = "Start Address";
-              } else if (i === locations.length - 1) {
-                placeholder = "Final Address";
-              } else {
-                placeholder = `Stop ${i}`;
-              }
-              
-              const shouldDim = hoveredStopIndex !== null &&
-                    hoveredStopIndex !== i &&
-                    (isDraggingMarker || hoveredStopIndex !== null)
+              if (i === 0) placeholder = "Start Address";
+              else if (i === locations.length - 1) placeholder = "Final Address";
+              else placeholder = `Stop ${i}`;
+
+              const shouldDim =
+                hoveredStopIndex !== null &&
+                hoveredStopIndex !== i &&
+                (isDraggingMarker || hoveredStopIndex !== null);
 
               return (
                 <SortableItem
@@ -106,9 +101,7 @@ export default function TripPlanner({
       </div>
 
       <div className="planner-actions">
-        <button 
-          onClick={addStop} 
-          className="route-button button">
+        <button onClick={addStop} className="route-button button">
           + Add Stop
         </button>
       </div>
