@@ -1,72 +1,184 @@
 "use client";
-import { useEffect } from "react";
-import { 
-  MapContainer, 
+
+import {
+  useEffect,
+  useRef,
+  useMemo,
+  useState,
+} from "react";
+import {
+  MapContainer,
   TileLayer,
-  Polyline, 
+  Polyline,
   useMap,
   Marker,
-  Popup 
 } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
-import {
-  OsrmRoute,
-  StopCoords
-} from "../types/trip.type";
+import { Stops, Coordinate, OsrmRoute } from "../types/trip.type";
 
 interface MapComponentProps {
   routeCoords?: OsrmRoute;
-  stopCoords?: StopCoords;
+  stops?: Stops;
   height?: string;
   width?: string;
-  hoveredStopIndex?: number | null;
+  shouldShowRouteWarning?: boolean;
   setHoveredStopIndex?: (i: number | null) => void;
-  onPlanTrip?: () => void;
   onClearTrip?: () => void;
+  setIsDraggingMarker?: (dragging: boolean) => void;
+  onMarkerDragEnd?: (newPos: Coordinate, index: number) => void;
 }
 
-function FitBounds({ coords }: { coords: OsrmRoute }) {
+interface DraggableMarkerProps {
+  keyProp: number;
+  position: Coordinate;
+  icon: L.DivIcon;
+  extraEventHandlers?: Record<string, (...args: any[]) => void>;
+  onMarkerDragEnd?: (newPos: Coordinate, index: number) => void;
+  setHoveredStopIndex?: (i: number | null) => void;
+  setIsDraggingMarker?: (dragging: boolean) => void;
+}
+
+function FitBounds({ coords }: { coords: Coordinate[] }) {
   const map = useMap();
   useEffect(() => {
-    if (coords.length > 0) {
-      map.fitBounds(coords as any);
+    if (coords.length === 0) return;
+
+    if (coords.length === 1) {
+      map.flyTo(coords[0], 12, { duration: 1.5 });
+    } else {
+      map.flyToBounds(coords as any, { padding: [50, 50] });
     }
   }, [coords, map]);
+
   return null;
 }
 
+const DraggableMarker: React.FC<DraggableMarkerProps> = ({
+  keyProp,
+  position,
+  icon,
+  extraEventHandlers = {},
+  onMarkerDragEnd,
+  setHoveredStopIndex,
+  setIsDraggingMarker,
+}) => {
+  const markerRef = useRef<L.Marker | null>(null);
+  const map = useMap();
+
+  const startDrag = useMemo(
+    () => (e: L.LeafletMouseEvent) => {
+      e.originalEvent.preventDefault();
+      map.dragging.disable();
+      setIsDraggingMarker?.(true);
+
+      if (!markerRef.current) return;
+      const markerElement = markerRef.current.getElement();
+      if (!markerElement) return;
+
+      const rect = markerElement.getBoundingClientRect();
+      const offsetX = e.originalEvent.clientX - (rect.left + rect.width / 2);
+      const offsetY = e.originalEvent.clientY - (rect.top + rect.height / 2);
+
+      const panMargin = 50;
+      const panSpeed = 10;
+      let animationId: number;
+      let currentLatLng: Coordinate = position;
+
+      const lastMousePos = {
+        current: map.mouseEventToContainerPoint(e.originalEvent),
+      };
+
+      const autoPanAndDrag = () => {
+        if (!lastMousePos.current) return;
+
+        const point = lastMousePos.current;
+        const mapSize = map.getSize();
+
+        let panX = 0;
+        let panY = 0;
+        if (point.x < panMargin) panX = -panSpeed;
+        else if (point.x > mapSize.x - panMargin) panX = panSpeed;
+        if (point.y < panMargin) panY = -panSpeed;
+        else if (point.y > mapSize.y - panMargin) panY = panSpeed;
+
+        if (panX !== 0 || panY !== 0) map.panBy([panX, panY], { animate: false });
+
+        const adjustedPoint = L.point(point.x - offsetX, point.y - offsetY);
+        const latlng = map.containerPointToLatLng(adjustedPoint);
+        currentLatLng = [latlng.lat, latlng.lng];
+
+        markerRef.current?.setLatLng(latlng);
+        animationId = requestAnimationFrame(autoPanAndDrag);
+      };
+
+      const onMouseMove = (moveEvent: MouseEvent) => {
+        lastMousePos.current = map.mouseEventToContainerPoint(moveEvent);
+      };
+
+      const stopDrag = () => {
+        window.removeEventListener("mousemove", onMouseMove);
+        window.removeEventListener("mouseup", stopDrag);
+        cancelAnimationFrame(animationId);
+        map.dragging.enable();
+        setIsDraggingMarker?.(false);
+        setHoveredStopIndex?.(keyProp);
+        onMarkerDragEnd?.(currentLatLng, keyProp);
+      };
+
+      window.addEventListener("mousemove", onMouseMove);
+      window.addEventListener("mouseup", stopDrag);
+      animationId = requestAnimationFrame(autoPanAndDrag);
+    },
+    [map, keyProp, setHoveredStopIndex, setIsDraggingMarker, onMarkerDragEnd, position]
+  );
+
+  const mergedEventHandlers = useMemo(
+    () => ({
+      mousedown: startDrag,
+      ...extraEventHandlers,
+    }),
+    [startDrag, extraEventHandlers]
+  );
+
+  return (
+    <Marker
+      key={keyProp}
+      draggable={false}
+      eventHandlers={mergedEventHandlers}
+      position={position}
+      ref={markerRef}
+      icon={icon}
+    />
+  );
+};
+
 export default function MapComponent({
   routeCoords = [],
-  stopCoords = [],
+  stops = [],
   height = "100%",
   width = "100%",
-  hoveredStopIndex,
+  shouldShowRouteWarning,
   setHoveredStopIndex,
-  onPlanTrip,
+  onMarkerDragEnd,
   onClearTrip,
 }: MapComponentProps) {
-  const createSvgIcon = (colorClass: string) => {
-    return new L.Icon({
-      iconUrl: "/images/map-marker.svg", // your SVG file
-      iconSize: [30, 40], // fixed size
-      iconAnchor: [15, 40], // bottom center
-      popupAnchor: [0, -40],
-      className: colorClass,
-    });
-  };
+  const [isDraggingMarker, setIsDraggingMarker] = useState(false);
 
-  const markerIcons = {
-    first: createSvgIcon("marker-green"),
-    middle: createSvgIcon("marker-blue"),
-    last: createSvgIcon("marker-red"),
-  };
+  const marker: L.DivIcon = L.divIcon({
+    html: `<div><img src="/images/map-marker.svg" style="width:30px;height:40px;" /></div>`,
+    className: "custom-marker",
+    iconSize: [50, 50],
+    iconAnchor: [25, 40],
+    popupAnchor: [0, -40],
+  });
+
+  const validCoords = stops.map(s => s.coords).filter(c => c[0] !== 0 && c[1] !== 0);
 
   return (
     <div style={{ position: "relative", height, width }}>
       <MapContainer
         style={{ height: "100%", width: "100%" }}
-        key={routeCoords?.length ?? 0}
         center={[0, 0]}
         zoom={2}
       >
@@ -82,41 +194,36 @@ export default function MapComponent({
           </>
         )}
 
-        {stopCoords.map((coord, i) => (
-          <Marker
+        {validCoords.map((coord, i) => (
+          <DraggableMarker
             key={i}
+            keyProp={i}
             position={coord}
-            icon={
-              i === 0
-                ? markerIcons.first
-                : i === stopCoords.length - 1
-                ? markerIcons.last
-                : markerIcons.middle
-            }
-            eventHandlers={{
+            icon={marker}
+            extraEventHandlers={{
               mouseover: () => setHoveredStopIndex?.(i),
-              mouseout: () => setHoveredStopIndex?.(null),
+              mouseout: () => {
+                if (!isDraggingMarker) setHoveredStopIndex?.(null);
+              },
             }}
-          >
-            <Popup>
-              {i === 0 ? "Start" : i === stopCoords.length - 1 ? "End" : `Stop ${i}`}
-            </Popup>
-          </Marker>
+            setHoveredStopIndex={setHoveredStopIndex}
+            setIsDraggingMarker={setIsDraggingMarker}
+            onMarkerDragEnd={onMarkerDragEnd}
+          />
         ))}
+
+        {validCoords.length > 0 && <FitBounds coords={validCoords} />}
+
+        {shouldShowRouteWarning && (
+          <div className="route-warning">
+            ⚠ Cannot plot route: missing or invalid stop.
+          </div>
+        )}
+
       </MapContainer>
 
-      {/* Buttons overlay inside map */}
       <div className="map-button-overlay">
-        <button
-          className="route-button button plan-trip-button"
-          onClick={onPlanTrip}
-        >
-          Plan Trip
-        </button>
-        <button
-          className="route-button button clear-trip-button"
-          onClick={onClearTrip}
-        >
+        <button className="route-button button clear-trip-button" onClick={onClearTrip}>
           Clear Trip
         </button>
       </div>

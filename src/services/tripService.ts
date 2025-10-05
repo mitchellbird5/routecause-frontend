@@ -42,3 +42,20 @@ export const fetchGeocode = async (
     parseFloat(coords.longitude)
   ];
 };
+
+export const fetchReverseGeocode = async (
+  lat: number,
+  lon: number
+): Promise<string> => {
+  const res = await fetch(
+    `/api/reverse-geocode?lat=${lat}&lon=${lon}`
+  );
+
+  if (!res.ok) {
+    console.error("Failed to reverse geocode coordinates", lat, lon);
+    return "";
+  }
+
+  const data = await res.json();
+  return data.address || "";
+};

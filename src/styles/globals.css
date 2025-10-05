@@ -6,6 +6,7 @@
 @import './outputs.css';
 @import './page.css';
 @import './vehicle.css';
+@import './markers.css';
 
 /* GLOBAL STYLES */
 body {
