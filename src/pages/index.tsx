@@ -9,6 +9,7 @@ import { TripResult, Stops, Coordinate } from "../types/trip.type";
 import { Vehicle } from "../types/vehicle.type";
 import { fetchTripResults, fetchGeocode, fetchReverseGeocode } from "@/services/tripService";
 import ResultsTable from "../components/ResultsTable";
+import EmissionsComparison from "../components/EmissionsComparison"
 
 
 const TripPlanner = dynamic(() => import("../components/TripPlanner"), { ssr: false });
@@ -200,6 +201,28 @@ export default function Home() {
       </div>
 
       <ResultsTable tripResult={tripResult} />
+
+      {tripResult && (
+        <section className="emissions-comparison-section">
+          <h2>Emissions Comparison</h2>
+          <EmissionsComparison
+            emissions={tripResult.co2_kg || 0}
+            column="category"
+            filter="Food"
+          />
+          <EmissionsComparison
+            emissions={tripResult.co2_kg || 0}
+            column="category"
+            filter="Travel"
+          />
+          <EmissionsComparison
+            emissions={tripResult.co2_kg || 0}
+            column="category"
+            filter="Appliance"
+          />
+        </section>
+      )}
+
 
     </div>
   );

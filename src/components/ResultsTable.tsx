@@ -2,7 +2,11 @@
 
 import { TripResult } from "@/types/trip.type";
 
-export default function ResultsTable(tripResult: TripResult) {
+interface ResultsTableProps {
+  tripResult: TripResult | null;
+}
+
+export default function ResultsTable({ tripResult }: ResultsTableProps) {
   return (
     <div className="results-section">
       <h2 className="results-title">Trip Results</h2>

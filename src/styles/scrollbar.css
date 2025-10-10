@@ -1,0 +1,144 @@
+.emissions-comparison-container {
+  margin-top: 20px;
+}
+
+.emissions-section {
+  margin-bottom: 24px;
+  background: var(--color-surface-alt);
+  border-radius: var(--radius-md);
+  margin-top: var(--spacing-xs);
+  padding: var(--spacing-sm);
+}
+
+.emissions-section-title {
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin-bottom: 12px;
+  color: var(--text-primary, --color-text);
+}
+
+/* Scroll container */
+.emissions-scroll-wrapper {
+  position: relative;
+}
+
+.emissions-scroll-bar {
+  display: flex;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  gap: 16px;
+  padding: 12px 0;
+  scrollbar-width: thin;
+  scrollbar-width: none
+}
+
+/* hide scrollbar on WebKit */
+.emissions-scroll-bar::-webkit-scrollbar {
+  height: 8px;
+  display: none;
+}
+.emissions-scroll-bar::-webkit-scrollbar-thumb {
+  background: rgba(150, 150, 150, 0.4);
+  border-radius: 4px;
+}
+.emissions-scroll-bar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Card style */
+.emissions-card {
+  background-color: var(--panel-bg, var(--color-cards));
+  color: var(--text-primary, var(--color-text));
+  border-radius: 12px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  padding: 18px 12px;
+  width: 160px;              /* fixed width for consistency */
+  min-height: 100px;         /* ensures even height even if text wraps */
+  flex: 0 0 auto;
+  text-align: center;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+.emissions-card:hover {
+  background-color: var(--color-cards-hover); 
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+}
+
+.emissions-card-title {
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin-bottom: 6px;
+  color: inherit;
+  text-align: center;
+  line-height: 1.2;
+  white-space: normal;        
+  word-break: break-word;    
+  max-width: 90%;
+  overflow: hidden;
+}
+
+.emissions-card-value {
+  font-size: 0.9rem;
+  color: var(--text-secondary, var(--color-text));
+  white-space: nowrap;        /* keep numbers/units tidy on one line */
+}
+
+/* Scroll arrow buttons */
+.scroll-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background-color: var(--color-cards, rgba(120, 120, 120, 0.15));
+  color: var(--text-primary, #222);
+  border: none;
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s ease, background-color 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9000 !important;
+}
+
+.emissions-scroll-wrapper[data-hovered="true"] .scroll-arrow {
+  opacity: 1;
+}
+
+.scroll-arrow:hover {
+  background-color: var(--color-cards-hover, rgba(120, 120, 120, 0.25));
+}
+
+.scroll-arrow.left {
+  left: -10px;
+}
+
+.scroll-arrow.right {
+  right: -10px;
+}
+
+/* Light/dark mode adjustments */
+@media (prefers-color-scheme: dark) {
+  .emissions-card {
+    background-color: #2a2a2d;
+    color: #f2f2f2;
+  }
+  .emissions-card-value {
+    color: #ccc;
+  }
+  .scroll-arrow {
+    background-color: rgba(255, 255, 255, 0.15);
+    color: #fff;
+  }
+  .scroll-arrow:hover {
+    background-color: rgba(255, 255, 255, 0.3);
+  }
+}

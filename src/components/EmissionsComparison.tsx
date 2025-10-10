@@ -1,0 +1,103 @@
+"use client";
+
+import { useEffect, useState, useRef } from "react";
+import { EmissionEquivalentRow } from "@/types/emissions.type";
+import { fetchEmissionsComparison } from "@/services/emissionsComparisonService";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+
+interface EmissionsComparisonProps {
+  emissions: number;
+  column: string;
+  filter: string;
+}
+
+export default function EmissionsComparison({
+  emissions,
+  column,
+  filter,
+}: EmissionsComparisonProps) {
+  const [data, setData] = useState<EmissionEquivalentRow[]>([]);
+  const [loading, setLoading] = useState(false);
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      setLoading(true);
+      try {
+        const res = await fetchEmissionsComparison(
+          column,
+          filter,
+          emissions.toString()
+        );
+        setData(res);
+      } catch (err) {
+        console.error("Error fetching emissions comparison:", err);
+        setData([]);
+      }
+      setLoading(false);
+    };
+
+    if (emissions && column && filter) {
+      fetchData();
+    }
+  }, [emissions, column, filter]);
+
+  const scrollByCards = (direction: "left" | "right") => {
+    if (!scrollRef.current) return;
+    const container = scrollRef.current;
+    const cardWidth = container.firstElementChild
+      ? (container.firstElementChild as HTMLElement).offsetWidth + 16 // +gap
+      : 0;
+    container.scrollBy({
+      left: direction === "left" ? -cardWidth * 3 : cardWidth * 3,
+      behavior: "smooth",
+    });
+  };
+
+  if (loading) return <p>Loading emissions comparison...</p>;
+  if (!data.length) return null;
+
+  return (
+    <div className="emissions-comparison-container">
+      <div className="emissions-section">
+        <h3 className="emissions-section-title">{filter}</h3>
+
+        <div
+          className="emissions-scroll-wrapper"
+          onMouseEnter={(e) =>
+            (e.currentTarget.dataset.hovered = "true")
+          }
+          onMouseLeave={(e) =>
+            delete e.currentTarget.dataset.hovered
+          }
+        >
+          <button
+            className="scroll-arrow left"
+            onClick={() => scrollByCards("left")}
+          >
+            <ChevronLeft size={20} />
+          </button>
+
+          <div ref={scrollRef} className="emissions-scroll-bar">
+            {data.map((row, idx) => (
+              <div key={idx} className="emissions-card">
+                <h4 className="emissions-card-title">{row.label}</h4>
+                <p className="emissions-card-value">
+                  {row.emission_equivalent_value.toFixed(2)}{" "}
+                  {row.emission_equivalent_unit}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          <button
+            className="scroll-arrow right"
+            onClick={() => scrollByCards("right")}
+          >
+            <ChevronRight size={20} />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
