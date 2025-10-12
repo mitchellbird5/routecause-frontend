@@ -6,14 +6,13 @@
   margin-bottom: 24px;
   background: var(--color-surface-alt);
   border-radius: var(--radius-md);
-  margin-top: var(--spacing-xs);
-  padding: var(--spacing-sm);
+  padding: var(--spacing-sm) var(--spacing-md) 1px var(--spacing-md);
 }
 
 .emissions-section-title {
   font-size: 1.2rem;
   font-weight: 600;
-  margin-bottom: 12px;
+  margin-bottom: 0px;
   color: var(--text-primary, --color-text);
 }
 
@@ -49,7 +48,7 @@
 .emissions-card {
   background-color: var(--panel-bg, var(--color-cards));
   color: var(--text-primary, var(--color-text));
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
   padding: 18px 12px;
   width: 160px;              /* fixed width for consistency */
@@ -73,7 +72,7 @@
 .emissions-card-title {
   font-weight: 600;
   font-size: 0.9rem;
-  margin-bottom: 6px;
+  margin-bottom: 2px;
   color: inherit;
   text-align: center;
   line-height: 1.2;
@@ -88,6 +87,19 @@
   color: var(--text-secondary, var(--color-text));
   white-space: nowrap;        /* keep numbers/units tidy on one line */
 }
+
+.emissions-card-icon {
+  width: 40px;
+  height: 40px;
+  margin-bottom: 6px;
+  object-fit: contain;
+  color: var(--color-text);            
+  filter: var(--icon-filter, none);
+}
+
+/* .emissions-card:hover .emissions-card-icon {
+  color: var(--color-accent);
+} */
 
 /* Scroll arrow buttons */
 .scroll-arrow {

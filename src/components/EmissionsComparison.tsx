@@ -4,6 +4,7 @@ import { useEffect, useState, useRef } from "react";
 import { EmissionEquivalentRow } from "@/types/emissions.type";
 import { fetchEmissionsComparison } from "@/services/emissionsComparisonService";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { emissionsIcons } from "@/styles/emissions_icons"
 
 interface EmissionsComparisonProps {
   emissions: number;
@@ -79,15 +80,21 @@ export default function EmissionsComparison({
           </button>
 
           <div ref={scrollRef} className="emissions-scroll-bar">
-            {data.map((row, idx) => (
-              <div key={idx} className="emissions-card">
-                <h4 className="emissions-card-title">{row.label}</h4>
-                <p className="emissions-card-value">
-                  {row.emission_equivalent_value.toFixed(2)}{" "}
-                  {row.emission_equivalent_unit}
-                </p>
-              </div>
-            ))}
+            {data.map((row, idx) => {
+              const Icon = emissionsIcons[row.label] || emissionsIcons[filter] || emissionsIcons["default"];
+
+              return (
+                <div key={idx} className="emissions-card">
+                  {Icon && <Icon className="emissions-card-icon" />}
+                  <h4 className="emissions-card-title">{row.label}</h4>
+                  <p className="emissions-card-value">
+                    {row.emission_equivalent_value.toFixed(2)}{" "}
+                    {row.emission_equivalent_unit}
+                  </p>
+                </div>
+              );
+            })}
+
           </div>
 
           <button

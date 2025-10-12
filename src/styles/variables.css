@@ -5,7 +5,7 @@
   --color-surface-alt: #333333;
   --color-text: #ffffff;
   --color-border: #555555;
-  --color-cards: #5454547b;
+  --color-cards: #a7a7a77b;
   --color-cards-hover: #6464647b;
 
   --color-accent: #0070f3;
@@ -15,6 +15,7 @@
   /* BORDER RADII */
   --radius-sm: 4px;
   --radius-md: 8px;
+  --radius-lg: 12px;
 
   /* SPACING */
   --spacing-xs: 4px;
