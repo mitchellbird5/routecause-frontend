@@ -4,6 +4,7 @@
   --color-surface: #2a2a2a;
   --color-surface-alt: #333333;
   --color-text: #ffffff;
+  --color-text-secondary: #d0d0d0;
   --color-border: #555555;
   --color-cards: #a7a7a77b;
   --color-cards-hover: #6464647b;
@@ -72,6 +73,7 @@ body.theme-light {
   --color-surface: #ffffff;
   --color-surface-alt: #f1f1f1;
   --color-text: #1e1e1e;
+  --color-text-secondary: #6c6c6c;
   --color-border: #cccccc;
 
   --color-accent: #339af0;

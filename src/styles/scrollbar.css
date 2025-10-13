@@ -88,8 +88,8 @@
 .emissions-card-value {
   font-weight: 600;
   font-size: 1.05rem; /* larger and bolder */
-  color: var(--color-highlight, #fff);
-  text-shadow: 0 0 3px rgba(0, 0, 0, 0.3); /* subtle glow for contrast */
+  color: var(--color-text);
+  /* text-shadow: 0 0 3px rgba(0, 0, 0, 0.3); subtle glow for contrast */
   letter-spacing: 0.2px;
   align-self: end;
   margin-top: 4px;
@@ -99,22 +99,7 @@
 .emissions-card-value span {
   font-weight: 500;
   font-size: 0.85rem;
-  color: #bcbcbc;
-}
-
-/* Dark mode */
-@media (prefers-color-scheme: dark) {
-  .emissions-card {
-    background-color: #2a2a2d;
-    color: #f2f2f2;
-  }
-  .emissions-card-title {
-    color: #c8c8c8;
-  }
-  .emissions-card-value {
-    color: #ffffff;
-    text-shadow: 0 0 3px rgba(255, 255, 255, 0.25);
-  }
+  color: var(--color-text);
 }
 
 /* Scroll arrow buttons */
