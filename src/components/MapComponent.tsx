@@ -189,7 +189,7 @@ export default function MapComponent({
 
         {routeCoords.length > 0 && (
           <>
-            <Polyline positions={routeCoords} pathOptions={{ color: "blue" }} />
+            <Polyline positions={routeCoords} pathOptions={{ color: "#0070f3" }} />
             <FitBounds coords={routeCoords} />
           </>
         )}

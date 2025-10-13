@@ -4,7 +4,10 @@
   --color-surface: #2a2a2a;
   --color-surface-alt: #333333;
   --color-text: #ffffff;
+  --color-text-secondary: #d0d0d0;
   --color-border: #555555;
+  --color-cards: #a7a7a77b;
+  --color-cards-hover: #6464647b;
 
   --color-accent: #0070f3;
   --color-accent-hover: #005bb5;
@@ -13,6 +16,7 @@
   /* BORDER RADII */
   --radius-sm: 4px;
   --radius-md: 8px;
+  --radius-lg: 12px;
 
   /* SPACING */
   --spacing-xs: 4px;
@@ -26,7 +30,7 @@
   --panel-height: 600px;
 
   /* FONT */
-  --font-base: Arial, sans-serif;
+  --font-base: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
 
   /* BUTTON STYLES */
   --button-text-color: #ffffff;
@@ -69,6 +73,7 @@ body.theme-light {
   --color-surface: #ffffff;
   --color-surface-alt: #f1f1f1;
   --color-text: #1e1e1e;
+  --color-text-secondary: #6c6c6c;
   --color-border: #cccccc;
 
   --color-accent: #339af0;

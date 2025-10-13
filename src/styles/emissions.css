@@ -1,0 +1,157 @@
+.emissions-comparison-container {
+  margin-top: 20px;
+}
+
+.emissions-section {
+  margin-bottom: 24px;
+  background: var(--color-surface-alt);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-sm) var(--spacing-md) 1px var(--spacing-md);
+}
+
+.emissions-section-title {
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin-bottom: 0px;
+  color: var(--color-text, --color-text);
+}
+
+/* Scroll container */
+.emissions-scroll-wrapper {
+  position: relative;
+}
+
+.emissions-scroll-bar {
+  display: flex;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  gap: 16px;
+  padding: 12px 0;
+  scrollbar-width: none;
+}
+
+/* hide scrollbar on WebKit */
+.emissions-scroll-bar::-webkit-scrollbar {
+  display: none;
+}
+
+/* CARD STYLING */
+.emissions-card {
+  background-color: var(--panel-bg, var(--color-cards));
+  color: var(--color-text);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  width: 160px;
+  height: 150px;
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-rows: 65px auto 34px; /* slightly more room for value */
+  justify-items: center;
+  align-items: start;
+  text-align: center;
+  padding: 10px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+  overflow: hidden;
+}
+
+.emissions-card:hover {
+  background-color: var(--color-cards-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+}
+
+/* ICON AREA */
+.emissions-card-icon-wrapper {
+  width: 65px;
+  height: 65px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* TITLE */
+.emissions-card-title {
+  font-weight: 500;
+  font-size: 0.85rem; /* smaller title */
+  color: var(--color-text-secondary, #d0d0d0);
+  text-align: center;
+  white-space: normal;
+  word-break: break-word;
+  max-width: 100%;
+  padding: 2px 4px;
+  margin: 2px 0 0 0;
+  line-height: 1.2;
+  font-family: "Inter", "Segoe UI", sans-serif;
+}
+
+/* VALUE */
+.emissions-card-value {
+  font-weight: 600;
+  font-size: 1.05rem; /* larger and bolder */
+  color: var(--color-text);
+  /* text-shadow: 0 0 3px rgba(0, 0, 0, 0.3); subtle glow for contrast */
+  letter-spacing: 0.2px;
+  align-self: end;
+  margin-top: 4px;
+}
+
+/* Optional: slightly different shade for value units */
+.emissions-card-value span {
+  font-weight: 500;
+  font-size: 0.85rem;
+  color: var(--color-text);
+}
+
+/* Scroll arrow buttons */
+.scroll-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background-color: var(--color-cards, rgba(120, 120, 120, 0.15));
+  color: var(--color-text, #222);
+  border: none;
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s ease, background-color 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9000 !important;
+}
+
+.emissions-scroll-wrapper[data-hovered="true"] .scroll-arrow {
+  opacity: 1;
+}
+
+.scroll-arrow:hover {
+  background-color: var(--color-cards-hover, rgba(120, 120, 120, 0.25));
+}
+
+.scroll-arrow.left {
+  left: -10px;
+}
+
+.scroll-arrow.right {
+  right: -10px;
+}
+
+/* Dark mode adjustments */
+@media (prefers-color-scheme: dark) {
+  .emissions-card {
+    background-color: #2a2a2d;
+    color: #f2f2f2;
+  }
+  .emissions-card-value {
+    color: #ccc;
+  }
+  .scroll-arrow {
+    background-color: rgba(255, 255, 255, 0.15);
+    color: #fff;
+  }
+  .scroll-arrow:hover {
+    background-color: rgba(255, 255, 255, 0.3);
+  }
+}
