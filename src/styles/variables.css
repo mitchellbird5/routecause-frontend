@@ -30,7 +30,7 @@
   --panel-height: 600px;
 
   /* FONT */
-  --font-base: Arial, sans-serif;
+  --font-base: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
 
   /* BUTTON STYLES */
   --button-text-color: #ffffff;
