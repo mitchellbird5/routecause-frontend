@@ -4,7 +4,7 @@ import { useEffect, useState, useRef } from "react";
 import { EmissionEquivalentRow } from "@/types/emissions.type";
 import { fetchEmissionsComparison } from "@/services/emissionsComparisonService";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { emissionsIcons } from "@/styles/emissions_icons"
+import { emissionsIcons } from "@/styles/emissions_icons";
 
 interface EmissionsComparisonProps {
   emissions: number;
@@ -37,17 +37,14 @@ export default function EmissionsComparison({
       }
       setLoading(false);
     };
-
-    if (emissions && column && filter) {
-      fetchData();
-    }
+    if (emissions && column && filter) fetchData();
   }, [emissions, column, filter]);
 
   const scrollByCards = (direction: "left" | "right") => {
     if (!scrollRef.current) return;
     const container = scrollRef.current;
     const cardWidth = container.firstElementChild
-      ? (container.firstElementChild as HTMLElement).offsetWidth + 16 // +gap
+      ? (container.firstElementChild as HTMLElement).offsetWidth + 16
       : 0;
     container.scrollBy({
       left: direction === "left" ? -cardWidth * 3 : cardWidth * 3,
@@ -65,12 +62,8 @@ export default function EmissionsComparison({
 
         <div
           className="emissions-scroll-wrapper"
-          onMouseEnter={(e) =>
-            (e.currentTarget.dataset.hovered = "true")
-          }
-          onMouseLeave={(e) =>
-            delete e.currentTarget.dataset.hovered
-          }
+          onMouseEnter={(e) => (e.currentTarget.dataset.hovered = "true")}
+          onMouseLeave={(e) => delete e.currentTarget.dataset.hovered}
         >
           <button
             className="scroll-arrow left"
@@ -81,11 +74,22 @@ export default function EmissionsComparison({
 
           <div ref={scrollRef} className="emissions-scroll-bar">
             {data.map((row, idx) => {
-              const Icon = emissionsIcons[row.label] || emissionsIcons[filter] || emissionsIcons["default"];
+              const Icon =
+                emissionsIcons[row.label] ||
+                emissionsIcons[filter] ||
+                emissionsIcons["default"];
 
               return (
                 <div key={idx} className="emissions-card">
-                  {Icon && <Icon className="emissions-card-icon" />}
+                  <div className="emissions-card-icon-wrapper">
+                    {Icon && (
+                      <Icon
+                        size={55}
+                        strokeWidth={1.5}
+                        color="currentColor"
+                      />
+                    )}
+                  </div>
                   <h4 className="emissions-card-title">{row.label}</h4>
                   <p className="emissions-card-value">
                     {row.emission_equivalent_value.toFixed(2)}{" "}
@@ -94,7 +98,6 @@ export default function EmissionsComparison({
                 </div>
               );
             })}
-
           </div>
 
           <button

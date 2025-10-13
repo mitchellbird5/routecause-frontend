@@ -13,7 +13,7 @@
   font-size: 1.2rem;
   font-weight: 600;
   margin-bottom: 0px;
-  color: var(--text-primary, --color-text);
+  color: var(--color-text, --color-text);
 }
 
 /* Scroll container */
@@ -27,79 +27,95 @@
   scroll-behavior: smooth;
   gap: 16px;
   padding: 12px 0;
-  scrollbar-width: thin;
-  scrollbar-width: none
+  scrollbar-width: none;
 }
 
 /* hide scrollbar on WebKit */
 .emissions-scroll-bar::-webkit-scrollbar {
-  height: 8px;
   display: none;
 }
-.emissions-scroll-bar::-webkit-scrollbar-thumb {
-  background: rgba(150, 150, 150, 0.4);
-  border-radius: 4px;
-}
-.emissions-scroll-bar::-webkit-scrollbar-track {
-  background: transparent;
-}
 
-/* Card style */
+/* CARD STYLING */
 .emissions-card {
   background-color: var(--panel-bg, var(--color-cards));
-  color: var(--text-primary, var(--color-text));
+  color: var(--color-text);
   border-radius: var(--radius-lg);
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-  padding: 18px 12px;
-  width: 160px;              /* fixed width for consistency */
-  min-height: 100px;         /* ensures even height even if text wraps */
+  width: 160px;
+  height: 150px;
   flex: 0 0 auto;
+  display: grid;
+  grid-template-rows: 65px auto 34px; /* slightly more room for value */
+  justify-items: center;
+  align-items: start;
   text-align: center;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
+  padding: 10px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
   overflow: hidden;
 }
 
 .emissions-card:hover {
-  background-color: var(--color-cards-hover); 
+  background-color: var(--color-cards-hover);
   transform: translateY(-2px);
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
 }
 
+/* ICON AREA */
+.emissions-card-icon-wrapper {
+  width: 65px;
+  height: 65px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* TITLE */
 .emissions-card-title {
-  font-weight: 600;
-  font-size: 0.9rem;
-  margin-bottom: 2px;
-  color: inherit;
+  font-weight: 500;
+  font-size: 0.85rem; /* smaller title */
+  color: var(--color-text-secondary, #d0d0d0);
   text-align: center;
+  white-space: normal;
+  word-break: break-word;
+  max-width: 100%;
+  padding: 2px 4px;
+  margin: 2px 0 0 0;
   line-height: 1.2;
-  white-space: normal;        
-  word-break: break-word;    
-  max-width: 90%;
-  overflow: hidden;
+  font-family: "Inter", "Segoe UI", sans-serif;
 }
 
+/* VALUE */
 .emissions-card-value {
-  font-size: 0.9rem;
-  color: var(--text-secondary, var(--color-text));
-  white-space: nowrap;        /* keep numbers/units tidy on one line */
+  font-weight: 600;
+  font-size: 1.05rem; /* larger and bolder */
+  color: var(--color-highlight, #fff);
+  text-shadow: 0 0 3px rgba(0, 0, 0, 0.3); /* subtle glow for contrast */
+  letter-spacing: 0.2px;
+  align-self: end;
+  margin-top: 4px;
 }
 
-.emissions-card-icon {
-  width: 40px;
-  height: 40px;
-  margin-bottom: 6px;
-  object-fit: contain;
-  color: var(--color-text);            
-  filter: var(--icon-filter, none);
+/* Optional: slightly different shade for value units */
+.emissions-card-value span {
+  font-weight: 500;
+  font-size: 0.85rem;
+  color: #bcbcbc;
 }
 
-/* .emissions-card:hover .emissions-card-icon {
-  color: var(--color-accent);
-} */
+/* Dark mode */
+@media (prefers-color-scheme: dark) {
+  .emissions-card {
+    background-color: #2a2a2d;
+    color: #f2f2f2;
+  }
+  .emissions-card-title {
+    color: #c8c8c8;
+  }
+  .emissions-card-value {
+    color: #ffffff;
+    text-shadow: 0 0 3px rgba(255, 255, 255, 0.25);
+  }
+}
 
 /* Scroll arrow buttons */
 .scroll-arrow {
@@ -107,7 +123,7 @@
   top: 50%;
   transform: translateY(-50%);
   background-color: var(--color-cards, rgba(120, 120, 120, 0.15));
-  color: var(--text-primary, #222);
+  color: var(--color-text, #222);
   border: none;
   border-radius: 50%;
   width: 30px;
@@ -137,7 +153,7 @@
   right: -10px;
 }
 
-/* Light/dark mode adjustments */
+/* Dark mode adjustments */
 @media (prefers-color-scheme: dark) {
   .emissions-card {
     background-color: #2a2a2d;
