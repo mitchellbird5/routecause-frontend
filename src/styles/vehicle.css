@@ -34,7 +34,7 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  z-index: 2000;
+  z-index: 9999 !important;
   animation: fadeIn 0.2s ease-in-out;
 }
 
@@ -52,20 +52,42 @@
   position: relative;
 }
 
-.vehicle-close-button {
-  position: absolute;
-  top: var(--spacing-sm);
-  right: var(--spacing-sm);
-  background: var(--color-danger);
-  padding: var(--spacing-xs) var(--spacing-sm);
-  font-size: 1rem;
-  border: none;
-  cursor: pointer;
-  color: white;
+.vehicle-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-md);
 }
 
-.vehicle-modal-panel h3 {
-  margin-top: 0;
+/* Modal title */
+.vehicle-modal-title {
+  font-size: var(--selected-vehicle-title-font-size);
+  font-weight: var(--selected-vehicle-title-font-weight);
+  line-height: 1.2;
+  margin: 0;
+}
+
+/* Close button that scales with title text */
+.vehicle-modal-close-btn {
+  font-size: 1em; /* matches the height of the parent text */
+  width: 1.1em;     /* square, same as font-size */
+  height: 1.1em;    /* square, same as font-size */
+  line-height: 1em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-danger);
+  color: white;
+  border: none;
+  border-radius: var(--remove-button);
+  cursor: pointer;
+  flex-shrink: 0; /* don’t shrink */
+  /* scale with title text using em units */
+  transform: scale(1.2); /* optional: tweak to visually match title size */
+}
+
+.vehicle-modal-close-btn:hover {
+  background: darkred;
 }
 
 .modal-search-input {
@@ -82,6 +104,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--spacing-md);
+
 }
 
 .vehicle-list-item {
@@ -167,7 +190,7 @@
   justify-content: center;
   border: none;
   cursor: pointer;
-  border-radius: var(--radius-sm);
+  border-radius: var(--remove-button);
   background: var(--color-danger);
   color: white;
 }

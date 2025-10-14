@@ -105,16 +105,24 @@ function VehicleForm({ onVehicleSelect }: VehicleFormProps) {
       {showModal && (
         <div className="vehicle-overlay">
           <div className="vehicle-modal-panel form-group">
-            <button className="vehicle-close-button" onClick={() => setShowModal(false)}>
-              ✕
-            </button>
-            <h3>Select a Vehicle</h3>
+            <div className="vehicle-modal-header">
+              <h3 className="vehicle-modal-title">Select a Vehicle</h3>
+              <button
+                className="vehicle-modal-close-btn"
+                onClick={() => setShowModal(false)}
+                aria-label="Close"
+              >
+                ✕
+              </button>
+            </div>
+
             <input
               placeholder="Search vehicles..."
               value={filterText}
               onChange={(e) => setFilterText(e.target.value)}
               className="vehicle-input modal-search-input"
             />
+
             <div className="vehicle-list">
               {filteredVehicles.length > 0 ? (
                 filteredVehicles.map((v) => (
