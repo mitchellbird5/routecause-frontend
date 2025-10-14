@@ -26,3 +26,17 @@
   align-items: center;
   height: 45px;
 }
+
+/* MOBILE */
+@media (max-width: 1024px) {
+  .header-buttons {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .header-title h2 {
+    text-align: center;
+    font-size: 1.5rem;
+    margin-bottom: var(--spacing-sm);
+  }
+}

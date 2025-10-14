@@ -8,8 +8,8 @@
   margin-top: var(--spacing-lg);
   padding: var(--spacing-lg) var(--spacing-lg) 0 var(--spacing-lg);
   box-sizing: border-box;
-  height: var(--panel-height);   /* shared adjustable height */
-  align-items: stretch;          /* children stretch equally */
+  height: var(--panel-height);   /* desktop height */
+  align-items: stretch;          
 }
 
 /* Left side: vertical split */
@@ -17,7 +17,7 @@
   display: flex;
   flex-direction: column;
   width: var(--left-panel-width);
-  height: 100%;   /* inherit from main-panel */
+  height: 100%;   
   gap: var(--spacing-lg);
   padding: 0;
   box-sizing: border-box;
@@ -40,13 +40,13 @@
   display: flex;
   flex-direction: column;
   width: var(--map-panel-width);
-  height: 100%;               /* FIX: inherit instead of forcing panel-height */
+  height: 100%;               
   padding: var(--spacing-lg);
   background: var(--color-surface);
   border-radius: var(--radius-md);
   box-shadow: 0px 2px 8px rgba(0,0,0,0.1);
   box-sizing: border-box;
-  min-height: 0;              /* prevent flex overflow */
+  min-height: 0;              
 }
 
 .map-section {
@@ -65,12 +65,12 @@
 
 .map-section .leaflet-container {
   border-radius: var(--radius-md);
-  overflow: hidden; /* important so corners are clipped */
+  overflow: hidden; 
 }
 
 /* RESULTS SECTION */
 .results-section {
-  margin-top: var(--spacing-lg); /* match gap from main-panel */
+  margin-top: var(--spacing-lg);
   padding: var(--spacing-lg);
   background: var(--color-surface);
   border-radius: var(--radius-md);
@@ -82,24 +82,13 @@
   margin-right: var(--spacing-lg);
 }
 
-/* RESPONSIVE */
-@media (max-width: 1024px) {
-  .left-panel,
-  .map-panel {
-    width: 100%; /* full width when stacked */
-    height: auto;
-  }
-}
-
-/* =========================
-   EMISSIONS COMPARISON PANEL
-   ========================= */
+/* EMISSIONS COMPARISON PANEL */
 .emissions-comparison-section {
   margin-top: var(--spacing-lg);
   padding: var(--spacing-lg);
   background: var(--color-surface);
   border-radius: var(--radius-md);
-  box-shadow: 0px 2px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: 0px 2px 8px rgba(0,0,0,0.1);
   box-sizing: border-box;
 
   width: calc(100% - (var(--spacing-lg) * 2));
@@ -107,3 +96,54 @@
   margin-right: var(--spacing-lg);
 }
 
+/* =========================
+   MOBILE LAYOUT: STACK PANELS + SCROLLABLE
+   ========================= */
+@media (max-width: 1024px) {
+  .main-panel {
+    flex-direction: column;   /* stack panels vertically */
+    height: auto;             /* let height grow naturally */
+  }
+
+  .left-panel,
+  .select-vehicle-panel,
+  .choose-route-panel {
+    width: 100%;
+    flex: none;               /* height by content */
+  }
+
+  /* Map panel gets a calculable height for React-Leaflet */
+  .map-panel {
+    width: 100%;
+    flex: none;
+    height: 45vh;             /* mobile map height = 45% viewport */
+    min-height: 300px;        /* ensures map always renders */
+    position: relative;       /* for overlay buttons */
+  }
+
+  .map-section {
+    flex: 1;
+    display: flex;
+    min-height: 100%;         /* fill map-panel */
+  }
+
+  .map-section > .leaflet-container {
+    width: 100%;
+    height: 100%;
+    flex: 1;
+  }
+
+  /* page scrolls naturally for results & emissions */
+  body, html {
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+}
+
+/* Smaller phones */
+@media (max-width: 600px) {
+  .map-panel {
+    height: 40vh;            /* slightly smaller on small screens */
+    min-height: 250px;
+  }
+}
