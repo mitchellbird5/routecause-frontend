@@ -19,6 +19,9 @@ export default function EmissionsComparison({
 }: EmissionsComparisonProps) {
   const [data, setData] = useState<EmissionEquivalentRow[]>([]);
   const [loading, setLoading] = useState(false);
+  const [selectedCard, setSelectedCard] = useState<EmissionEquivalentRow | null>(
+    null
+  );
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -80,14 +83,16 @@ export default function EmissionsComparison({
                 emissionsIcons["default"];
 
               return (
-                <div key={idx} className="emissions-card">
+                <div
+                  key={idx}
+                  className="emissions-card"
+                  onClick={() => setSelectedCard(row)}
+                  role="button"
+                  tabIndex={0}
+                >
                   <div className="emissions-card-icon-wrapper">
                     {Icon && (
-                      <Icon
-                        size={55}
-                        strokeWidth={1.5}
-                        color="currentColor"
-                      />
+                      <Icon size={55} strokeWidth={1.5} color="currentColor" />
                     )}
                   </div>
                   <h4 className="emissions-card-title">{row.label}</h4>
@@ -108,6 +113,32 @@ export default function EmissionsComparison({
           </button>
         </div>
       </div>
+
+      {selectedCard && (
+        <div className="emission-popup-overlay">
+          <div className="emission-popup-card">
+            <div className="emission-popup-header">
+              <h3 className="emission-popup-title">{selectedCard.label}</h3>
+              <button
+                className="sortable-remove-btn emission-popup-close-btn"
+                onClick={() => setSelectedCard(null)}
+              >
+                ✕
+              </button>
+            </div>
+            <div className="emission-popup-body">
+              < p className = "emission-popup-description">
+                {selectedCard.equivalent_description}
+              </p>
+              {selectedCard.source && (
+                <p className="emission-popup-source">
+                  <strong>Source:</strong> {selectedCard.source}
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
