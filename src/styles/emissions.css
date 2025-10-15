@@ -254,22 +254,3 @@
     transform: translateY(0);
   }
 }
-
-
-/* Dark mode adjustments */
-@media (prefers-color-scheme: dark) {
-  .emissions-card {
-    background-color: #2a2a2d;
-    color: #f2f2f2;
-  }
-  .emissions-card-value {
-    color: #ccc;
-  }
-  .scroll-arrow {
-    background-color: rgba(255, 255, 255, 0.15);
-    color: #fff;
-  }
-  .scroll-arrow:hover {
-    background-color: rgba(255, 255, 255, 0.3);
-  }
-}
