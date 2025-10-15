@@ -164,6 +164,13 @@
   line-height: 1.5;
 }
 
+@media (max-width: 768px) {
+  .emission-popup-card{
+    width: 80%;
+    align-items: center;
+  }
+}
+
 .emission-popup-header {
   display: flex;
   justify-content: space-between;

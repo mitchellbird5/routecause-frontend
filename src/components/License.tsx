@@ -5,10 +5,10 @@ import { createPortal } from "react-dom";
 function LicenseTab({ buttonLabel = "License" }: { buttonLabel?: string }) {
   const [isVisible, setIsVisible] = useState(false);
 
-  const modal = (
+  const model = (
     <div className="license-overlay" onClick={() => setIsVisible(false)}>
       <div
-        className="license-modal-panel"
+        className="license-model-panel"
         onClick={(e) => e.stopPropagation()}
       >
         <button
@@ -84,7 +84,7 @@ function LicenseTab({ buttonLabel = "License" }: { buttonLabel?: string }) {
         </button>
       </div>
 
-      {isVisible && createPortal(modal, document.body)}
+      {isVisible && createPortal(model, document.body)}
     </>
   );
 }

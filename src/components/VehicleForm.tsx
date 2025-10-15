@@ -14,13 +14,13 @@ function VehicleForm({ onVehicleSelect }: VehicleFormProps) {
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [selectedVehicleId, setSelectedVehicleId] = useState<number | null>(null);
   const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
-  const [showModal, setShowModal] = useState(false);
+  const [showModel, setShowModel] = useState(false);
   const [filterText, setFilterText] = useState("");
 
   const searchVehicles = async () => {
     const results = await fetchVehicles(make, model, year);
     setVehicles(results);
-    setShowModal(true);
+    setShowModel(true);
     setFilterText("");
   };
 
@@ -28,7 +28,7 @@ function VehicleForm({ onVehicleSelect }: VehicleFormProps) {
     setSelectedVehicleId(vehicle.id);
     setSelectedVehicle(vehicle); // store selected vehicle
     onVehicleSelect?.(vehicle);
-    setShowModal(false);
+    setShowModel(false);
   };
 
   const filteredVehicles = vehicles.filter(
@@ -101,15 +101,15 @@ function VehicleForm({ onVehicleSelect }: VehicleFormProps) {
 
 
 
-      {/* VEHICLE MODAL */}
-      {showModal && (
+      {/* VEHICLE MODEL */}
+      {showModel && (
         <div className="vehicle-overlay">
-          <div className="vehicle-modal-panel form-group">
-            <div className="vehicle-modal-header">
-              <h3 className="vehicle-modal-title">Select a Vehicle</h3>
+          <div className="vehicle-model-panel form-group">
+            <div className="vehicle-model-header">
+              <h3 className="vehicle-model-title">Select a Vehicle</h3>
               <button
-                className="close-btn vehicle-modal-close-btn"
-                onClick={() => setShowModal(false)}
+                className="close-btn vehicle-model-close-btn"
+                onClick={() => setShowModel(false)}
                 aria-label="Close"
               >
                 ✕
@@ -120,7 +120,7 @@ function VehicleForm({ onVehicleSelect }: VehicleFormProps) {
               placeholder="Search vehicles..."
               value={filterText}
               onChange={(e) => setFilterText(e.target.value)}
-              className="vehicle-input modal-search-input"
+              className="vehicle-input model-search-input"
             />
 
             <div className="vehicle-list">

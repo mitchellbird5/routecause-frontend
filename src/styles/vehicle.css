@@ -38,7 +38,7 @@
   animation: fadeIn 0.2s ease-in-out;
 }
 
-.vehicle-modal-panel {
+.vehicle-model-panel {
   background: var(--color-surface);
   color: var(--color-text);
   padding: var(--spacing-lg);
@@ -52,15 +52,22 @@
   position: relative;
 }
 
-.vehicle-modal-header {
+@media (max-width: 768px) {
+  .vehicle-model-panel{
+    width: 80%;
+  }
+}
+
+
+.vehicle-model-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: var(--spacing-md);
 }
 
-/* Modal title */
-.vehicle-modal-title {
+/* Model title */
+.vehicle-model-title {
   display: inline-block;
   font-size: var(--selected-vehicle-title-font-size);
   font-weight: var(--selected-vehicle-title-font-weight);
@@ -69,7 +76,7 @@
 }
 
 /* Close button that scales with title text */
-.vehicle-modal-close-btn {
+.vehicle-model-close-btn {
   position: absolute;
   top: var(--spacing-sm);   /* distance from the top border */
   right: var(--spacing-sm); /* distance from the right border */
@@ -81,11 +88,11 @@
   justify-content: center;
 }
 
-.vehicle-modal-close-btn:hover {
+.vehicle-model-close-btn:hover {
   background: darkred;
 }
 
-.modal-search-input {
+.model-search-input {
   width: 100%;
   padding: var(--spacing-sm);
   margin-bottom: var(--spacing-md);

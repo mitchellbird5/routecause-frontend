@@ -1,5 +1,5 @@
 /* =========================
-   LICENSE MODAL STYLE
+   LICENSE MODEL STYLE
    ========================= */
 .license-overlay {
   position: fixed;
@@ -15,7 +15,7 @@
   animation: fadeIn 0.2s ease-in-out;
 }
 
-.license-modal-panel {
+.license-model-panel {
   background: var(--color-surface);
   color: var(--color-text);
   padding: var(--spacing-lg);
@@ -27,6 +27,13 @@
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
   animation: slideUp 0.3s ease-out;
   position: relative;
+}
+
+@media (max-width: 768px) {
+  .license-model-panel{
+    width: 80%;
+    align-items: center;
+  }
 }
 
 .license-close-button {
@@ -44,25 +51,25 @@
   }
 }
 
-.license-modal-panel h3,
-.license-modal-panel h4 {
+.license-model-panel h3,
+.license-model-panel h4 {
   margin-top: var(--spacing-md);
 }
 
-.license-modal-panel p,
-.license-modal-panel ul,
-.license-modal-panel a {
+.license-model-panel p,
+.license-model-panel ul,
+.license-model-panel a {
   margin-top: var(--spacing-sm);
   font-size: 0.95rem;
   color: var(--color-text);
 }
 
-.license-modal-panel a {
+.license-model-panel a {
   color: var(--color-accent);
   text-decoration: underline;
 }
 
-.license-modal-panel ul {
+.license-model-panel ul {
   padding-left: var(--spacing-md);
 }
 
