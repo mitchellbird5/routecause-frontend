@@ -54,10 +54,18 @@
   overflow: hidden;
 }
 
-.emissions-card:hover {
+.emissions-card:active {
   background-color: var(--color-cards-hover);
-  transform: translateY(-2px);
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+}
+
+
+@media (hover: hover) and (pointer: fine) {
+  .emissions-card:hover {
+    background-color: var(--color-cards-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+  }
 }
 
 /* ICON AREA */
@@ -122,10 +130,18 @@
   z-index: 9998;
 }
 
+@media (max-width: 768px) {
+  .scroll-arrow {
+    color: #00000000;
+    background-color: #00000000;
+  }
+}
+
 .emissions-scroll-wrapper[data-hovered="true"] .scroll-arrow {
   opacity: 1;
 }
 
+.scroll-arrow:active,
 .scroll-arrow:hover {
   background-color: var(--color-cards-hover, rgba(120, 120, 120, 0.25));
 }

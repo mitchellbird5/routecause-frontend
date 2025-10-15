@@ -88,8 +88,14 @@
   justify-content: center;
 }
 
-.vehicle-model-close-btn:hover {
+.vehicle-model-close-btn:active {
   background: darkred;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .vehicle-model-close-btn:hover {
+    background: darkred;
+  }
 }
 
 .model-search-input {
@@ -119,9 +125,15 @@
   cursor: pointer;
 }
 
-.vehicle-list-item:hover {
+.vehicle-list-item:active {
   background: rgba(255, 255, 255, 0.05);
-  transform: translateY(-2px);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .vehicle-list-item:hover {
+    background: rgba(255, 255, 255, 0.05);
+    transform: translateY(-2px);
+  }
 }
 
 .vehicle-details p {
