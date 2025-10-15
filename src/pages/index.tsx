@@ -27,6 +27,7 @@ export default function Home() {
   const [shouldRecalculate, setShouldRecalculate] = useState(false);
   const [routeValid, setRouteValid] = useState(true);
   const [hasPlannedRoute, setHasPlannedRoute] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
 
   const debounceTimeout = useRef<NodeJS.Timeout | null>(null);
@@ -161,8 +162,41 @@ export default function Home() {
     <div className="trip-planner-container-dark">
       <header className="header-bar">
         <div className="header-title"><h2>EcoTravel</h2></div>
-        <div className="header-buttons"><ThemeToggle /><License /></div>
+
+        {/* Desktop buttons remain unchanged */}
+        <div className="header-buttons">
+          <ThemeToggle />
+          <License />
+        </div>
+
+        {/* Mobile Hamburger button */}
+        <button
+          className="mobile-menu-button"
+          onClick={() => setIsMobileMenuOpen(true)}
+          aria-label="Open menu"
+        >
+          &#9776; {/* Unicode hamburger ≡ */}
+        </button>
       </header>
+
+      {/* Mobile Side Menu */}
+      {isMobileMenuOpen && (
+        <div className="mobile-side-menu-overlay" onClick={() => setIsMobileMenuOpen(false)}>
+          <div className="mobile-side-menu" onClick={e => e.stopPropagation()}>
+            <button
+              className="mobile-side-menu-close"
+              onClick={() => setIsMobileMenuOpen(false)}
+              aria-label="Close menu"
+            >
+              ✕
+            </button>
+            <div className="mobile-side-menu-buttons">
+              <ThemeToggle />
+              <License />
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="main-panel">
         <div className="left-panel">
