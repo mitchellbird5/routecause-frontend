@@ -186,14 +186,7 @@
   top: var(--spacing-sm);   
   right: var(--spacing-sm);
   margin: 0 !important;   
-  z-index: 2;       
-  font-size: 1em;         
-}
-
-@media (max-width: 768px) {
-  .emission-popup-close-btn {     
-    font-size: 1.5em;         
-  }
+  z-index: 2;          
 }
 
 .emission-popup-body {

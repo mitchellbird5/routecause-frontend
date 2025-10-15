@@ -75,17 +75,10 @@
   right: var(--spacing-sm); /* distance from the right border */
   margin: 0 !important;     /* ignore inherited margins */
   z-index: 10;              /* ensure it sits above header/text */
-  font-size: 1em;   
   padding: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-}
-
-@media (max-width: 768px) {
-  .vehicle-modal-close-btn {     
-    font-size: 1.5em;         
-  }
 }
 
 .vehicle-modal-close-btn:hover {
@@ -183,10 +176,6 @@
 
 .selected-vehicle-clear-btn {
   font-size: 1em;
-}
-
-.selected-vehicle-clear-btn:hover {
-  background: darkred;
 }
 
 /* ===== Selected Vehicle Title ===== */

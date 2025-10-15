@@ -127,7 +127,12 @@
   align-items: center;
   justify-content: center;
   padding: 0;
-  vertical-align: middle;
+}
+
+@media (max-width: 768px) {
+  .close-btn{
+    font-size: 1.5em;
+  }
 }
 
 .close-btn:hover {
