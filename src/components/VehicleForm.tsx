@@ -76,7 +76,7 @@ function VehicleForm({ onVehicleSelect }: VehicleFormProps) {
           <div className="selected-vehicle-header">
             <div className="selected-vehicle-title">Selected Vehicle</div>
             <button
-              className="sortable-remove-btn selected-vehicle-clear-btn"
+              className="close-btn selected-vehicle-clear-btn"
               onClick={() => {
                 setSelectedVehicle(null);
                 setSelectedVehicleId(null);
@@ -108,7 +108,7 @@ function VehicleForm({ onVehicleSelect }: VehicleFormProps) {
             <div className="vehicle-modal-header">
               <h3 className="vehicle-modal-title">Select a Vehicle</h3>
               <button
-                className="vehicle-modal-close-btn"
+                className="close-btn vehicle-modal-close-btn"
                 onClick={() => setShowModal(false)}
                 aria-label="Close"
               >

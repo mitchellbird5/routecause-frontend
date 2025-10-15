@@ -184,7 +184,7 @@ export default function Home() {
         <div className="mobile-side-menu-overlay" onClick={() => setIsMobileMenuOpen(false)}>
           <div className="mobile-side-menu" onClick={e => e.stopPropagation()}>
             <button
-              className="mobile-side-menu-close"
+              className="close-btn mobile-side-menu-close"
               onClick={() => setIsMobileMenuOpen(false)}
               aria-label="Close menu"
             >

@@ -13,7 +13,7 @@ function LicenseTab({ buttonLabel = "License" }: { buttonLabel?: string }) {
       >
         <button
           onClick={() => setIsVisible(false)}
-          className="button license-close-button"
+          className="close-btn license-close-button"
         >
           ✕
         </button>

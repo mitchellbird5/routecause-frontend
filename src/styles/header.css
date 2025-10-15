@@ -80,17 +80,6 @@
 
   .mobile-side-menu-close {
     font-size: 1.5em;
-    width: 1.2em;   /* square, tied to font-size */
-    height: 1.2em;  /* square, tied to font-size */
-    line-height: 1em;
-    background: var(--color-danger);
-    color: white;
-    border: none;
-    border-radius: var(--remove-button);
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
   }
 
   .mobile-side-menu-buttons {

@@ -120,7 +120,7 @@ export default function EmissionsComparison({
             <div className="emission-popup-header">
               <h3 className="emission-popup-title">{selectedCard.label}</h3>
               <button
-                className="sortable-remove-btn emission-popup-close-btn"
+                className="close-btn emission-popup-close-btn"
                 onClick={() => setSelectedCard(null)}
               >
                 ✕

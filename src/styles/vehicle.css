@@ -61,29 +61,31 @@
 
 /* Modal title */
 .vehicle-modal-title {
+  display: inline-block;
   font-size: var(--selected-vehicle-title-font-size);
   font-weight: var(--selected-vehicle-title-font-weight);
-  line-height: 1.2;
   margin: 0;
+  line-height: 1;
 }
 
 /* Close button that scales with title text */
 .vehicle-modal-close-btn {
-  font-size: 1em; /* matches the height of the parent text */
-  width: 1.1em;     /* square, same as font-size */
-  height: 1.1em;    /* square, same as font-size */
-  line-height: 1em;
-  display: flex;
+  position: absolute;
+  top: var(--spacing-sm);   /* distance from the top border */
+  right: var(--spacing-sm); /* distance from the right border */
+  margin: 0 !important;     /* ignore inherited margins */
+  z-index: 10;              /* ensure it sits above header/text */
+  font-size: 1em;   
+  padding: 0;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: var(--color-danger);
-  color: white;
-  border: none;
-  border-radius: var(--remove-button);
-  cursor: pointer;
-  flex-shrink: 0; /* don’t shrink */
-  /* scale with title text using em units */
-  transform: scale(1.2); /* optional: tweak to visually match title size */
+}
+
+@media (max-width: 768px) {
+  .vehicle-modal-close-btn {     
+    font-size: 1.5em;         
+  }
 }
 
 .vehicle-modal-close-btn:hover {
@@ -180,19 +182,7 @@
 }
 
 .selected-vehicle-clear-btn {
-  /* font-size: var(--selected-vehicle-bold-text-font-size);  */
   font-size: 1em;
-  width: 1.2em;   /* square, tied to font-size */
-  height: 1.2em;  /* square, tied to font-size */
-  line-height: 1em;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: none;
-  cursor: pointer;
-  border-radius: var(--remove-button);
-  background: var(--color-danger);
-  color: white;
 }
 
 .selected-vehicle-clear-btn:hover {

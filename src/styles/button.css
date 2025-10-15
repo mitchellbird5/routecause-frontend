@@ -112,3 +112,24 @@
   background: rgb(130, 0, 0); /* even darker red */
   transform: translateY(0) scale(0.98);
 }
+
+.close-btn {
+  font-size: 1em;
+  width: 1.2em;   /* square, tied to font-size */
+  height: 1.2em;  /* square, tied to font-size */
+  line-height: 1;
+  background: var(--color-danger);
+  color: white;
+  border: none;
+  border-radius: var(--remove-button);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  vertical-align: middle;
+}
+
+.close-btn:hover {
+  background: darkred;
+}

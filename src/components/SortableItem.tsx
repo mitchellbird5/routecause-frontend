@@ -53,7 +53,7 @@ export function SortableItem({
         onChange={handleInputChange}
         className="sortable-input"
       />
-      <button onClick={onRemove} className="sortable-remove-btn">✕</button>
+      <button onClick={onRemove} className="close-btn sortable-remove-btn">✕</button>
     </div>
   );
 }

@@ -152,9 +152,10 @@
 }
 
 .emission-popup-card {
+  position: relative;
   background: var(--color-surface);
   color: var(--color-text, #000);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
   max-width: 420px;
   width: 90%;
@@ -181,11 +182,18 @@
 }
 
 .emission-popup-close-btn {
-  width: 1.4em;
-  height: 1.4em;
-  font-size: 1.0em;
-  flex-shrink: 0;
-  margin-left: var(--spacing-xs);
+  position: absolute;
+  top: var(--spacing-sm);   
+  right: var(--spacing-sm);
+  margin: 0 !important;   
+  z-index: 2;       
+  font-size: 1em;         
+}
+
+@media (max-width: 768px) {
+  .emission-popup-close-btn {     
+    font-size: 1.5em;         
+  }
 }
 
 .emission-popup-body {
