@@ -59,7 +59,6 @@
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
 }
 
-
 @media (hover: hover) and (pointer: fine) {
   .emissions-card:hover {
     background-color: var(--color-cards-hover);
@@ -178,12 +177,14 @@
   padding: calc(var(--spacing-lg) * 1.2);
   animation: fadeInUp 0.3s ease-out;
   line-height: 1.5;
+  display: block; 
+  overflow-wrap: break-word;
+  word-break: break-word;     
 }
 
 @media (max-width: 768px) {
   .emission-popup-card{
     width: 80%;
-    align-items: center;
   }
 }
 
@@ -235,6 +236,13 @@
   color: var(--color-muted);
 }
 
+.emission-popup-body p,
+.emission-popup-description,
+.emission-popup-source {
+  max-width: 100%;  /* don’t exceed card width */
+  word-break: break-word;
+  overflow-wrap: break-word;
+}
 
 @keyframes fadeInUp {
   from {
