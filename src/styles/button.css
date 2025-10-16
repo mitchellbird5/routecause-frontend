@@ -105,32 +105,33 @@
 
 .close-btn {
   font-size: 1em;
-  width: 1.2em;   /* square, tied to font-size */
-  height: 1.2em;  /* square, tied to font-size */
   line-height: 1;
-  background: var(--color-danger);
-  color: white;
+  padding: 0;
+  background: #ffffff00;
+  color: var(--color-text);
   border: none;
   border-radius: var(--remove-button);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0;
+  vertical-align: middle;
 }
 
-@media (max-width: 768px) {
+/* @media (max-width: 768px) {
   .close-btn{
-    font-size: 1.5em;
+    
+    width: 1.6em;  
+    height: 1.6em;  
   }
-}
+} */
 
 .close-btn:active {
-  background: darkred;
+  color: var(--color-text-secondary);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .close-btn:hover {
-    background: darkred;
+    color: var(--color-text-secondary);
   }
 }

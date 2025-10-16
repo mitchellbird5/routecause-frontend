@@ -164,6 +164,7 @@
   align-items: center;
   justify-content: center;
   z-index: 9999;
+  animation: fadeIn 0.2s ease-in-out;
 }
 
 .emission-popup-card {
@@ -206,11 +207,21 @@
 }
 
 .emission-popup-close-btn {
+  font-size: 1.2em;
+  font-weight: 600;
   position: absolute;
-  top: var(--spacing-sm);   
-  right: var(--spacing-sm);
+  top: var(--spacing-md);   
+  right: var(--spacing-md);
   margin: 0 !important;   
   z-index: 2;          
+}
+
+@media (max-width: 768px) {
+  .emission-popup-close-btn{
+    font-size: 2em;
+    top: var(--spacing-xs);   
+    right: var(--spacing-md);
+  }
 }
 
 .emission-popup-body {
