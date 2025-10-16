@@ -39,17 +39,18 @@ interface DraggableMarkerProps {
   setIsDraggingMarker?: (dragging: boolean) => void;
 }
 
-function FitBounds({ coords }: { coords: Coordinate[] }) {
+function FitBounds({ coords, disabled }: { coords: Coordinate[]; disabled?: boolean }) {
   const map = useMap();
+
   useEffect(() => {
-    if (coords.length === 0) return;
+    if (disabled || coords.length === 0) return; // 👈 skip when disabled
 
     if (coords.length === 1) {
       map.flyTo(coords[0], 12, { duration: 1.5 });
     } else {
       map.flyToBounds(coords as any, { padding: [50, 50] });
     }
-  }, [coords, map]);
+  }, [coords, map, disabled]);
 
   return null;
 }
@@ -190,7 +191,7 @@ export default function MapComponent({
         {routeCoords.length > 0 && (
           <>
             <Polyline positions={routeCoords} pathOptions={{ color: "#0070f3" }} />
-            <FitBounds coords={routeCoords} />
+            <FitBounds coords={routeCoords} disabled={isDraggingMarker} />
           </>
         )}
 
@@ -212,7 +213,9 @@ export default function MapComponent({
           />
         ))}
 
-        {validCoords.length > 0 && <FitBounds coords={validCoords} />}
+        {validCoords.length > 0 && (
+          <FitBounds coords={validCoords} disabled={isDraggingMarker} />
+        )}
 
         {shouldShowRouteWarning && (
           <div className="route-warning">
