@@ -116,7 +116,7 @@
   .map-panel {
     width: 100%;
     flex: none;
-    height: 45vh;             /* mobile map height = 45% viewport */
+    height: 60vh;             /* mobile map height = 45% viewport */
     min-height: 300px;        /* ensures map always renders */
     position: relative;       /* for overlay buttons */
   }
@@ -143,7 +143,7 @@
 /* Smaller phones */
 @media (max-width: 600px) {
   .map-panel {
-    height: 40vh;            /* slightly smaller on small screens */
+    height: 60vh;            /* slightly smaller on small screens */
     min-height: 250px;
   }
 }
