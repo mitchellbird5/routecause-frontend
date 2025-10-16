@@ -126,9 +126,9 @@
   }
 } */
 
-.close-btn:active {
+/* .close-btn:active {
   color: var(--color-text-secondary);
-}
+} */
 
 @media (hover: hover) and (pointer: fine) {
   .close-btn:hover {

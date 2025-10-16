@@ -103,8 +103,9 @@
 
 @media (max-width: 768px) {
   .vehicle-model-close-btn {
-    font-size: 1.6em;
-    top: 2px;
+    font-size: 2em;
+    top: var(--spacing-xs);   
+    right: var(--spacing-md);     
   }
 }
 
