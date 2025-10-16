@@ -45,7 +45,14 @@ export function SortableItem({
       style={style} 
       className={`sortable-row ${isDimmed ? "sortable-dimmed-row" : ""}`}
     >
-      <span {...listeners} className="sortable-grip">☰</span>
+      <span
+        {...listeners}
+        {...attributes}
+        className="sortable-grip"
+        onTouchStart={(e) => e.preventDefault()} 
+      >
+        ☰
+      </span>
       <input
         type="text"
         placeholder={placeholder}
