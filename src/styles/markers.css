@@ -2,6 +2,15 @@
   position: relative;
 }
 
+@media (max-width: 768px) {
+  .custom-marker{
+    user-select: none;
+    -webkit-user-drag: none;
+    -webkit-touch-callout: none; /* iOS Safari long-press menu */
+    pointer-events: auto; /* allow click/tap events */
+  }
+}
+
 .custom-marker div {
   display: flex;
   justify-content: center;

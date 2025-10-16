@@ -1,18 +1,7 @@
 "use client";
 
-import {
-  useEffect,
-  useRef,
-  useMemo,
-  useState,
-} from "react";
-import {
-  MapContainer,
-  TileLayer,
-  Polyline,
-  useMap,
-  Marker,
-} from "react-leaflet";
+import { useEffect, useRef, useMemo, useState } from "react";
+import { MapContainer, TileLayer, Polyline, useMap, Marker } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import { Stops, Coordinate, OsrmRoute } from "../types/trip.type";
@@ -37,13 +26,15 @@ interface DraggableMarkerProps {
   onMarkerDragEnd?: (newPos: Coordinate, index: number) => void;
   setHoveredStopIndex?: (i: number | null) => void;
   setIsDraggingMarker?: (dragging: boolean) => void;
+  draggable?: boolean;
 }
 
+// Fit map bounds
 function FitBounds({ coords, disabled }: { coords: Coordinate[]; disabled?: boolean }) {
   const map = useMap();
 
   useEffect(() => {
-    if (disabled || coords.length === 0) return; // 👈 skip when disabled
+    if (disabled || coords.length === 0) return;
 
     if (coords.length === 1) {
       map.flyTo(coords[0], 12, { duration: 1.5 });
@@ -55,6 +46,7 @@ function FitBounds({ coords, disabled }: { coords: Coordinate[]; disabled?: bool
   return null;
 }
 
+// Marker component
 const DraggableMarker: React.FC<DraggableMarkerProps> = ({
   keyProp,
   position,
@@ -63,10 +55,25 @@ const DraggableMarker: React.FC<DraggableMarkerProps> = ({
   onMarkerDragEnd,
   setHoveredStopIndex,
   setIsDraggingMarker,
+  draggable = true,
 }) => {
   const markerRef = useRef<L.Marker | null>(null);
   const map = useMap();
+  const isMobile = /Mobi|Android/i.test(navigator.userAgent);
 
+  // keep marker in sync
+  useEffect(() => {
+    if (markerRef.current) {
+      markerRef.current.setLatLng(position);
+    }
+  }, [position]);
+
+  // Mobile: no interaction
+  if (isMobile || !draggable) {
+    return <Marker key={keyProp} position={position} icon={icon} ref={markerRef} />;
+  }
+
+  // Desktop: manual drag logic
   const startDrag = useMemo(
     () => (e: L.LeafletMouseEvent) => {
       e.originalEvent.preventDefault();
@@ -145,15 +152,16 @@ const DraggableMarker: React.FC<DraggableMarkerProps> = ({
   return (
     <Marker
       key={keyProp}
-      draggable={false}
-      eventHandlers={mergedEventHandlers}
+      draggable={false} // manual drag
       position={position}
       ref={markerRef}
       icon={icon}
+      eventHandlers={mergedEventHandlers}
     />
   );
 };
 
+// Main Map Component
 export default function MapComponent({
   routeCoords = [],
   stops = [],
@@ -174,7 +182,8 @@ export default function MapComponent({
     popupAnchor: [0, -40],
   });
 
-  const validCoords = stops.map(s => s.coords).filter(c => c[0] !== 0 && c[1] !== 0);
+  const validCoords = stops.map((s) => s.coords).filter((c) => c[0] !== 0 && c[1] !== 0);
+  const isMobile = /Mobi|Android/i.test(navigator.userAgent);
 
   return (
     <div style={{ position: "relative", height, width }}>
@@ -182,6 +191,9 @@ export default function MapComponent({
         style={{ height: "100%", width: "100%" }}
         center={[0, 0]}
         zoom={2}
+        dragging={true}
+        touchZoom={true}
+        scrollWheelZoom={true}
       >
         <TileLayer
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -201,28 +213,30 @@ export default function MapComponent({
             keyProp={i}
             position={coord}
             icon={marker}
-            extraEventHandlers={{
-              mouseover: () => setHoveredStopIndex?.(i),
-              mouseout: () => {
-                if (!isDraggingMarker) setHoveredStopIndex?.(null);
-              },
-            }}
+            extraEventHandlers={
+              !isMobile
+                ? {
+                    mouseover: () => setHoveredStopIndex?.(i),
+                    mouseout: () => {
+                      if (!isDraggingMarker) setHoveredStopIndex?.(null);
+                    },
+                  }
+                : {} // no events on mobile
+            }
             setHoveredStopIndex={setHoveredStopIndex}
             setIsDraggingMarker={setIsDraggingMarker}
-            onMarkerDragEnd={onMarkerDragEnd}
+            onMarkerDragEnd={!isMobile ? onMarkerDragEnd : undefined}
+            draggable={!isMobile}
           />
         ))}
 
-        {validCoords.length > 0 && (
-          <FitBounds coords={validCoords} disabled={isDraggingMarker} />
-        )}
+        {validCoords.length > 0 && <FitBounds coords={validCoords} disabled={isDraggingMarker} />}
 
         {shouldShowRouteWarning && (
           <div className="route-warning">
             ⚠ Cannot plot route: missing or invalid stop.
           </div>
         )}
-
       </MapContainer>
 
       <div className="map-button-overlay">
