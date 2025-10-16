@@ -167,7 +167,46 @@ export default function Home() {
 
   return (
     <div className="trip-planner-container-dark">
-      {/* Header + mobile menu omitted for brevity; unchanged */}
+      <header className="header-bar">
+        <div className="header-title"><h2>EcoTravel</h2></div>
+
+        {/* Desktop buttons remain unchanged */}
+        <div className="header-buttons">
+          <ThemeToggle />
+          <License />
+        </div>
+
+        {/* Mobile Hamburger button */}
+        <button
+          className="mobile-menu-button"
+          onClick={() => setIsMobileMenuOpen(true)}
+          aria-label="Open menu"
+        >
+          &#9776; {/* Unicode hamburger ≡ */}
+        </button>
+      </header>
+
+      {/* Mobile Side Menu */}
+      {isMobileMenuOpen && (
+        <div className="mobile-side-menu-overlay" onClick={() => setIsMobileMenuOpen(false)}>
+          <div className="mobile-side-menu" onClick={e => e.stopPropagation()}>
+            <div className="mobile-side-menu-header">
+              <button
+                className="close-btn mobile-side-menu-close"
+                onClick={() => setIsMobileMenuOpen(false)}
+                aria-label="Close menu"
+              >
+                ✕
+              </button>
+            </ div>
+            <div className="mobile-side-menu-buttons">
+              <ThemeToggle />
+              <License />
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="main-panel">
         <div className="left-panel">
           <div className="panel select-vehicle-panel">
