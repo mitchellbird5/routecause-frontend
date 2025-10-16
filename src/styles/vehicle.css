@@ -57,7 +57,7 @@
 
 @media (max-width: 768px) {
   .vehicle-model-panel{
-    width: 80%;
+    width: 90%;
     padding: var(--spacing-md);
     margin-top: var(--spacing-lg);
   }
