@@ -103,7 +103,14 @@ input:focus {
 }
 
 .sortable-remove-btn {
-  font-size: 1.0em;
+  font-size: 1.2em;
+  font-weight: 600;
+}
+
+@media (max-width: 768px) {
+  .sortable-remove-btn{
+    font-size: 2em;
+  }
 }
 
 /* =========================

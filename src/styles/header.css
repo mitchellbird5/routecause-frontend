@@ -78,8 +78,19 @@
     animation: slideIn 0.25s ease-out;
   }
 
+  .mobile-side-menu-header {
+    display: flex;
+    justify-content: flex-start; /* push content to left */
+    align-items: flex-start;     /* align to top */
+    padding: var(--spacing-md);
+  }
+
   .mobile-side-menu-close {
-    font-size: 1.5em;
+    position: absolute;
+    top: var(--spacing-md);   /* distance from top */
+    left: var(--spacing-md);  /* distance from left */
+    font-size: 2em;
+    margin-bottom: var(--spacing-lg);
   }
 
   .mobile-side-menu-buttons {

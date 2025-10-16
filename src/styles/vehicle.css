@@ -210,6 +210,12 @@
   font-weight: 600;
 }
 
+@media (max-width: 768px) {
+  .selected-vehicle-clear-btn{
+    font-size: 1.75em;
+  }
+}
+
 /* ===== Selected Vehicle Title ===== */
 .selected-vehicle-title {
   font-size: var(--selected-vehicle-bold-text-font-size);

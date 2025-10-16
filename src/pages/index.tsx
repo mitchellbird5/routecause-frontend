@@ -183,13 +183,15 @@ export default function Home() {
       {isMobileMenuOpen && (
         <div className="mobile-side-menu-overlay" onClick={() => setIsMobileMenuOpen(false)}>
           <div className="mobile-side-menu" onClick={e => e.stopPropagation()}>
-            <button
-              className="close-btn mobile-side-menu-close"
-              onClick={() => setIsMobileMenuOpen(false)}
-              aria-label="Close menu"
-            >
-              ✕
-            </button>
+            <div className="mobile-side-menu-header">
+              <button
+                className="close-btn mobile-side-menu-close"
+                onClick={() => setIsMobileMenuOpen(false)}
+                aria-label="Close menu"
+              >
+                ✕
+              </button>
+            </ div>
             <div className="mobile-side-menu-buttons">
               <ThemeToggle />
               <License />
