@@ -16,6 +16,7 @@ interface MapComponentProps {
   onClearTrip?: () => void;
   setIsDraggingMarker?: (dragging: boolean) => void;
   onMarkerDragEnd?: (newPos: Coordinate, index: number) => void;
+  loading?: boolean;
 }
 
 interface DraggableMarkerProps {
@@ -61,19 +62,16 @@ const DraggableMarker: React.FC<DraggableMarkerProps> = ({
   const map = useMap();
   const isMobile = /Mobi|Android/i.test(navigator.userAgent);
 
-  // keep marker in sync
   useEffect(() => {
     if (markerRef.current) {
       markerRef.current.setLatLng(position);
     }
   }, [position]);
 
-  // Mobile: no interaction
   if (isMobile || !draggable) {
     return <Marker key={keyProp} position={position} icon={icon} ref={markerRef} />;
   }
 
-  // Desktop: manual drag logic
   const startDrag = useMemo(
     () => (e: L.LeafletMouseEvent) => {
       e.originalEvent.preventDefault();
@@ -152,7 +150,7 @@ const DraggableMarker: React.FC<DraggableMarkerProps> = ({
   return (
     <Marker
       key={keyProp}
-      draggable={false} // manual drag
+      draggable={false}
       position={position}
       ref={markerRef}
       icon={icon}
@@ -171,8 +169,10 @@ export default function MapComponent({
   setHoveredStopIndex,
   onMarkerDragEnd,
   onClearTrip,
+  setIsDraggingMarker,
+  loading = false,
 }: MapComponentProps) {
-  const [isDraggingMarker, setIsDraggingMarker] = useState(false);
+  const [isDraggingMarkerState, setIsDraggingMarkerState] = useState(false);
 
   const marker: L.DivIcon = L.divIcon({
     html: `<div><img src="/images/map-marker.svg" style="width:30px;height:40px;" /></div>`,
@@ -187,13 +187,18 @@ export default function MapComponent({
 
   return (
     <div style={{ position: "relative", height, width }}>
+      {loading && (
+        <div className="map-loading-overlay">
+          <div className="spinner"></div>
+        </div>
+      )}
       <MapContainer
         style={{ height: "100%", width: "100%" }}
         center={[0, 0]}
         zoom={2}
-        dragging={true}
-        touchZoom={true}
-        scrollWheelZoom={true}
+        dragging={!loading}
+        touchZoom={!loading}
+        scrollWheelZoom={!loading}
       >
         <TileLayer
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -203,7 +208,7 @@ export default function MapComponent({
         {routeCoords.length > 0 && (
           <>
             <Polyline positions={routeCoords} pathOptions={{ color: "#0070f3" }} />
-            <FitBounds coords={routeCoords} disabled={isDraggingMarker} />
+            <FitBounds coords={routeCoords} disabled={isDraggingMarkerState || loading} />
           </>
         )}
 
@@ -218,28 +223,28 @@ export default function MapComponent({
                 ? {
                     mouseover: () => setHoveredStopIndex?.(i),
                     mouseout: () => {
-                      if (!isDraggingMarker) setHoveredStopIndex?.(null);
+                      if (!isDraggingMarkerState) setHoveredStopIndex?.(null);
                     },
                   }
-                : {} // no events on mobile
+                : {}
             }
             setHoveredStopIndex={setHoveredStopIndex}
-            setIsDraggingMarker={setIsDraggingMarker}
+            setIsDraggingMarker={setIsDraggingMarkerState}
             onMarkerDragEnd={!isMobile ? onMarkerDragEnd : undefined}
             draggable={!isMobile}
           />
         ))}
 
-        {validCoords.length > 0 && <FitBounds coords={validCoords} disabled={isDraggingMarker} />}
+        {validCoords.length > 0 && <FitBounds coords={validCoords} disabled={isDraggingMarkerState || loading} />}
 
-        {shouldShowRouteWarning && (
+        {shouldShowRouteWarning && !loading && (
           <div className="route-warning">
             ⚠ Cannot plot route: missing or invalid stop.
           </div>
         )}
       </MapContainer>
 
-      <div className="map-button-overlay">
+      <div className="map-button-overlay" style={{ pointerEvents: loading ? "none" : "auto" }}>
         <button className="route-button button clear-trip-button" onClick={onClearTrip}>
           Clear Trip
         </button>
