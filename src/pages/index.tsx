@@ -16,45 +16,75 @@ const TripPlanner = dynamic(() => import("../components/TripPlanner"), { ssr: fa
 const DynamicMap = dynamic(() => import("../components/MapComponent"), { ssr: false });
 
 export default function Home() {
+  // -------------------------------
+  // STATE
+  // -------------------------------
   const [tripResult, setTripResult] = useState<TripResult | null>(null);
+  const [tripVersion, setTripVersion] = useState(0); // trigger scroll on route change
   const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | undefined>(undefined);
   const [stops, setStops] = useState<Stops>([
     { address: "", coords: [0, 0] },
-    { address: "", coords: [0, 0] }
+    { address: "", coords: [0, 0] },
   ]);
   const [hoveredStopIndex, setHoveredStopIndex] = useState<number | null>(null);
   const [isDraggingMarker, setIsDraggingMarker] = useState(false);
   const [shouldRecalculate, setShouldRecalculate] = useState(false);
   const [routeValid, setRouteValid] = useState(true);
-  const [hasPlannedRoute, setHasPlannedRoute] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [resultsLoaded, setResultsLoaded] = useState(false);
+  const [emissionsLoaded, setEmissionsLoaded] = useState<Record<string, boolean>>({});
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false); // FIXED
 
   const debounceTimeout = useRef<NodeJS.Timeout | null>(null);
   const resultsRef = useRef<HTMLDivElement | null>(null);
-  const hasScrolledRef = useRef(false);
 
-  const [resultsLoaded, setResultsLoaded] = useState(false);
-  const [emissionsLoaded, setEmissionsLoaded] = useState<Record<string, boolean>>({});
+  const emissionCategories = ["Food", "Travel", "Appliance"];
 
-  // Recalculate trip when stops or vehicle change
+  // -------------------------------
+  // PLAN TRIP
+  // -------------------------------
+  const planTrip = useCallback(async () => {
+    if (!selectedVehicle) {
+      alert("Please select a vehicle before planning a trip.");
+      return;
+    }
+    try {
+      setLoading(true);
+      setResultsLoaded(false); // reset results loaded
+      setEmissionsLoaded({});   // reset emissions loaded
+      const data = await fetchTripResults(
+        stops.map(s => s.address),
+        selectedVehicle.make,
+        selectedVehicle.model,
+        selectedVehicle.model_year,
+        selectedVehicle.id
+      );
+      setTripResult(data);
+      setTripVersion(prev => prev + 1); // trigger scroll
+    } catch (e) {
+      console.error("Trip planning error:", e);
+    } finally {
+      setLoading(false);
+    }
+  }, [selectedVehicle, stops]);
+
+  // -------------------------------
+  // RECALCULATE TRIP WHEN STOPS/VEHICLE CHANGE
+  // -------------------------------
   useEffect(() => {
     if (shouldRecalculate && selectedVehicle && stops.length > 1) {
       const allValid = stops.every(stop => stop.coords[0] !== 0 && stop.coords[1] !== 0);
       setRouteValid(allValid);
 
-      if (allValid) {
-        planTrip();
-        setHasPlannedRoute(true);
-      } else {
-        setHasPlannedRoute(false);
-      }
+      if (allValid) planTrip();
 
       setShouldRecalculate(false);
     }
-  }, [shouldRecalculate, stops, selectedVehicle]);
+  }, [shouldRecalculate, stops, selectedVehicle, planTrip]);
 
-
+  // -------------------------------
+  // SCROLL TO RESULTS WHEN READY
+  // -------------------------------
   useEffect(() => {
     if (!tripResult) return;
 
@@ -62,12 +92,15 @@ export default function Home() {
       Object.values(emissionsLoaded).length > 0 &&
       Object.values(emissionsLoaded).every(Boolean);
 
-    if (resultsLoaded && allEmissionsReady && !hasScrolledRef.current) {
+    if (allEmissionsReady) {
       scrollToSection(resultsRef.current, { offset: 8, smooth: true });
-      hasScrolledRef.current = true;
     }
-  }, [resultsLoaded, emissionsLoaded, tripResult]);
+  }, [emissionsLoaded, tripVersion, tripResult]);
 
+
+  // -------------------------------
+  // UPDATE STOP
+  // -------------------------------
   const updateStop = useCallback(async (index: number, address: string) => {
     setStops(prev => {
       const newStops = [...prev];
@@ -101,6 +134,9 @@ export default function Home() {
     }, 800);
   }, []);
 
+  // -------------------------------
+  // STOP HELPERS
+  // -------------------------------
   const addStop = () => {
     const middleIndex = stops.length - 1;
     const newStops = [...stops];
@@ -128,43 +164,21 @@ export default function Home() {
     }
   };
 
-  const planTrip = async () => {
-    if (!selectedVehicle) {
-      alert("Please select a vehicle before planning a trip.");
-      return;
-    }
-    try {
-    setLoading(true);
-    hasScrolledRef.current = false;
-    setResultsLoaded(false);
-    setEmissionsLoaded({});
-
-    const data = await fetchTripResults(
-      stops.map(s => s.address),
-      selectedVehicle.make,
-      selectedVehicle.model,
-      selectedVehicle.model_year,
-      selectedVehicle.id
-    );
-
-    setTripResult(data);
-    } catch (e) {
-      console.error("Trip planning error:", e);
-    } finally {
-    setLoading(false);
-    }
-  };
-
+  // -------------------------------
+  // CLEAR TRIP
+  // -------------------------------
   const clearTrip = () => {
     setStops([
       { address: "", coords: [0, 0] },
-      { address: "", coords: [0, 0] }
+      { address: "", coords: [0, 0] },
     ]);
     setTripResult(null);
-    hasScrolledRef.current = false;
     setEmissionsLoaded({ Food: false, Travel: false, Appliance: false });
   };
 
+  // -------------------------------
+  // HANDLE MARKER DRAG
+  // -------------------------------
   const handleMarkerDragEnd = async (newPos: Coordinate, index: number) => {
     try {
       const newAddress = await fetchReverseGeocode(newPos[0], newPos[1]);
@@ -187,18 +201,17 @@ export default function Home() {
     stops[stops.length - 1].coords[1] !== 0 &&
     !routeValid;
 
-  const emissionCategories = ["Food", "Travel", "Appliance"]; // maybe add as user input eventually
-    
+  // -------------------------------
+  // RENDER
+  // -------------------------------
   return (
     <div className="trip-planner-container-dark">
       <header className="header-bar">
         <div className="header-title"><h2>EcoTravel</h2></div>
-
         <div className="header-buttons">
           <ThemeToggle />
           <License />
         </div>
-
         <button
           className="mobile-menu-button"
           onClick={() => setIsMobileMenuOpen(true)}
