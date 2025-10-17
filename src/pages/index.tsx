@@ -10,6 +10,7 @@ import { Vehicle } from "../types/vehicle.type";
 import { fetchTripResults, fetchGeocode, fetchReverseGeocode } from "@/services/tripService";
 import ResultsTable from "../components/ResultsTable";
 import EmissionsComparison from "../components/EmissionsComparison";
+import { scrollToSection } from "@/utils/scroll";
 
 const TripPlanner = dynamic(() => import("../components/TripPlanner"), { ssr: false });
 const DynamicMap = dynamic(() => import("../components/MapComponent"), { ssr: false });
@@ -30,7 +31,13 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
 
   const debounceTimeout = useRef<NodeJS.Timeout | null>(null);
+  const resultsRef = useRef<HTMLDivElement | null>(null);
+  const hasScrolledRef = useRef(false);
 
+  const [resultsLoaded, setResultsLoaded] = useState(false);
+  const [emissionsLoaded, setEmissionsLoaded] = useState<Record<string, boolean>>({});
+
+  // Recalculate trip when stops or vehicle change
   useEffect(() => {
     if (shouldRecalculate && selectedVehicle && stops.length > 1) {
       const allValid = stops.every(stop => stop.coords[0] !== 0 && stop.coords[1] !== 0);
@@ -46,6 +53,20 @@ export default function Home() {
       setShouldRecalculate(false);
     }
   }, [shouldRecalculate, stops, selectedVehicle]);
+
+
+  useEffect(() => {
+    if (!tripResult) return;
+
+    const allEmissionsReady =
+      Object.values(emissionsLoaded).length > 0 &&
+      Object.values(emissionsLoaded).every(Boolean);
+
+    if (resultsLoaded && allEmissionsReady && !hasScrolledRef.current) {
+      scrollToSection(resultsRef.current, { offset: 8, smooth: true });
+      hasScrolledRef.current = true;
+    }
+  }, [resultsLoaded, emissionsLoaded, tripResult]);
 
   const updateStop = useCallback(async (index: number, address: string) => {
     setStops(prev => {
@@ -108,36 +129,33 @@ export default function Home() {
   };
 
   const planTrip = async () => {
-    if (!selectedVehicle) {
-      alert("Please select a vehicle before planning a trip.");
-      return;
-    }
-    try {
-      setLoading(true);
-      const data = await fetchTripResults(
-        stops.map(s => s.address),
-        selectedVehicle.make,
-        selectedVehicle.model,
-        selectedVehicle.model_year,
-        selectedVehicle.id
-      );
-      setTripResult(data);
-    } catch (e) {
-      console.error("Trip planning error:", e);
-    } finally {
-      setLoading(false);
-    }
+    if (!selectedVehicle) return;
+
+    setLoading(true);
+    hasScrolledRef.current = false;
+    setResultsLoaded(false);
+    setEmissionsLoaded({});
+
+    const data = await fetchTripResults(
+      stops.map(s => s.address),
+      selectedVehicle.make,
+      selectedVehicle.model,
+      selectedVehicle.model_year,
+      selectedVehicle.id
+    );
+
+    setTripResult(data);
+    setLoading(false);
   };
 
   const clearTrip = () => {
-    // Reset stops
     setStops([
       { address: "", coords: [0, 0] },
       { address: "", coords: [0, 0] }
     ]);
-
-    // Reset trip results completely
     setTripResult(null);
+    hasScrolledRef.current = false;
+    setEmissionsLoaded({ Food: false, Travel: false, Appliance: false });
   };
 
   const handleMarkerDragEnd = async (newPos: Coordinate, index: number) => {
@@ -162,28 +180,27 @@ export default function Home() {
     stops[stops.length - 1].coords[1] !== 0 &&
     !routeValid;
 
+  const emissionCategories = ["Food", "Travel", "Appliance"]; // maybe add as user input eventually
+    
   return (
     <div className="trip-planner-container-dark">
       <header className="header-bar">
         <div className="header-title"><h2>EcoTravel</h2></div>
 
-        {/* Desktop buttons remain unchanged */}
         <div className="header-buttons">
           <ThemeToggle />
           <License />
         </div>
 
-        {/* Mobile Hamburger button */}
         <button
           className="mobile-menu-button"
           onClick={() => setIsMobileMenuOpen(true)}
           aria-label="Open menu"
         >
-          &#9776; {/* Unicode hamburger ≡ */}
+          &#9776;
         </button>
       </header>
 
-      {/* Mobile Side Menu */}
       {isMobileMenuOpen && (
         <div className="mobile-side-menu-overlay" onClick={() => setIsMobileMenuOpen(false)}>
           <div className="mobile-side-menu" onClick={e => e.stopPropagation()}>
@@ -195,7 +212,7 @@ export default function Home() {
               >
                 ✕
               </button>
-            </ div>
+            </div>
             <div className="mobile-side-menu-buttons">
               <ThemeToggle />
               <License />
@@ -242,36 +259,37 @@ export default function Home() {
         </div>
       </div>
 
-      <ResultsTable tripResult={tripResult} loading={loading} />
+      {(tripResult !== null || loading) && (
+        <div ref={resultsRef}>
+          <ResultsTable
+            tripResult={tripResult}
+            loading={loading}
+            onLoaded={() => setResultsLoaded(true)}
+          />
 
-      {tripResult && (
-        <section className="emissions-comparison-section">
-          <h2>Emissions Comparison</h2>
-
-          {loading ? (
-            <div className="emissions-comparison-loading">
-              <div className="spinner"></div>
-            </div>
-          ) : (
-            <>
-              <EmissionsComparison
-                emissions={tripResult?.co2_kg || 0}
-                column="category"
-                filter="Food"
-              />
-              <EmissionsComparison
-                emissions={tripResult?.co2_kg || 0}
-                column="category"
-                filter="Travel"
-              />
-              <EmissionsComparison
-                emissions={tripResult?.co2_kg || 0}
-                column="category"
-                filter="Appliance"
-              />
-            </>
-          )}
-        </section>
+          <section className="emissions-comparison-section">
+            <h2>Emissions Comparison</h2>
+            {loading ? (
+              <div className="emissions-comparison-loading">
+                <div className="spinner"></div>
+              </div>
+            ) : (
+              <>
+                {emissionCategories.map(category => (
+                  <EmissionsComparison
+                    key={category}
+                    emissions={tripResult?.co2_kg || 0}
+                    column="category"
+                    filter={category}
+                    onLoaded={() =>
+                      setEmissionsLoaded(prev => ({ ...prev, [category]: true }))
+                    }
+                  />
+                ))}
+              </>
+            )}
+          </section>
+        </div>
       )}
     </div>
   );

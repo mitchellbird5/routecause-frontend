@@ -2,6 +2,7 @@
    HEADER BUTTON GROUP
    ========================= */
 .header-bar {
+  height: var(--header-height);
   display: flex;
   justify-content: space-between;
   align-items: center;

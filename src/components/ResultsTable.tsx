@@ -1,13 +1,25 @@
 "use client";
 
 import { TripResult } from "@/types/trip.type";
+import { useEffect, useRef } from "react";
 
 interface ResultsTableProps {
   tripResult: TripResult | null;
   loading?: boolean;
+  onLoaded?: () => void; // new prop
 }
 
-export default function ResultsTable({ tripResult, loading = false }: ResultsTableProps) {
+export default function ResultsTable({ tripResult, loading = false, onLoaded }: ResultsTableProps) {
+  const hasReportedLoaded = useRef(false);
+
+  // Trigger onLoaded once data is actually populated
+  useEffect(() => {
+    if (!hasReportedLoaded.current && !loading && tripResult) {
+      onLoaded?.();
+      hasReportedLoaded.current = true;
+    }
+  }, [tripResult, loading, onLoaded]);
+
   return (
     <div className="results-section">
       <h2 className="results-title">Trip Results</h2>

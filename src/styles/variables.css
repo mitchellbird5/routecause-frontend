@@ -29,7 +29,7 @@
   /* PANEL SPLIT SIZES */
   --left-panel-width: 40%;
   --map-panel-width: 60%;
-  --panel-height: 600px;
+  --header-height: 5vh;
 
   /* FONT */
   --font-base: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;

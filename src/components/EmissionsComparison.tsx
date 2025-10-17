@@ -10,17 +10,21 @@ interface EmissionsComparisonProps {
   emissions: number;
   column: string;
   filter: string;
+  onLoaded?: () => void; 
 }
 
 export default function EmissionsComparison({
   emissions,
   column,
   filter,
+  onLoaded,
 }: EmissionsComparisonProps) {
   const [data, setData] = useState<EmissionEquivalentRow[]>([]);
   const [selectedCard, setSelectedCard] = useState<EmissionEquivalentRow | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const hasReportedLoaded = useRef(false); // ensure onLoaded fires only once
 
+  // Fetch data
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -34,6 +38,17 @@ export default function EmissionsComparison({
 
     if (emissions && column && filter) fetchData();
   }, [emissions, column, filter]);
+
+  // Fire onLoaded AFTER DOM has rendered all cards
+  useEffect(() => {
+    if (data.length > 0 && onLoaded && !hasReportedLoaded.current) {
+      // Wait until next paint to ensure DOM elements exist
+      requestAnimationFrame(() => {
+        onLoaded();
+        hasReportedLoaded.current = true;
+      });
+    }
+  }, [data, onLoaded]);
 
   const scrollByCards = (direction: "left" | "right") => {
     if (!scrollRef.current) return;
@@ -82,14 +97,11 @@ export default function EmissionsComparison({
                   tabIndex={0}
                 >
                   <div className="emissions-card-icon-wrapper">
-                    {Icon && (
-                      <Icon size={55} strokeWidth={1.5} color="currentColor" />
-                    )}
+                    {Icon && <Icon size={55} strokeWidth={1.5} color="currentColor" />}
                   </div>
                   <h4 className="emissions-card-title">{row.label}</h4>
                   <p className="emissions-card-value">
-                    {row.emission_equivalent_value.toFixed(2)}{" "}
-                    {row.emission_equivalent_unit}
+                    {row.emission_equivalent_value.toFixed(2)} {row.emission_equivalent_unit}
                   </p>
                 </div>
               );
@@ -118,9 +130,7 @@ export default function EmissionsComparison({
               </button>
             </div>
             <div className="emission-popup-body">
-              <p className="emission-popup-description">
-                {selectedCard.equivalent_description}
-              </p>
+              <p className="emission-popup-description">{selectedCard.equivalent_description}</p>
               {selectedCard.source && (
                 <p className="emission-popup-source">
                   <strong>Source:</strong> {selectedCard.source}
