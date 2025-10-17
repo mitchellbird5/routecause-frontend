@@ -67,7 +67,6 @@ export default function Home() {
       }
 
       try {
-        setLoading(true);
         const coords = await fetchGeocode(address);
         setStops(prev => {
           const newStops = [...prev];
@@ -77,8 +76,6 @@ export default function Home() {
         setShouldRecalculate(true);
       } catch (err) {
         console.error("Geocode failed", err);
-      } finally {
-        setLoading(false);
       }
     }, 800);
   }, []);
@@ -142,7 +139,6 @@ export default function Home() {
 
   const handleMarkerDragEnd = async (newPos: Coordinate, index: number) => {
     try {
-      setLoading(true);
       const newAddress = await fetchReverseGeocode(newPos[0], newPos[1]);
       setStops(prev => {
         const newStops = [...prev];
@@ -152,8 +148,6 @@ export default function Home() {
       setShouldRecalculate(true);
     } catch (err) {
       console.error("Reverse geocode failed", err);
-    } finally {
-      setLoading(false);
     }
   };
 
