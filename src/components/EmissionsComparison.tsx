@@ -10,7 +10,7 @@ interface EmissionsComparisonProps {
   emissions: number;
   column: string;
   filter: string;
-  onLoaded?: () => void; 
+  onLoaded?: () => void;
 }
 
 export default function EmissionsComparison({
@@ -22,9 +22,10 @@ export default function EmissionsComparison({
   const [data, setData] = useState<EmissionEquivalentRow[]>([]);
   const [selectedCard, setSelectedCard] = useState<EmissionEquivalentRow | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const hasReportedLoaded = useRef(false); // ensure onLoaded fires only once
+  const hasReportedLoaded = useRef(false);
+  const renderedCounterRef = useRef(0);
 
-  // Fetch data
+  // Fetch data from API
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -35,20 +36,18 @@ export default function EmissionsComparison({
         setData([]);
       }
     };
-
     if (emissions && column && filter) fetchData();
   }, [emissions, column, filter]);
 
-  // Fire onLoaded AFTER DOM has rendered all cards
-  useEffect(() => {
-    if (data.length > 0 && onLoaded && !hasReportedLoaded.current) {
-      // Wait until next paint to ensure DOM elements exist
-      requestAnimationFrame(() => {
-        onLoaded();
-        hasReportedLoaded.current = true;
-      });
+  // Called by each card when rendered
+  const handleCardRender = () => {
+    renderedCounterRef.current += 1;
+    // Fire onLoaded only once after all cards rendered
+    if (renderedCounterRef.current === data.length && onLoaded && !hasReportedLoaded.current) {
+      onLoaded();
+      hasReportedLoaded.current = true;
     }
-  }, [data, onLoaded]);
+  };
 
   const scrollByCards = (direction: "left" | "right") => {
     if (!scrollRef.current) return;
@@ -74,10 +73,7 @@ export default function EmissionsComparison({
           onMouseEnter={(e) => (e.currentTarget.dataset.hovered = "true")}
           onMouseLeave={(e) => delete e.currentTarget.dataset.hovered}
         >
-          <button
-            className="scroll-arrow left"
-            onClick={() => scrollByCards("left")}
-          >
+          <button className="scroll-arrow left" onClick={() => scrollByCards("left")}>
             <ChevronLeft size={20} />
           </button>
 
@@ -89,29 +85,18 @@ export default function EmissionsComparison({
                 emissionsIcons["default"];
 
               return (
-                <div
+                <EmissionCard
                   key={idx}
-                  className="emissions-card"
+                  row={row}
+                  Icon={Icon}
                   onClick={() => setSelectedCard(row)}
-                  role="button"
-                  tabIndex={0}
-                >
-                  <div className="emissions-card-icon-wrapper">
-                    {Icon && <Icon size={55} strokeWidth={1.5} color="currentColor" />}
-                  </div>
-                  <h4 className="emissions-card-title">{row.label}</h4>
-                  <p className="emissions-card-value">
-                    {row.emission_equivalent_value.toFixed(2)} {row.emission_equivalent_unit}
-                  </p>
-                </div>
+                  onRender={handleCardRender}
+                />
               );
             })}
           </div>
 
-          <button
-            className="scroll-arrow right"
-            onClick={() => scrollByCards("right")}
-          >
+          <button className="scroll-arrow right" onClick={() => scrollByCards("right")}>
             <ChevronRight size={20} />
           </button>
         </div>
@@ -143,3 +128,39 @@ export default function EmissionsComparison({
     </div>
   );
 }
+
+// Single card component
+const EmissionCard = ({
+  row,
+  Icon,
+  onClick,
+  onRender,
+}: {
+  row: EmissionEquivalentRow;
+  Icon: React.ElementType;
+  onClick: () => void;
+  onRender: () => void;
+}) => {
+  const hasRendered = useRef(false);
+
+  useEffect(() => {
+    if (!hasRendered.current) {
+      requestAnimationFrame(() => {
+        onRender();
+        hasRendered.current = true;
+      });
+    }
+  }, []);
+
+  return (
+    <div className="emissions-card" onClick={onClick} role="button" tabIndex={0}>
+      <div className="emissions-card-icon-wrapper">
+        {Icon && <Icon size={55} strokeWidth={1.5} color="currentColor" />}
+      </div>
+      <h4 className="emissions-card-title">{row.label}</h4>
+      <p className="emissions-card-value">
+        {row.emission_equivalent_value.toFixed(2)} {row.emission_equivalent_unit}
+      </p>
+    </div>
+  );
+};
