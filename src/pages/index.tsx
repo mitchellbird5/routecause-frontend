@@ -33,7 +33,8 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [resultsLoaded, setResultsLoaded] = useState(false);
   const [emissionsLoaded, setEmissionsLoaded] = useState<Record<string, boolean>>({});
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false); // FIXED
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false); 
+  const [routePlotted, setRoutePlotted] = useState(false);
 
   const debounceTimeout = useRef<NodeJS.Timeout | null>(null);
   const resultsRef = useRef<HTMLDivElement | null>(null);
@@ -86,16 +87,21 @@ export default function Home() {
   // SCROLL TO RESULTS WHEN READY
   // -------------------------------
   useEffect(() => {
-    if (!tripResult) return;
+    if (!tripResult || !routePlotted) return;
 
     const allEmissionsReady =
       Object.values(emissionsLoaded).length > 0 &&
       Object.values(emissionsLoaded).every(Boolean);
 
     if (allEmissionsReady) {
-      scrollToSection(resultsRef.current, { offset: 8, smooth: true });
+      // slight delay for smoother transition
+      const timeout = setTimeout(() => {
+        scrollToSection(resultsRef.current, { offset: 8, smooth: true });
+      }, 300);
+
+      return () => clearTimeout(timeout);
     }
-  }, [emissionsLoaded, tripVersion, tripResult]);
+  }, [emissionsLoaded, tripVersion, tripResult, routePlotted]);
 
 
   // -------------------------------
@@ -274,6 +280,7 @@ export default function Home() {
               onClearTrip={clearTrip}
               onMarkerDragEnd={handleMarkerDragEnd}
               loading={loading}
+              onRoutePlotComplete={() => setRoutePlotted(true)}
             />
           </div>
         </div>

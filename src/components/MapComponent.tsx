@@ -17,6 +17,7 @@ interface MapComponentProps {
   setIsDraggingMarker?: (dragging: boolean) => void;
   onMarkerDragEnd?: (newPos: Coordinate, index: number) => void;
   loading?: boolean;
+  onRoutePlotComplete?: () => void; // <-- new
 }
 
 interface DraggableMarkerProps {
@@ -31,28 +32,39 @@ interface DraggableMarkerProps {
 }
 
 // --- FitBounds only reacts to changes in coords ---
-function FitBounds({ coords, disabled }: { coords: Coordinate[]; disabled?: boolean }) {
+interface FitBoundsProps {
+  coords: Coordinate[];
+  disabled?: boolean;
+  onComplete?: () => void;
+}
+
+function FitBounds({ coords, disabled, onComplete }: FitBoundsProps) {
   const map = useMap();
   const prevCoordsRef = useRef<Coordinate[] | null>(null);
 
   useEffect(() => {
     if (disabled || coords.length === 0) return;
 
-    // Only fly if coords actually changed
     const sameCoords =
       prevCoordsRef.current &&
       prevCoordsRef.current.length === coords.length &&
       prevCoordsRef.current.every((c, i) => c[0] === coords[i][0] && c[1] === coords[i][1]);
-    if (sameCoords) return;
+
+    if (sameCoords) {
+      onComplete?.();
+      return;
+    }
 
     prevCoordsRef.current = coords;
 
     if (coords.length === 1) {
       map.flyTo(coords[0], 12, { duration: 1.5 });
+      setTimeout(() => onComplete?.(), 1500);
     } else {
       map.flyToBounds(coords as any, { padding: [50, 50] });
+      setTimeout(() => onComplete?.(), 500);
     }
-  }, [coords, map, disabled]);
+  }, [coords, map, disabled, onComplete]);
 
   return null;
 }
@@ -174,6 +186,7 @@ export default function MapComponent({
   onClearTrip,
   setIsDraggingMarker,
   loading = false,
+  onRoutePlotComplete,
 }: MapComponentProps) {
   const [isDraggingMarkerState, setIsDraggingMarkerState] = useState(false);
 
@@ -195,6 +208,16 @@ export default function MapComponent({
   );
 
   const isMobile = /Mobi|Android/i.test(navigator.userAgent);
+
+  // track if route & stops are plotted
+  const [routeComplete, setRouteComplete] = useState(false);
+  const [stopsComplete, setStopsComplete] = useState(false);
+
+  useEffect(() => {
+    if (routeComplete && stopsComplete) {
+      onRoutePlotComplete?.();
+    }
+  }, [routeComplete, stopsComplete, onRoutePlotComplete]);
 
   return (
     <div style={{ position: "relative", height, width }}>
@@ -220,8 +243,11 @@ export default function MapComponent({
         {routeCoords.length > 0 && (
           <>
             <Polyline positions={routeCoords} pathOptions={{ color: "#0070f3" }} />
-            {/* Fit bounds only reacts to routeCoords */}
-            <FitBounds coords={routeCoords} disabled={isDraggingMarkerState || loading} />
+            <FitBounds
+              coords={routeCoords}
+              disabled={isDraggingMarkerState || loading}
+              onComplete={() => setRouteComplete(true)}
+            />
           </>
         )}
 
@@ -248,8 +274,13 @@ export default function MapComponent({
           />
         ))}
 
-        {/* Fit bounds only reacts to stops */}
-        {validCoords.length > 0 && <FitBounds coords={validCoords} disabled={isDraggingMarkerState || loading} />}
+        {validCoords.length > 0 && (
+          <FitBounds
+            coords={validCoords}
+            disabled={isDraggingMarkerState || loading}
+            onComplete={() => setStopsComplete(true)}
+          />
+        )}
 
         {shouldShowRouteWarning && !loading && (
           <div className="route-warning">⚠ Cannot plot route: missing or invalid stop.</div>
