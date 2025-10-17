@@ -18,28 +18,20 @@ export default function EmissionsComparison({
   filter,
 }: EmissionsComparisonProps) {
   const [data, setData] = useState<EmissionEquivalentRow[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [selectedCard, setSelectedCard] = useState<EmissionEquivalentRow | null>(
-    null
-  );
+  const [selectedCard, setSelectedCard] = useState<EmissionEquivalentRow | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const fetchData = async () => {
-      setLoading(true);
       try {
-        const res = await fetchEmissionsComparison(
-          column,
-          filter,
-          emissions.toString()
-        );
+        const res = await fetchEmissionsComparison(column, filter, emissions.toString());
         setData(res);
       } catch (err) {
         console.error("Error fetching emissions comparison:", err);
         setData([]);
       }
-      setLoading(false);
     };
+
     if (emissions && column && filter) fetchData();
   }, [emissions, column, filter]);
 
@@ -55,7 +47,6 @@ export default function EmissionsComparison({
     });
   };
 
-  if (loading) return <p>Loading emissions comparison...</p>;
   if (!data.length) return null;
 
   return (
@@ -127,7 +118,7 @@ export default function EmissionsComparison({
               </button>
             </div>
             <div className="emission-popup-body">
-              < p className = "emission-popup-description">
+              <p className="emission-popup-description">
                 {selectedCard.equivalent_description}
               </p>
               {selectedCard.source && (

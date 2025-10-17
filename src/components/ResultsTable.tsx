@@ -4,9 +4,10 @@ import { TripResult } from "@/types/trip.type";
 
 interface ResultsTableProps {
   tripResult: TripResult | null;
+  loading?: boolean;
 }
 
-export default function ResultsTable({ tripResult }: ResultsTableProps) {
+export default function ResultsTable({ tripResult, loading = false }: ResultsTableProps) {
   return (
     <div className="results-section">
       <h2 className="results-title">Trip Results</h2>
@@ -22,11 +23,11 @@ export default function ResultsTable({ tripResult }: ResultsTableProps) {
         </thead>
         <tbody>
           <tr>
-            <td>{tripResult?.distance_km?.toFixed(2) ?? "-"}</td>
-            <td>{tripResult?.hours ?? "-"}</td>
-            <td>{tripResult?.minutes ?? "-"}</td>
-            <td>{tripResult?.fuel_used_l?.toFixed(2) ?? "-"}</td>
-            <td>{tripResult?.co2_kg?.toFixed(2) ?? "-"}</td>
+            <td>{loading ? "-" : tripResult?.distance_km?.toFixed(2) ?? "-"}</td>
+            <td>{loading ? "-" : tripResult?.hours ?? "-"}</td>
+            <td>{loading ? "-" : tripResult?.minutes ?? "-"}</td>
+            <td>{loading ? "-" : tripResult?.fuel_used_l?.toFixed(2) ?? "-"}</td>
+            <td>{loading ? "-" : tripResult?.co2_kg?.toFixed(2) ?? "-"}</td>
           </tr>
         </tbody>
       </table>

@@ -130,11 +130,14 @@ export default function Home() {
   };
 
   const clearTrip = () => {
+    // Reset stops
     setStops([
       { address: "", coords: [0, 0] },
       { address: "", coords: [0, 0] }
     ]);
-    setTripResult({ route: [] } as TripResult);
+
+    // Reset trip results completely
+    setTripResult(null);
   };
 
   const handleMarkerDragEnd = async (newPos: Coordinate, index: number) => {
@@ -239,26 +242,35 @@ export default function Home() {
         </div>
       </div>
 
-      <ResultsTable tripResult={tripResult} />
+      <ResultsTable tripResult={tripResult} loading={loading} />
 
       {tripResult && (
         <section className="emissions-comparison-section">
           <h2>Emissions Comparison</h2>
-          <EmissionsComparison
-            emissions={tripResult.co2_kg || 0}
-            column="category"
-            filter="Food"
-          />
-          <EmissionsComparison
-            emissions={tripResult.co2_kg || 0}
-            column="category"
-            filter="Travel"
-          />
-          <EmissionsComparison
-            emissions={tripResult.co2_kg || 0}
-            column="category"
-            filter="Appliance"
-          />
+
+          {loading ? (
+            <div className="emissions-comparison-loading">
+              <div className="spinner"></div>
+            </div>
+          ) : (
+            <>
+              <EmissionsComparison
+                emissions={tripResult?.co2_kg || 0}
+                column="category"
+                filter="Food"
+              />
+              <EmissionsComparison
+                emissions={tripResult?.co2_kg || 0}
+                column="category"
+                filter="Travel"
+              />
+              <EmissionsComparison
+                emissions={tripResult?.co2_kg || 0}
+                column="category"
+                filter="Appliance"
+              />
+            </>
+          )}
         </section>
       )}
     </div>
