@@ -129,8 +129,11 @@ export default function Home() {
   };
 
   const planTrip = async () => {
-    if (!selectedVehicle) return;
-
+    if (!selectedVehicle) {
+      alert("Please select a vehicle before planning a trip.");
+      return;
+    }
+    try {
     setLoading(true);
     hasScrolledRef.current = false;
     setResultsLoaded(false);
@@ -145,7 +148,11 @@ export default function Home() {
     );
 
     setTripResult(data);
+    } catch (e) {
+      console.error("Trip planning error:", e);
+    } finally {
     setLoading(false);
+    }
   };
 
   const clearTrip = () => {
