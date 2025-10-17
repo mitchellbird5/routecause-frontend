@@ -30,12 +30,22 @@ interface DraggableMarkerProps {
   draggable?: boolean;
 }
 
-// Fit map bounds
+// --- FitBounds only reacts to changes in coords ---
 function FitBounds({ coords, disabled }: { coords: Coordinate[]; disabled?: boolean }) {
   const map = useMap();
+  const prevCoordsRef = useRef<Coordinate[] | null>(null);
 
   useEffect(() => {
     if (disabled || coords.length === 0) return;
+
+    // Only fly if coords actually changed
+    const sameCoords =
+      prevCoordsRef.current &&
+      prevCoordsRef.current.length === coords.length &&
+      prevCoordsRef.current.every((c, i) => c[0] === coords[i][0] && c[1] === coords[i][1]);
+    if (sameCoords) return;
+
+    prevCoordsRef.current = coords;
 
     if (coords.length === 1) {
       map.flyTo(coords[0], 12, { duration: 1.5 });
@@ -47,7 +57,7 @@ function FitBounds({ coords, disabled }: { coords: Coordinate[]; disabled?: bool
   return null;
 }
 
-// Marker component
+// --- Draggable Marker ---
 const DraggableMarker: React.FC<DraggableMarkerProps> = ({
   keyProp,
   position,
@@ -63,9 +73,7 @@ const DraggableMarker: React.FC<DraggableMarkerProps> = ({
   const isMobile = /Mobi|Android/i.test(navigator.userAgent);
 
   useEffect(() => {
-    if (markerRef.current) {
-      markerRef.current.setLatLng(position);
-    }
+    if (markerRef.current) markerRef.current.setLatLng(position);
   }, [position]);
 
   if (isMobile || !draggable) {
@@ -91,9 +99,7 @@ const DraggableMarker: React.FC<DraggableMarkerProps> = ({
       let animationId: number;
       let currentLatLng: Coordinate = position;
 
-      const lastMousePos = {
-        current: map.mouseEventToContainerPoint(e.originalEvent),
-      };
+      const lastMousePos = { current: map.mouseEventToContainerPoint(e.originalEvent) };
 
       const autoPanAndDrag = () => {
         if (!lastMousePos.current) return;
@@ -140,10 +146,7 @@ const DraggableMarker: React.FC<DraggableMarkerProps> = ({
   );
 
   const mergedEventHandlers = useMemo(
-    () => ({
-      mousedown: startDrag,
-      ...extraEventHandlers,
-    }),
+    () => ({ mousedown: startDrag, ...extraEventHandlers }),
     [startDrag, extraEventHandlers]
   );
 
@@ -159,7 +162,7 @@ const DraggableMarker: React.FC<DraggableMarkerProps> = ({
   );
 };
 
-// Main Map Component
+// --- Main Map Component ---
 export default function MapComponent({
   routeCoords = [],
   stops = [],
@@ -174,15 +177,23 @@ export default function MapComponent({
 }: MapComponentProps) {
   const [isDraggingMarkerState, setIsDraggingMarkerState] = useState(false);
 
-  const marker: L.DivIcon = L.divIcon({
-    html: `<div><img src="/images/map-marker.svg" style="width:30px;height:40px;" /></div>`,
-    className: "custom-marker",
-    iconSize: [50, 50],
-    iconAnchor: [25, 40],
-    popupAnchor: [0, -40],
-  });
+  const marker: L.DivIcon = useMemo(
+    () =>
+      L.divIcon({
+        html: `<div><img src="/images/map-marker.svg" style="width:30px;height:40px;" /></div>`,
+        className: "custom-marker",
+        iconSize: [50, 50],
+        iconAnchor: [25, 40],
+        popupAnchor: [0, -40],
+      }),
+    []
+  );
 
-  const validCoords = stops.map((s) => s.coords).filter((c) => c[0] !== 0 && c[1] !== 0);
+  const validCoords = useMemo(
+    () => stops.map((s) => s.coords).filter((c) => c[0] !== 0 && c[1] !== 0),
+    [stops]
+  );
+
   const isMobile = /Mobi|Android/i.test(navigator.userAgent);
 
   return (
@@ -192,6 +203,7 @@ export default function MapComponent({
           <div className="spinner"></div>
         </div>
       )}
+
       <MapContainer
         style={{ height: "100%", width: "100%" }}
         center={[0, 0]}
@@ -208,6 +220,7 @@ export default function MapComponent({
         {routeCoords.length > 0 && (
           <>
             <Polyline positions={routeCoords} pathOptions={{ color: "#0070f3" }} />
+            {/* Fit bounds only reacts to routeCoords */}
             <FitBounds coords={routeCoords} disabled={isDraggingMarkerState || loading} />
           </>
         )}
@@ -235,12 +248,11 @@ export default function MapComponent({
           />
         ))}
 
+        {/* Fit bounds only reacts to stops */}
         {validCoords.length > 0 && <FitBounds coords={validCoords} disabled={isDraggingMarkerState || loading} />}
 
         {shouldShowRouteWarning && !loading && (
-          <div className="route-warning">
-            ⚠ Cannot plot route: missing or invalid stop.
-          </div>
+          <div className="route-warning">⚠ Cannot plot route: missing or invalid stop.</div>
         )}
       </MapContainer>
 
