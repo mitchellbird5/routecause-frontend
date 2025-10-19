@@ -307,7 +307,6 @@ export default function MapComponent({
       >
         <MapPin size={18} />
         <RefreshCw size={18} />
-        <span className="ml-1 text-sm"></span>
       </button>
 
       {/* Clear Trip button */}
