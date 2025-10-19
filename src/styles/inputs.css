@@ -91,12 +91,13 @@ input:focus {
 /* drag handle */
 .sortable-grip {
   cursor: grab;
-  font-size: 1.2rem;
+  font-size: 1.0rem;
   font-weight: 600;
-  line-height: 1;
-  padding: 0; /* remove padding so hitbox = icon only */
+  /* line-height: 1; */
   margin-left: var(--spacing-sm);
   user-select: none;
+  vertical-align: center;
+  display: flex;
 }
 
 .sortable-grip:active {
@@ -114,13 +115,16 @@ input:focus {
 .sortable-clear-btn {
   font-size: 1.2em;
   font-weight: 600;
+  vertical-align: center;
+  display: flex;
 }
 
 .sortable-remove-btn {
   width: 20px;
   height: 20px;
   font-weight: 600;
-  transform: translate(0px, -1px);
+  vertical-align: center;
+  display: flex;
 }
 
 @media (max-width: 768px) {
