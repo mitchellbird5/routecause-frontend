@@ -154,19 +154,24 @@ function VehicleForm({ onVehicleSelect }: VehicleFormProps) {
               )}
             </div>
 
-            <div className="vehicle-confirm-button">
-              <button
-                className="button"
-                onClick={() => {
-                  const vehicle = vehicles.find((v) => v.id === selectedVehicleId);
-                  if (vehicle) {
-                    handleSelectVehicle(vehicle);
-                  }
-                }}
-              >
-                Confirm
-              </button>
-            </div>
+            {filteredVehicles.length > 0 ? (
+              <div className="vehicle-confirm-button">
+                <button
+                  className="button"
+                  onClick={() => {
+                    const vehicle = vehicles.find((v) => v.id === selectedVehicleId);
+                    if (vehicle) {
+                      handleSelectVehicle(vehicle);
+                    }
+                  }}
+                >
+                  Confirm
+                </button>
+              </div>
+            ) : (
+              <></>
+            )
+            }
           </div>
         </div>
       )}
