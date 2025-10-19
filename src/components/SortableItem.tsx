@@ -3,12 +3,14 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { ChangeEvent } from "react";
+import { Trash2 } from 'lucide-react';
 
 interface SortableItemProps {
   id: string;
   value: string;
   onChange: (val: string) => void;
   onRemove: () => void;
+  onClear: () => void;
   isDimmed?: boolean;
   placeholder: string
 }
@@ -18,6 +20,7 @@ export function SortableItem({
     value, 
     onChange, 
     onRemove, 
+    onClear,
     isDimmed,
     placeholder="", 
 }: SortableItemProps) {
@@ -60,7 +63,10 @@ export function SortableItem({
         onChange={handleInputChange}
         className="sortable-input"
       />
-      <button onClick={onRemove} className="close-btn sortable-remove-btn">✕</button>
+      <button onClick={onClear} className="close-btn sortable-clear-btn">✕</button>
+      <button onClick={onRemove} className="close-btn ">
+        <Trash2 className="sortable-remove-btn"/>
+      </button>
     </div>
   );
 }
