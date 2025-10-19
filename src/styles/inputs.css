@@ -91,12 +91,13 @@ input:focus {
 /* drag handle */
 .sortable-grip {
   cursor: grab;
-  font-size: 1.2rem;
+  font-size: 1.0rem;
   font-weight: 600;
-  line-height: 1;
-  padding: 0; /* remove padding so hitbox = icon only */
+  /* line-height: 1; */
   margin-left: var(--spacing-sm);
   user-select: none;
+  vertical-align: center;
+  display: flex;
 }
 
 .sortable-grip:active {
@@ -120,7 +121,7 @@ input:focus {
   width: 20px;
   height: 20px;
   font-weight: 600;
-  transform: translate(0px, -1px);
+  /* transform: translate(0px, -1px); */
 }
 
 @media (max-width: 768px) {

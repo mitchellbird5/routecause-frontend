@@ -3,7 +3,7 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { ChangeEvent } from "react";
-import { Trash2 } from 'lucide-react';
+import { Trash2, X, Menu } from 'lucide-react';
 
 interface SortableItemProps {
   id: string;
@@ -51,10 +51,9 @@ export function SortableItem({
       <span
         {...listeners}
         {...attributes}
-        className="sortable-grip"
-        onTouchStart={(e) => e.preventDefault()} 
+        onTouchStart={(e) => e.preventDefault()}
       >
-        ☰
+        <Menu className="sortable-grip"/>
       </span>
       <input
         type="text"
@@ -63,7 +62,9 @@ export function SortableItem({
         onChange={handleInputChange}
         className="sortable-input"
       />
-      <button onClick={onClear} className="close-btn sortable-clear-btn">✕</button>
+      <button onClick={onRemove} className="close-btn ">
+        <X className="sortable-clear-btn"/>
+      </button>
       <button onClick={onRemove} className="close-btn ">
         <Trash2 className="sortable-remove-btn"/>
       </button>
