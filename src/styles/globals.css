@@ -8,6 +8,7 @@
 @import './vehicle.css';
 @import './markers.css';
 @import './emissions.css';
+@import './map.css';
 
 /* GLOBAL STYLES */
 body {

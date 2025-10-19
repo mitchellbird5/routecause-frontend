@@ -5,6 +5,7 @@ import { MapContainer, TileLayer, Polyline, useMap, Marker } from "react-leaflet
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import { Stops, Coordinate, OsrmRoute } from "../types/trip.type";
+import { RefreshCw, MapPin } from "lucide-react";
 
 interface MapComponentProps {
   routeCoords?: OsrmRoute;
@@ -43,7 +44,7 @@ function FitBounds({ coords, disabled, onComplete }: FitBoundsProps) {
   const prevCoordsRef = useRef<Coordinate[] | null>(null);
 
   useEffect(() => {
-    if (disabled || coords.length === 0) return;
+    if (!map || disabled || coords.length === 0) return;
 
     const sameCoords =
       prevCoordsRef.current &&
@@ -189,6 +190,7 @@ export default function MapComponent({
   onRoutePlotComplete,
 }: MapComponentProps) {
   const [isDraggingMarkerState, setIsDraggingMarkerState] = useState(false);
+  const mapRef = useRef<L.Map | null>(null);
 
   const marker: L.DivIcon = useMemo(
     () =>
@@ -219,6 +221,15 @@ export default function MapComponent({
     }
   }, [routeComplete, stopsComplete, onRoutePlotComplete]);
 
+  const fitAllBounds = () => {
+    if (!mapRef.current) return;
+    const coords = [...validCoords, ...routeCoords].filter((c) => c[0] !== 0 && c[1] !== 0);
+    if (coords.length === 0) return;
+
+    if (coords.length === 1) mapRef.current.flyTo(coords[0], 12, { duration: 1.5 });
+    else mapRef.current.flyToBounds(coords as any, { padding: [50, 50] });
+  };
+
   return (
     <div style={{ position: "relative", height, width }}>
       {loading && (
@@ -228,12 +239,14 @@ export default function MapComponent({
       )}
 
       <MapContainer
+        ref={mapRef}
         style={{ height: "100%", width: "100%" }}
         center={[0, 0]}
         zoom={2}
         dragging={!loading}
         touchZoom={!loading}
         scrollWheelZoom={!loading}
+        zoomControl={false}
       >
         <TileLayer
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -287,6 +300,17 @@ export default function MapComponent({
         )}
       </MapContainer>
 
+      {/* Reset View Button OVERLAYED on top-right of map */}
+      <button
+        onClick={fitAllBounds}
+        className="reset-map-button"
+      >
+        <MapPin size={18} />
+        <RefreshCw size={18} />
+        <span className="ml-1 text-sm"></span>
+      </button>
+
+      {/* Clear Trip button */}
       <div className="map-button-overlay" style={{ pointerEvents: loading ? "none" : "auto" }}>
         <button className="route-button button clear-trip-button" onClick={onClearTrip}>
           Clear Trip
