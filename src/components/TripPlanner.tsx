@@ -23,6 +23,7 @@ export interface TripPlannerProps {
   onStopChange: (index: number, address: string) => void;
   addStop: () => void;
   removeStop: (index: number) => void;
+  clearStop: (index: number) => void;
   reorderStops: (oldIndex: number, newIndex: number) => void;
 }
 
@@ -34,6 +35,7 @@ export default function TripPlanner({
   onStopChange,
   addStop,
   removeStop,
+  clearStop,
   reorderStops,
 }: TripPlannerProps) {
   const sensors = useSensors(
@@ -81,6 +83,7 @@ export default function TripPlanner({
                   placeholder={placeholder}
                   onChange={(val) => onStopChange(i, val)}
                   onRemove={() => removeStop(i)}
+                  onClear={() => clearStop(i)}
                   isDimmed={shouldDim || loading}
                 />
               );

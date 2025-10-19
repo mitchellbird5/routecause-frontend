@@ -159,6 +159,17 @@ export default function Home() {
     setShouldRecalculate(true);
   };
 
+  const clearStop = (index: number) => {
+    setStops(prev => {
+      const newStops = [...prev];
+      newStops[index] = { address: "", coords: [0, 0] };
+      return newStops;
+    });
+
+    setTripResult(null);
+    setEmissionsLoaded({ Food: false, Travel: false, Appliance: false });
+  };
+
   const reorderStops = (oldIndex: number, newIndex: number) => {
     const updated = [...stops];
     const [moved] = updated.splice(oldIndex, 1);
@@ -264,6 +275,7 @@ export default function Home() {
               onStopChange={updateStop}
               addStop={addStop}
               removeStop={removeStop}
+              clearStop={clearStop}
               reorderStops={reorderStops}
             />
           </div>

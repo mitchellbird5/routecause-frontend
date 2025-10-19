@@ -111,14 +111,28 @@ input:focus {
   }
 }
 
-.sortable-remove-btn {
+.sortable-clear-btn {
   font-size: 1.2em;
   font-weight: 600;
 }
 
+.sortable-remove-btn {
+  width: 20px;
+  height: 20px;
+  font-weight: 600;
+  transform: translate(0px, -1px);
+}
+
 @media (max-width: 768px) {
-  .sortable-remove-btn{
+  .sortable-clear-btn{
     font-size: 2em;
+    vertical-align: center;
+    /* transform: translate(0px, -2px); */
+  }
+  .sortable-remove-btn {
+    width: 20px;
+    height: 20px;
+    font-weight: 600;
   }
 }
 
