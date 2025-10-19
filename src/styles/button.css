@@ -23,41 +23,31 @@
   gap: var(--form-element-gap); /* ensures consistent spacing inside button content */
 }
 
-.button:hover,
-.vehicle-search-button:hover,
-.route-button:hover,
-.license-button:hover,
-.theme-toggle-button:hover {
+.button:active,
+.vehicle-search-button:active,
+.route-button:active,
+.license-button:active,
+.theme-toggle-button:active {
   background: var(--color-accent-hover);
-  transform: translateY(-1px);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .button:hover,
+  .vehicle-search-button:hover,
+  .route-button:hover {
+    background: var(--color-accent-hover);
+  }
+
+  .license-button:hover,
+  .theme-toggle-button:hover {
+    background: var(--color-accent-hover);
+    transform: translateY(-1px);
+  }
 }
 
 /* =========================
    PLAN TRIP BUTTON
    ========================= */
-.plan-trip-button {
-  background: rgb(0, 140, 0);
-  color: var(--button-text-color);
-  font-weight: bold;
-  border: none;
-  border-radius: var(--radius-md);
-  cursor: pointer;
-  height: var(--button-height);
-  padding: var(--button-padding-vertical) var(--button-padding-horizontal);
-  font-size: var(--button-font-size);
-  transition: background 0.2s ease, transform 0.2s ease;
-}
-
-.plan-trip-button:hover {
-  background: rgb(0, 110, 0); /* darker green */
-  transform: translateY(-1px);
-}
-
-.plan-trip-button:active {
-  background: rgb(0, 90, 0); /* even darker green */
-  transform: translateY(0) scale(0.98);
-}
-
 .map-button-overlay {
   position: absolute;
   bottom: var(--spacing-lg);
@@ -65,13 +55,25 @@
   display: flex;
   flex-direction: column;
   gap: var(--spacing-sm);
-  z-index: 1000; /* keeps buttons above map, but below modal */
+  z-index: 1000; /* ensures buttons stay above map */
 }
 
-.map-button-overlay .button {
+/* base button style inside overlay */
+.map-button-overlay .button,
+.map-button-overlay .clear-trip-button {
   height: var(--button-height);
   padding: var(--button-padding-vertical) var(--button-padding-horizontal);
   font-size: var(--button-font-size);
+}
+
+/* RESPONSIVE: smaller screens */
+@media (max-width: 600px) {
+  .map-button-overlay .button,
+  .map-button-overlay .clear-trip-button {
+    font-size: 0.85rem;
+    height: calc(var(--button-height) - 4px);
+    padding: 6px 12px;
+  }
 }
 
 
@@ -99,4 +101,41 @@
 .clear-trip-button:active {
   background: rgb(130, 0, 0); /* even darker red */
   transform: translateY(0) scale(0.98);
+}
+
+.close-btn {
+  font-size: 1em;
+  line-height: 1;
+  padding: 0;
+  background: transparent;
+  color: var(--color-text);
+  border: none;
+  border-radius: var(--remove-button);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  -webkit-tap-highlight-color: transparent; 
+  outline: none; 
+}
+
+/* @media (max-width: 768px) {
+  .close-btn{
+    
+    width: 1.6em;  
+    height: 1.6em;  
+  }
+} */
+
+.close-btn:active,
+.close-btn:focus {
+  background: transparent; /* prevent mobile browsers from adding default background */
+  color: var(--color-text-secondary); /* only text color changes */
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .close-btn:hover {
+    color: var(--color-text-secondary);
+  }
 }

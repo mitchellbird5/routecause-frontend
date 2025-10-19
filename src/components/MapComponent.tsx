@@ -1,21 +1,11 @@
 "use client";
 
-import {
-  useEffect,
-  useRef,
-  useMemo,
-  useState,
-} from "react";
-import {
-  MapContainer,
-  TileLayer,
-  Polyline,
-  useMap,
-  Marker,
-} from "react-leaflet";
+import { useEffect, useRef, useMemo, useState } from "react";
+import { MapContainer, TileLayer, Polyline, useMap, Marker } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import { Stops, Coordinate, OsrmRoute } from "../types/trip.type";
+import { RefreshCw, MapPin } from "lucide-react";
 
 interface MapComponentProps {
   routeCoords?: OsrmRoute;
@@ -27,6 +17,8 @@ interface MapComponentProps {
   onClearTrip?: () => void;
   setIsDraggingMarker?: (dragging: boolean) => void;
   onMarkerDragEnd?: (newPos: Coordinate, index: number) => void;
+  loading?: boolean;
+  onRoutePlotComplete?: () => void; // <-- new
 }
 
 interface DraggableMarkerProps {
@@ -37,23 +29,48 @@ interface DraggableMarkerProps {
   onMarkerDragEnd?: (newPos: Coordinate, index: number) => void;
   setHoveredStopIndex?: (i: number | null) => void;
   setIsDraggingMarker?: (dragging: boolean) => void;
+  draggable?: boolean;
 }
 
-function FitBounds({ coords }: { coords: Coordinate[] }) {
+// --- FitBounds only reacts to changes in coords ---
+interface FitBoundsProps {
+  coords: Coordinate[];
+  disabled?: boolean;
+  onComplete?: () => void;
+}
+
+function FitBounds({ coords, disabled, onComplete }: FitBoundsProps) {
   const map = useMap();
+  const prevCoordsRef = useRef<Coordinate[] | null>(null);
+
   useEffect(() => {
-    if (coords.length === 0) return;
+    if (!map || disabled || coords.length === 0) return;
+
+    const sameCoords =
+      prevCoordsRef.current &&
+      prevCoordsRef.current.length === coords.length &&
+      prevCoordsRef.current.every((c, i) => c[0] === coords[i][0] && c[1] === coords[i][1]);
+
+    if (sameCoords) {
+      onComplete?.();
+      return;
+    }
+
+    prevCoordsRef.current = coords;
 
     if (coords.length === 1) {
       map.flyTo(coords[0], 12, { duration: 1.5 });
+      setTimeout(() => onComplete?.(), 1500);
     } else {
       map.flyToBounds(coords as any, { padding: [50, 50] });
+      setTimeout(() => onComplete?.(), 500);
     }
-  }, [coords, map]);
+  }, [coords, map, disabled, onComplete]);
 
   return null;
 }
 
+// --- Draggable Marker ---
 const DraggableMarker: React.FC<DraggableMarkerProps> = ({
   keyProp,
   position,
@@ -62,9 +79,19 @@ const DraggableMarker: React.FC<DraggableMarkerProps> = ({
   onMarkerDragEnd,
   setHoveredStopIndex,
   setIsDraggingMarker,
+  draggable = true,
 }) => {
   const markerRef = useRef<L.Marker | null>(null);
   const map = useMap();
+  const isMobile = /Mobi|Android/i.test(navigator.userAgent);
+
+  useEffect(() => {
+    if (markerRef.current) markerRef.current.setLatLng(position);
+  }, [position]);
+
+  if (isMobile || !draggable) {
+    return <Marker key={keyProp} position={position} icon={icon} ref={markerRef} />;
+  }
 
   const startDrag = useMemo(
     () => (e: L.LeafletMouseEvent) => {
@@ -85,9 +112,7 @@ const DraggableMarker: React.FC<DraggableMarkerProps> = ({
       let animationId: number;
       let currentLatLng: Coordinate = position;
 
-      const lastMousePos = {
-        current: map.mouseEventToContainerPoint(e.originalEvent),
-      };
+      const lastMousePos = { current: map.mouseEventToContainerPoint(e.originalEvent) };
 
       const autoPanAndDrag = () => {
         if (!lastMousePos.current) return;
@@ -134,10 +159,7 @@ const DraggableMarker: React.FC<DraggableMarkerProps> = ({
   );
 
   const mergedEventHandlers = useMemo(
-    () => ({
-      mousedown: startDrag,
-      ...extraEventHandlers,
-    }),
+    () => ({ mousedown: startDrag, ...extraEventHandlers }),
     [startDrag, extraEventHandlers]
   );
 
@@ -145,14 +167,15 @@ const DraggableMarker: React.FC<DraggableMarkerProps> = ({
     <Marker
       key={keyProp}
       draggable={false}
-      eventHandlers={mergedEventHandlers}
       position={position}
       ref={markerRef}
       icon={icon}
+      eventHandlers={mergedEventHandlers}
     />
   );
 };
 
+// --- Main Map Component ---
 export default function MapComponent({
   routeCoords = [],
   stops = [],
@@ -162,25 +185,68 @@ export default function MapComponent({
   setHoveredStopIndex,
   onMarkerDragEnd,
   onClearTrip,
+  setIsDraggingMarker,
+  loading = false,
+  onRoutePlotComplete,
 }: MapComponentProps) {
-  const [isDraggingMarker, setIsDraggingMarker] = useState(false);
+  const [isDraggingMarkerState, setIsDraggingMarkerState] = useState(false);
+  const mapRef = useRef<L.Map | null>(null);
 
-  const marker: L.DivIcon = L.divIcon({
-    html: `<div><img src="/images/map-marker.svg" style="width:30px;height:40px;" /></div>`,
-    className: "custom-marker",
-    iconSize: [50, 50],
-    iconAnchor: [25, 40],
-    popupAnchor: [0, -40],
-  });
+  const marker: L.DivIcon = useMemo(
+    () =>
+      L.divIcon({
+        html: `<div><img src="/images/map-marker.svg" style="width:30px;height:40px;" /></div>`,
+        className: "custom-marker",
+        iconSize: [50, 50],
+        iconAnchor: [25, 40],
+        popupAnchor: [0, -40],
+      }),
+    []
+  );
 
-  const validCoords = stops.map(s => s.coords).filter(c => c[0] !== 0 && c[1] !== 0);
+  const validCoords = useMemo(
+    () => stops.map((s) => s.coords).filter((c) => c[0] !== 0 && c[1] !== 0),
+    [stops]
+  );
+
+  const isMobile = /Mobi|Android/i.test(navigator.userAgent);
+
+  // track if route & stops are plotted
+  const [routeComplete, setRouteComplete] = useState(false);
+  const [stopsComplete, setStopsComplete] = useState(false);
+
+  useEffect(() => {
+    if (routeComplete && stopsComplete) {
+      onRoutePlotComplete?.();
+    }
+  }, [routeComplete, stopsComplete, onRoutePlotComplete]);
+
+  const fitAllBounds = () => {
+    if (!mapRef.current) return;
+    const coords = [...validCoords, ...routeCoords].filter((c) => c[0] !== 0 && c[1] !== 0);
+    if (coords.length === 0) return;
+
+    if (coords.length === 1) mapRef.current.flyTo(coords[0], 12, { duration: 1.5 });
+    else mapRef.current.flyToBounds(coords as any, { padding: [50, 50] });
+  };
 
   return (
     <div style={{ position: "relative", height, width }}>
+      {loading && (
+        <div className="map-loading-overlay">
+          <div className="spinner"></div>
+        </div>
+      )}
+
       <MapContainer
+        ref={mapRef}
         style={{ height: "100%", width: "100%" }}
         center={[0, 0]}
         zoom={2}
+        dragging={!loading}
+        touchZoom={!loading}
+        scrollWheelZoom={!loading}
+        zoomControl={false}
       >
         <TileLayer
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -190,7 +256,11 @@ export default function MapComponent({
         {routeCoords.length > 0 && (
           <>
             <Polyline positions={routeCoords} pathOptions={{ color: "#0070f3" }} />
-            <FitBounds coords={routeCoords} />
+            <FitBounds
+              coords={routeCoords}
+              disabled={isDraggingMarkerState || loading}
+              onComplete={() => setRouteComplete(true)}
+            />
           </>
         )}
 
@@ -200,29 +270,47 @@ export default function MapComponent({
             keyProp={i}
             position={coord}
             icon={marker}
-            extraEventHandlers={{
-              mouseover: () => setHoveredStopIndex?.(i),
-              mouseout: () => {
-                if (!isDraggingMarker) setHoveredStopIndex?.(null);
-              },
-            }}
+            extraEventHandlers={
+              !isMobile
+                ? {
+                    mouseover: () => setHoveredStopIndex?.(i),
+                    mouseout: () => {
+                      if (!isDraggingMarkerState) setHoveredStopIndex?.(null);
+                    },
+                  }
+                : {}
+            }
             setHoveredStopIndex={setHoveredStopIndex}
-            setIsDraggingMarker={setIsDraggingMarker}
-            onMarkerDragEnd={onMarkerDragEnd}
+            setIsDraggingMarker={setIsDraggingMarkerState}
+            onMarkerDragEnd={!isMobile ? onMarkerDragEnd : undefined}
+            draggable={!isMobile}
           />
         ))}
 
-        {validCoords.length > 0 && <FitBounds coords={validCoords} />}
-
-        {shouldShowRouteWarning && (
-          <div className="route-warning">
-            ⚠ Cannot plot route: missing or invalid stop.
-          </div>
+        {validCoords.length > 0 && (
+          <FitBounds
+            coords={validCoords}
+            disabled={isDraggingMarkerState || loading}
+            onComplete={() => setStopsComplete(true)}
+          />
         )}
 
+        {shouldShowRouteWarning && !loading && (
+          <div className="route-warning">⚠ Cannot plot route: missing or invalid stop.</div>
+        )}
       </MapContainer>
 
-      <div className="map-button-overlay">
+      {/* Reset View Button OVERLAYED on top-right of map */}
+      <button
+        onClick={fitAllBounds}
+        className="reset-map-button"
+      >
+        <MapPin size={18} />
+        <RefreshCw size={18} />
+      </button>
+
+      {/* Clear Trip button */}
+      <div className="map-button-overlay" style={{ pointerEvents: loading ? "none" : "auto" }}>
         <button className="route-button button clear-trip-button" onClick={onClearTrip}>
           Clear Trip
         </button>

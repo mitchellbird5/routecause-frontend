@@ -6,9 +6,9 @@ import {
   useSensor,
   useSensors,
   PointerSensor,
+  TouchSensor
 } from "@dnd-kit/core";
 import {
-  arrayMove,
   SortableContext,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
@@ -19,6 +19,7 @@ export interface TripPlannerProps {
   stops: Stops;
   hoveredStopIndex?: number | null;
   isDraggingMarker?: boolean;
+  loading?: boolean;
   onStopChange: (index: number, address: string) => void;
   addStop: () => void;
   removeStop: (index: number) => void;
@@ -29,31 +30,29 @@ export default function TripPlanner({
   stops,
   hoveredStopIndex,
   isDraggingMarker = false,
+  loading = false,
   onStopChange,
   addStop,
   removeStop,
   reorderStops,
 }: TripPlannerProps) {
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 5 } })
+    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 150, tolerance: 10 } })
   );
-
-  const updateLocation = (i: number, val: string) => {
-    onStopChange(i, val);
-  };
 
   const handleDragEnd = (event: any) => {
     const { active, over } = event;
-    if (active.id !== over.id) {
-      const oldIndex = parseInt(active.id);
-      const newIndex = parseInt(over.id);
-      reorderStops(oldIndex, newIndex);
-    }
+    if (!over || active.id === over.id) return;
+
+    const oldIndex = parseInt(active.id);
+    const newIndex = parseInt(over.id);
+    reorderStops(oldIndex, newIndex);
   };
 
   return (
     <>
-      <div className="input-column">
+      <div className="input-column" style={{ opacity: loading ? 0.5 : 1, pointerEvents: loading ? "none" : "all" }}>
         <DndContext
           sensors={sensors}
           collisionDetection={closestCenter}
@@ -65,7 +64,6 @@ export default function TripPlanner({
           >
             {stops.map((stop, i) => {
               let placeholder = "";
-
               if (i === 0) placeholder = "Start Address";
               else if (i === stops.length - 1) placeholder = "Final Address";
               else placeholder = `Stop ${i}`;
@@ -81,9 +79,9 @@ export default function TripPlanner({
                   id={i.toString()}
                   value={stop.address}
                   placeholder={placeholder}
-                  onChange={(val) => updateLocation(i, val)}
+                  onChange={(val) => onStopChange(i, val)}
                   onRemove={() => removeStop(i)}
-                  isDimmed={shouldDim}
+                  isDimmed={shouldDim || loading}
                 />
               );
             })}
@@ -91,7 +89,7 @@ export default function TripPlanner({
         </DndContext>
       </div>
 
-      <div className="planner-actions">
+      <div className="planner-actions" style={{ opacity: loading ? 0.5 : 1, pointerEvents: loading ? "none" : "all" }}>
         <button onClick={addStop} className="route-button button">
           + Add Stop
         </button>

@@ -18,6 +18,7 @@
   --radius-sm: 4px;
   --radius-md: 8px;
   --radius-lg: 12px;
+  --remove-button: 0.25em;
 
   /* SPACING */
   --spacing-xs: 4px;
@@ -28,7 +29,7 @@
   /* PANEL SPLIT SIZES */
   --left-panel-width: 40%;
   --map-panel-width: 60%;
-  --panel-height: 600px;
+  --header-height: 5vh;
 
   /* FONT */
   --font-base: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -53,7 +54,7 @@
   --selected-vehicle-card-line-height: 1.2;
 
   /* Selected Vehicle Title */
-  --selected-vehicle-title-font-size: 1rem;
+  --selected-vehicle-title-font-size: 1.5rem;
   --selected-vehicle-title-font-weight: bold;
   --selected-vehicle-title-margin-bottom: 4px;
 

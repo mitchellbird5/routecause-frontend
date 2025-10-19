@@ -92,6 +92,7 @@ input:focus {
 .sortable-grip {
   cursor: grab;
   font-size: 1.2rem;
+  font-weight: 600;
   line-height: 1;
   padding: 0; /* remove padding so hitbox = icon only */
   margin-left: var(--spacing-sm);
@@ -102,23 +103,23 @@ input:focus {
   cursor: grabbing;
 }
 
-.sortable-remove-btn {
-  font-size: 1.5em;
-  width: 1.2em;   /* square, tied to font-size */
-  height: 1.2em;  /* square, tied to font-size */
-  line-height: 1em;
-  background: var(--color-danger);
-  color: white;
-  border: none;
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+@media (max-width: 768px) {
+  .sortable-grip{
+    font-size: 2em;
+    user-select: none;
+    touch-action: none;
+  }
 }
 
-.sortable-remove-btn:hover {
-  background: darkred;
+.sortable-remove-btn {
+  font-size: 1.2em;
+  font-weight: 600;
+}
+
+@media (max-width: 768px) {
+  .sortable-remove-btn{
+    font-size: 2em;
+  }
 }
 
 /* =========================

@@ -2,6 +2,7 @@
    HEADER BUTTON GROUP
    ========================= */
 .header-bar {
+  height: var(--header-height);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -10,7 +11,7 @@
   border-bottom: 1px solid var(--color-border);
   position: sticky;
   top: 0;
-  z-index: 9998 !important;
+  z-index: 9997;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   flex-wrap: wrap;
 }
@@ -25,4 +26,103 @@
   gap: var(--spacing-sm);
   align-items: center;
   height: 45px;
+}
+
+/* Hide hamburger button on desktop */
+.mobile-menu-button {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  /* Show hamburger on mobile, align right in header */
+  .mobile-menu-button {
+    display: block;
+    background: none;
+    border: none;
+    font-size: 3rem;      /* match header title font-size */
+    line-height: 1;        /* remove extra line height */
+    cursor: pointer;
+    margin-left: auto;
+    color: var(--color-text);
+    padding: 0;            /* remove extra padding that adds height */
+    transform: translateY(-4px);
+  }
+
+  /* Hide default header buttons on mobile */
+  .header-buttons {
+    display: none;
+  }
+
+  /* Side menu overlay */
+  .mobile-side-menu-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0,0,0,0.4);
+    z-index: 9998;
+    display: flex;
+    justify-content: flex-end;
+    animation: fadeIn 0.25s ease-out;
+  }
+
+  .mobile-side-menu {
+    width: 250px;
+    height: 100%;
+    background: var(--color-surface);
+    padding: var(--spacing-md);
+    box-shadow: -4px 0 12px rgba(0,0,0,0.15);
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+    position: relative;
+    animation: slideIn 0.25s ease-out;
+  }
+
+  .mobile-side-menu-header {
+    display: flex;
+    justify-content: flex-start; /* push content to left */
+    align-items: flex-start;     /* align to top */
+    padding: var(--spacing-md);
+  }
+
+  .mobile-side-menu-close {
+    position: absolute;
+    top: var(--spacing-md);   /* distance from top */
+    left: var(--spacing-md);  /* distance from left */
+    font-size: 2em;
+    margin-bottom: var(--spacing-lg);
+  }
+
+  .mobile-side-menu-buttons {
+    display: flex;
+    flex-direction: column;   /* stack buttons vertically */
+    gap: var(--spacing-sm);   /* spacing between buttons */
+    margin-top: var(--spacing-md);
+    width: 100%;              /* container fills sidebar width */
+  }
+
+  /* Make each child stretch and align nicely */
+  .mobile-side-menu-buttons > * {
+    width: 100%;              /* child fills container width */
+    display: flex;            /* for alignment inside */
+    justify-content: center;  /* center content horizontally */
+    align-items: center;      /* center content vertically */
+  }
+
+  /* Make buttons inside those children fill width */
+  .mobile-side-menu-buttons > * > button {
+    width: 100%;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes slideIn {
+    from { transform: translateX(100%); }
+    to { transform: translateX(0); }
+  }
 }

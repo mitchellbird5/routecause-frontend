@@ -5,27 +5,39 @@
   display: flex;
   gap: var(--spacing-lg);
   flex-wrap: nowrap;
-  margin-top: var(--spacing-lg);
-  padding: var(--spacing-lg) var(--spacing-lg) 0 var(--spacing-lg);
   box-sizing: border-box;
-  height: var(--panel-height);   /* shared adjustable height */
-  align-items: stretch;          /* children stretch equally */
+  height: calc(100vh - var(--header-height) - (var(--spacing-lg)));
+  padding: var(--spacing-lg);
+  align-items: stretch;          
+  min-height: 300px;
 }
 
 /* Left side: vertical split */
 .left-panel {
   display: flex;
   flex-direction: column;
-  width: var(--left-panel-width);
-  height: 100%;   /* inherit from main-panel */
+  width: var(--left-panel-width); /* 40% or whatever you want */
+  height: 100%;
   gap: var(--spacing-lg);
   padding: 0;
   box-sizing: border-box;
 }
 
-.select-vehicle-panel,
+/* Select Vehicle panel: size based on content */
+.select-vehicle-panel {
+  flex: 0 0 auto; /* don't grow, don't shrink, height = content */
+  padding: var(--spacing-lg);
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  box-shadow: 0px 2px 8px rgba(0,0,0,0.1);
+  box-sizing: border-box;
+  overflow: auto;
+}
+
+/* Choose Route panel: fill remaining space */
 .choose-route-panel {
-  flex: 1;
+  flex: 1 1 auto; /* grow to fill remaining space */
+  min-height: 150px; /* optional: ensure some minimum size */
   padding: var(--spacing-lg);
   background: var(--color-surface);
   border-radius: var(--radius-md);
@@ -40,37 +52,30 @@
   display: flex;
   flex-direction: column;
   width: var(--map-panel-width);
-  height: 100%;               /* FIX: inherit instead of forcing panel-height */
+  height: 100%;               
   padding: var(--spacing-lg);
   background: var(--color-surface);
   border-radius: var(--radius-md);
   box-shadow: 0px 2px 8px rgba(0,0,0,0.1);
   box-sizing: border-box;
-  min-height: 0;              /* prevent flex overflow */
-}
-
-.map-section {
-  flex: 1;
-  width: 100%;
-  height: 100%;
-  display: flex;
-}
-
-.map-section > .leaflet-container {
-  width: 100%;
-  height: 100%;
-  flex: 1;
-  border-radius: var(--radius-md);
-}
-
-.map-section .leaflet-container {
-  border-radius: var(--radius-md);
-  overflow: hidden; /* important so corners are clipped */
+  min-height: 0;              
 }
 
 /* RESULTS SECTION */
 .results-section {
-  margin-top: var(--spacing-lg); /* match gap from main-panel */
+  margin: var(--spacing-lg);
+  padding: var(--spacing-lg);
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  box-shadow: 0px 2px 8px rgba(0,0,0,0.1);
+  box-sizing: border-box;
+  width: calc(100% - (var(--spacing-lg) * 2));
+}
+
+/* EMISSIONS COMPARISON PANEL */
+.emissions-comparison-section {
+  margin-top: var(--spacing-lg);
+  margin-bottom: var(--spacing-lg);
   padding: var(--spacing-lg);
   background: var(--color-surface);
   border-radius: var(--radius-md);
@@ -82,28 +87,54 @@
   margin-right: var(--spacing-lg);
 }
 
-/* RESPONSIVE */
+/* =========================
+   MOBILE LAYOUT: STACK PANELS + SCROLLABLE
+   ========================= */
 @media (max-width: 1024px) {
+  .main-panel {
+    flex-direction: column;   /* stack panels vertically */
+    height: auto;             /* let height grow naturally */
+  }
+
   .left-panel,
+  .select-vehicle-panel,
+  .choose-route-panel {
+    width: 100%;
+    flex: none;               /* height by content */
+  }
+
+  /* Map panel gets a calculable height for React-Leaflet */
   .map-panel {
-    width: 100%; /* full width when stacked */
-    height: auto;
+    width: 100%;
+    flex: none;
+    height: 60vh;             /* mobile map height = 45% viewport */
+    min-height: 300px;        /* ensures map always renders */
+    position: relative;       /* for overlay buttons */
+  }
+
+  .map-section {
+    flex: 1;
+    display: flex;
+    min-height: 100%;         /* fill map-panel */
+  }
+
+  .map-section > .leaflet-container {
+    width: 100%;
+    height: 100%;
+    flex: 1;
+  }
+
+  /* page scrolls naturally for results & emissions */
+  body, html {
+    overflow-x: hidden;
+    overflow-y: auto;
   }
 }
 
-/* =========================
-   EMISSIONS COMPARISON PANEL
-   ========================= */
-.emissions-comparison-section {
-  margin-top: var(--spacing-lg);
-  padding: var(--spacing-lg);
-  background: var(--color-surface);
-  border-radius: var(--radius-md);
-  box-shadow: 0px 2px 8px rgba(0, 0, 0, 0.1);
-  box-sizing: border-box;
-
-  width: calc(100% - (var(--spacing-lg) * 2));
-  margin-left: var(--spacing-lg);
-  margin-right: var(--spacing-lg);
+/* Smaller phones */
+@media (max-width: 600px) {
+  .map-panel {
+    height: 60vh;            /* slightly smaller on small screens */
+    min-height: 250px;
+  }
 }
-
