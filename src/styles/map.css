@@ -65,8 +65,8 @@
 
 .reset-map-button {
   color: black;
-  background: white;
-  border-radius: var(--radius-lg);
+  background: rgb(226, 226, 226);
+  border-radius: var(--radius-md);
   position: absolute;
   top: var(--spacing-lg);
   right: var(--spacing-lg);
