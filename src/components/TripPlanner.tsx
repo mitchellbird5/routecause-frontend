@@ -13,14 +13,15 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { SortableItem } from "./SortableItem";
-import { Stops } from "../types/trip.type";
+import { Stops } from "../types/trip.types";
+import { Coordinates } from "../types/distance.types";
 
 export interface TripPlannerProps {
   stops: Stops;
   hoveredStopIndex?: number | null;
   isDraggingMarker?: boolean;
   loading?: boolean;
-  onStopChange: (index: number, address: string) => void;
+  onStopChange: (index: number, address: string, coords?: Coordinates) => void;
   addStop: () => void;
   removeStop: (index: number) => void;
   clearStop: (index: number) => void;
@@ -81,7 +82,7 @@ export default function TripPlanner({
                   id={i.toString()}
                   value={stop.address}
                   placeholder={placeholder}
-                  onChange={(val) => onStopChange(i, val)}
+                  onChange={(val, coords) => onStopChange(i, val, coords)}
                   onRemove={() => removeStop(i)}
                   onClear={() => clearStop(i)}
                   isDimmed={shouldDim || loading}

@@ -81,7 +81,7 @@
    CLEAR TRIP BUTTON
    ========================= */
 .clear-trip-button {
-  background: rgb(190, 0, 0);
+  background: rgba(255, 0, 0, 0.85);
   color: var(--button-text-color);
   font-weight: bold;
   border: none;
@@ -91,15 +91,16 @@
   padding: var(--button-padding-vertical) var(--button-padding-horizontal);
   font-size: var(--button-font-size);
   transition: background 0.2s ease, transform 0.2s ease;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.3);
 }
 
 .clear-trip-button:hover {
-  background: rgb(160, 0, 0); /* darker red */
+  background: rgb(225, 0, 0); /* darker red */
   transform: translateY(-1px);
 }
 
 .clear-trip-button:active {
-  background: rgb(130, 0, 0); /* even darker red */
+  background: rgb(195, 0, 0); /* even darker red */
   transform: translateY(0) scale(0.98);
 }
 

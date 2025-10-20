@@ -4,7 +4,8 @@ import { useEffect, useRef, useMemo, useState } from "react";
 import { MapContainer, TileLayer, Polyline, useMap, Marker } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
-import { Stops, Coordinate, OsrmRoute } from "../types/trip.type";
+import { Stops, OsrmRoute } from "../types/trip.types";
+import { Coordinates } from "../types/distance.types";
 import { RefreshCw, MapPin } from "lucide-react";
 
 interface MapComponentProps {
@@ -13,20 +14,21 @@ interface MapComponentProps {
   height?: string;
   width?: string;
   shouldShowRouteWarning?: boolean;
+  shouldShowVehicleWarning?: boolean;
   setHoveredStopIndex?: (i: number | null) => void;
   onClearTrip?: () => void;
   setIsDraggingMarker?: (dragging: boolean) => void;
-  onMarkerDragEnd?: (newPos: Coordinate, index: number) => void;
+  onMarkerDragEnd?: (newPos: Coordinates, index: number) => void;
   loading?: boolean;
   onRoutePlotComplete?: () => void; // <-- new
 }
 
 interface DraggableMarkerProps {
   keyProp: number;
-  position: Coordinate;
+  position: Coordinates;
   icon: L.DivIcon;
   extraEventHandlers?: Record<string, (...args: any[]) => void>;
-  onMarkerDragEnd?: (newPos: Coordinate, index: number) => void;
+  onMarkerDragEnd?: (newPos: Coordinates, index: number) => void;
   setHoveredStopIndex?: (i: number | null) => void;
   setIsDraggingMarker?: (dragging: boolean) => void;
   draggable?: boolean;
@@ -34,14 +36,14 @@ interface DraggableMarkerProps {
 
 // --- FitBounds only reacts to changes in coords ---
 interface FitBoundsProps {
-  coords: Coordinate[];
+  coords: Coordinates[];
   disabled?: boolean;
   onComplete?: () => void;
 }
 
 function FitBounds({ coords, disabled, onComplete }: FitBoundsProps) {
   const map = useMap();
-  const prevCoordsRef = useRef<Coordinate[] | null>(null);
+  const prevCoordsRef = useRef<Coordinates[] | null>(null);
 
   useEffect(() => {
     if (!map || disabled || coords.length === 0) return;
@@ -110,7 +112,7 @@ const DraggableMarker: React.FC<DraggableMarkerProps> = ({
       const panMargin = 50;
       const panSpeed = 10;
       let animationId: number;
-      let currentLatLng: Coordinate = position;
+      let currentLatLng: Coordinates = position;
 
       const lastMousePos = { current: map.mouseEventToContainerPoint(e.originalEvent) };
 
@@ -182,6 +184,7 @@ export default function MapComponent({
   height = "100%",
   width = "100%",
   shouldShowRouteWarning,
+  shouldShowVehicleWarning,
   setHoveredStopIndex,
   onMarkerDragEnd,
   onClearTrip,
@@ -295,9 +298,15 @@ export default function MapComponent({
           />
         )}
 
-        {shouldShowRouteWarning && !loading && (
-          <div className="route-warning">⚠ Cannot plot route: missing or invalid stop.</div>
-        )}
+        <div className="map-warnings">
+          {shouldShowRouteWarning && !loading && (
+            <div className="route-warning">⚠ Cannot plot route: missing or invalid stop.</div>
+          )}
+          {shouldShowVehicleWarning && !loading && (
+            <div className="route-warning">⚠ Cannot plot route: select a vehicle.</div>
+          )}
+        </div>
+        
       </MapContainer>
 
       {/* Reset View Button OVERLAYED on top-right of map */}

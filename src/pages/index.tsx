@@ -5,9 +5,11 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import VehicleForm from "../components/VehicleForm";
 import License from "../components/License";
 import ThemeToggle from "../components/ThemeToggle";
-import { TripResult, Stops, Coordinate } from "../types/trip.type";
-import { Vehicle } from "../types/vehicle.type";
-import { fetchTripResults, fetchGeocode, fetchReverseGeocode } from "@/services/tripService";
+import { TripResult, Stops } from "../types/trip.types";
+import { Coordinates } from "../types/distance.types";
+import { Vehicle } from "../types/vehicle.types";
+import { fetchTripResults } from "@/services/tripService";
+import { fetchGeocode, fetchReverseGeocode } from "@/services/geocodeService";
 import ResultsTable from "../components/ResultsTable";
 import EmissionsComparison from "../components/EmissionsComparison";
 import { scrollToSection } from "@/utils/scroll";
@@ -107,13 +109,25 @@ export default function Home() {
   // -------------------------------
   // UPDATE STOP
   // -------------------------------
-  const updateStop = useCallback(async (index: number, address: string) => {
+  const updateStop = useCallback(async (index: number, address: string, coords?: Coordinates) => {
     setStops(prev => {
       const newStops = [...prev];
       newStops[index] = { ...newStops[index], address };
       return newStops;
     });
 
+    // If coords were provided by autocomplete → skip geocoding
+    if (coords) {
+      setStops(prev => {
+        const newStops = [...prev];
+        newStops[index] = { address, coords };
+        return newStops;
+      });
+      setShouldRecalculate(true);
+      return;
+    }
+
+    // Otherwise use your old debounced geocoding logic
     if (debounceTimeout.current) clearTimeout(debounceTimeout.current);
 
     debounceTimeout.current = setTimeout(async () => {
@@ -196,7 +210,7 @@ export default function Home() {
   // -------------------------------
   // HANDLE MARKER DRAG
   // -------------------------------
-  const handleMarkerDragEnd = async (newPos: Coordinate, index: number) => {
+  const handleMarkerDragEnd = async (newPos: Coordinates, index: number) => {
     try {
       const newAddress = await fetchReverseGeocode(newPos[0], newPos[1]);
       setStops(prev => {
@@ -217,6 +231,10 @@ export default function Home() {
     stops[stops.length - 1].coords[0] !== 0 &&
     stops[stops.length - 1].coords[1] !== 0 &&
     !routeValid;
+
+  const shouldShowVehicleWarning =
+    !selectedVehicle &&
+    stops.filter((s) => s.address.trim() !== "").length > 1;
 
   // -------------------------------
   // RENDER
@@ -287,6 +305,7 @@ export default function Home() {
               routeCoords={tripResult?.route || []}
               stops={stops}
               shouldShowRouteWarning={shouldShowRouteWarning}
+              shouldShowVehicleWarning={shouldShowVehicleWarning}
               setHoveredStopIndex={setHoveredStopIndex}
               setIsDraggingMarker={setIsDraggingMarker}
               onClearTrip={clearTrip}

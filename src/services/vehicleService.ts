@@ -1,4 +1,4 @@
-import { Vehicle } from "../types/vehicle.type";
+import { Vehicle } from "../types/vehicle.types";
 
 export const fetchVehicles = async (
   make: string, 

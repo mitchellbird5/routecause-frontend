@@ -9,6 +9,7 @@
 @import './markers.css';
 @import './emissions.css';
 @import './map.css';
+@import './autocomplete.css';
 
 /* GLOBAL STYLES */
 body {

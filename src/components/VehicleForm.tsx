@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { fetchVehicles } from "../services/vehicleService";
-import { Vehicle } from "../types/vehicle.type";
+import { Vehicle } from "../types/vehicle.types";
 
 export interface VehicleFormProps {
   onVehicleSelect?: (vehicle: Vehicle | undefined) => void;
