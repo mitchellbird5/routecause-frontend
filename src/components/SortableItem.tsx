@@ -4,11 +4,13 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { ChangeEvent } from "react";
 import { Trash2, X, Menu } from 'lucide-react';
+import AddressAutocomplete from "./AddressAutocomplete";
+import { Coordinates } from "../types/distance.types";
 
 interface SortableItemProps {
   id: string;
   value: string;
-  onChange: (val: string) => void;
+  onChange: (val: string, coords?: Coordinates) => void;
   onRemove: () => void;
   onClear: () => void;
   isDimmed?: boolean;
@@ -55,14 +57,15 @@ export function SortableItem({
       >
         <Menu className="sortable-grip"/>
       </span>
-      <input
-        type="text"
-        placeholder={placeholder}
+
+      <AddressAutocomplete
         value={value}
-        onChange={handleInputChange}
-        className="sortable-input"
+        placeholder={placeholder}
+        disabled={isDimmed}
+        onSelect={(address, coords) => onChange(address, coords)}
       />
-      <button onClick={onRemove} className="close-btn ">
+
+      <button onClick={onClear} className="close-btn ">
         <X className="sortable-clear-btn"/>
       </button>
       <button onClick={onRemove} className="close-btn ">

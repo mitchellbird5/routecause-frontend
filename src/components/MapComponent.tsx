@@ -14,6 +14,7 @@ interface MapComponentProps {
   height?: string;
   width?: string;
   shouldShowRouteWarning?: boolean;
+  shouldShowVehicleWarning?: boolean;
   setHoveredStopIndex?: (i: number | null) => void;
   onClearTrip?: () => void;
   setIsDraggingMarker?: (dragging: boolean) => void;
@@ -183,6 +184,7 @@ export default function MapComponent({
   height = "100%",
   width = "100%",
   shouldShowRouteWarning,
+  shouldShowVehicleWarning,
   setHoveredStopIndex,
   onMarkerDragEnd,
   onClearTrip,
@@ -296,9 +298,12 @@ export default function MapComponent({
           />
         )}
 
-        {shouldShowRouteWarning && !loading && (
-          <div className="route-warning">⚠ Cannot plot route: missing or invalid stop.</div>
-        )}
+        <div className="map-warnings">
+          {shouldShowRouteWarning && !loading && (
+            <div className="route-warning">⚠ Cannot plot route: missing or invalid stop.</div>
+          )}
+        </div>
+        
       </MapContainer>
 
       {/* Reset View Button OVERLAYED on top-right of map */}

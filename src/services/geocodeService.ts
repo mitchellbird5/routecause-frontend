@@ -27,22 +27,21 @@ export const fetchGeocodeMulti = async (
   if (!geoRes.ok) {
     console.error("Failed to fetch geocode for", address);
     return [
-        { address: "Failed", coordinates: [0, 0] },
-      ];
-  }
-  const coords = await geoRes.json();
-  if (!coords || !coords.latitude || !coords.longitude) {
-    console.error("Invalid geocode response for", address, coords);
-    return [
-        { address: "Invalid response", coordinates: [0, 0] },
+        { address: "", coordinates: [0, 0] },
       ];
   }
   const data = await geoRes.json();
+  if (!data) {
+    console.error("Invalid geocode response for", address, data);
+    return [
+        { address: "", coordinates: [0, 0] },
+      ];
+  }
 
   if (!Array.isArray(data)) {
     console.error("Invalid geocode-multi response (not an array):", data);
     return [
-        { address: "Invalid response", coordinates: [0, 0] },
+        { address: "", coordinates: [0, 0] },
       ];
   }
 

@@ -109,13 +109,25 @@ export default function Home() {
   // -------------------------------
   // UPDATE STOP
   // -------------------------------
-  const updateStop = useCallback(async (index: number, address: string) => {
+  const updateStop = useCallback(async (index: number, address: string, coords?: Coordinates) => {
     setStops(prev => {
       const newStops = [...prev];
       newStops[index] = { ...newStops[index], address };
       return newStops;
     });
 
+    // If coords were provided by autocomplete → skip geocoding
+    if (coords) {
+      setStops(prev => {
+        const newStops = [...prev];
+        newStops[index] = { address, coords };
+        return newStops;
+      });
+      setShouldRecalculate(true);
+      return;
+    }
+
+    // Otherwise use your old debounced geocoding logic
     if (debounceTimeout.current) clearTimeout(debounceTimeout.current);
 
     debounceTimeout.current = setTimeout(async () => {
@@ -289,6 +301,7 @@ export default function Home() {
               routeCoords={tripResult?.route || []}
               stops={stops}
               shouldShowRouteWarning={shouldShowRouteWarning}
+              shouldShowVehicleWarning={!selectedVehicle}
               setHoveredStopIndex={setHoveredStopIndex}
               setIsDraggingMarker={setIsDraggingMarker}
               onClearTrip={clearTrip}

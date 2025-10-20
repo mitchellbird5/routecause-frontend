@@ -4,8 +4,7 @@
 import { useState, useEffect, useCallback } from "react";
 import debounce from "lodash.debounce";
 import { fetchGeocodeMulti } from "../services/geocodeService";
-import { AddressCoordinates } from "@/types/distance.types";
-import { Coordinates } from "@/types/distance.types";
+import { AddressCoordinates, Coordinates } from "@/types/distance.types";
 
 interface AddressAutocompleteProps {
   value: string;
@@ -17,26 +16,26 @@ interface AddressAutocompleteProps {
 export default function AddressAutocomplete({ 
   value, 
   onSelect, 
-  placeholder, 
-  disabled
+  placeholder = "", 
+  disabled = false,
 }: AddressAutocompleteProps) {
   const [input, setInput] = useState(value);
   const [suggestions, setSuggestions] = useState<AddressCoordinates[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
+  const [isFetching, setIsFetching] = useState(false);
 
   const fetchSuggestions = useCallback(
     debounce(async (address: string) => {
-      if (!address) return setSuggestions([]);
-      setLoading(true);
+      if (!address.trim()) return setSuggestions([]);
+      setIsFetching(true);
       try {
-        // call /geocode-multi endpoint with 5 returned items
-        const coords = await fetchGeocodeMulti(address, 5);
-        setSuggestions(coords); 
+        const results = await fetchGeocodeMulti(address, 5);
+        setSuggestions(results); 
       } catch (err) {
         console.error(err);
         setSuggestions([]);
       } finally {
-        setLoading(false);
+        setIsFetching(false);
       }
     }, 300),
     []
@@ -47,42 +46,49 @@ export default function AddressAutocomplete({
   }, [value]);
 
   useEffect(() => {
-    fetchSuggestions(input);
+    if (input.trim()) fetchSuggestions(input);
+    else setSuggestions([]);
   }, [input, fetchSuggestions]);
 
   const handleSelect = (address: string, coords: Coordinates) => {
     onSelect(address, coords);
     setInput(address);
     setSuggestions([]);
+    setIsFocused(false);
   };
 
+  const shouldShowSuggestions =
+    isFocused &&
+    !isFetching &&
+    input.trim().length > 0 &&
+    (suggestions[0]?.address ?? "") !== "";
+
   return (
-    <div className="relative w-full">
+    <div className="autocomplete-wrapper">
       <input
         type="text"
         value={input}
         onChange={(e) => setInput(e.target.value)}
         placeholder={placeholder}
         disabled={disabled}
-        className="sortable-input" 
+        className="autocomplete-input"
+        onFocus={() => setIsFocused(true)}
+        onBlur={() => {
+          // Delay blur slightly so click can register before closing
+          setTimeout(() => setIsFocused(false), 100);
+        }}
       />
-      {loading && (
-        <div className="absolute top-full left-0 bg-white p-2 border w-full z-50">
-          Loading...
+
+      {shouldShowSuggestions && (
+        <div className="autocomplete-dropdown">
+          <ul>
+            {suggestions.map((s, i) => (
+              <li key={i} onClick={() => handleSelect(s.address, s.coordinates)}>
+                {s.address}
+              </li>
+            ))}
+          </ul>
         </div>
-      )}
-      {suggestions.length > 0 && (
-        <ul className="absolute top-full left-0 bg-white border w-full rounded mt-1 z-50">
-          {suggestions.map((s, i) => (
-            <li
-              key={i}
-              className="p-2 cursor-pointer hover:bg-gray-200"
-              onClick={() => handleSelect(s.address, s.coordinates)}
-            >
-              {s.address}
-            </li>
-          ))}
-        </ul>
       )}
     </div>
   );

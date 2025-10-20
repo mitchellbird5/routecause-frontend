@@ -22,6 +22,10 @@
   left: var(--spacing-lg) !important;
 }
 
+.map-warnings {
+  display: flex;
+  flex-direction: column;
+}
 
 /* =========================
    MAP LOADING OVERLAY
