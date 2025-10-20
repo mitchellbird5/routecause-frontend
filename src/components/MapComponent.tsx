@@ -303,7 +303,7 @@ export default function MapComponent({
             <div className="route-warning">⚠ Cannot plot route: missing or invalid stop.</div>
           )}
           {shouldShowVehicleWarning && !loading && (
-            <div className="route-warning">⚠ Cannot plot route: slect a vehicle.</div>
+            <div className="route-warning">⚠ Cannot plot route: select a vehicle.</div>
           )}
         </div>
         

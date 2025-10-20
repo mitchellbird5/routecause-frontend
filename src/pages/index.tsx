@@ -232,6 +232,10 @@ export default function Home() {
     stops[stops.length - 1].coords[1] !== 0 &&
     !routeValid;
 
+  const shouldShowVehicleWarning =
+    !selectedVehicle &&
+    stops.filter((s) => s.address.trim() !== "").length > 1;
+
   // -------------------------------
   // RENDER
   // -------------------------------
@@ -301,7 +305,7 @@ export default function Home() {
               routeCoords={tripResult?.route || []}
               stops={stops}
               shouldShowRouteWarning={shouldShowRouteWarning}
-              shouldShowVehicleWarning={!selectedVehicle && loading}
+              shouldShowVehicleWarning={shouldShowVehicleWarning}
               setHoveredStopIndex={setHoveredStopIndex}
               setIsDraggingMarker={setIsDraggingMarker}
               onClearTrip={clearTrip}

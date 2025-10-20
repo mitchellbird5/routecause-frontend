@@ -1,4 +1,3 @@
-// components/AddressAutocomplete.tsx
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
@@ -23,6 +22,7 @@ export default function AddressAutocomplete({
   const [suggestions, setSuggestions] = useState<AddressCoordinates[]>([]);
   const [isFocused, setIsFocused] = useState(false);
   const [isFetching, setIsFetching] = useState(false);
+  const [isHoveringDropdown, setIsHoveringDropdown] = useState(false);
 
   const fetchSuggestions = useCallback(
     debounce(async (address: string) => {
@@ -30,7 +30,7 @@ export default function AddressAutocomplete({
       setIsFetching(true);
       try {
         const results = await fetchGeocodeMulti(address, 5);
-        setSuggestions(results); 
+        setSuggestions(results);
       } catch (err) {
         console.error(err);
         setSuggestions([]);
@@ -57,11 +57,18 @@ export default function AddressAutocomplete({
     setIsFocused(false);
   };
 
-  const shouldShowSuggestions =
+  const hasSuggestions =
+    suggestions.some((s) => (s.address ?? "").trim() !== "");
+
+  const shouldShowDropdown =
     isFocused &&
-    !isFetching &&
     input.trim().length > 0 &&
-    (suggestions[0]?.address ?? "") !== "";
+    (!isFetching || hasSuggestions);
+
+  const handleBlur = () => {
+    // Hide only if the mouse isn't over the dropdown
+    if (!isHoveringDropdown) setIsFocused(false);
+  };
 
   return (
     <div className="autocomplete-wrapper">
@@ -73,21 +80,30 @@ export default function AddressAutocomplete({
         disabled={disabled}
         className="autocomplete-input"
         onFocus={() => setIsFocused(true)}
-        onBlur={() => {
-          // Delay blur slightly so click can register before closing
-          setTimeout(() => setIsFocused(false), 100);
-        }}
+        onBlur={handleBlur}
       />
 
-      {shouldShowSuggestions && (
-        <div className="autocomplete-dropdown">
-          <ul>
-            {suggestions.map((s, i) => (
-              <li key={i} onClick={() => handleSelect(s.address, s.coordinates)}>
-                {s.address}
-              </li>
-            ))}
-          </ul>
+      {shouldShowDropdown && (
+        <div
+          className="autocomplete-dropdown"
+          onMouseEnter={() => setIsHoveringDropdown(true)}
+          onMouseLeave={() => setIsHoveringDropdown(false)}
+        >
+          {isFetching ? (
+            <div className="autocomplete-loading">Loading...</div>
+          ) : hasSuggestions ? (
+            <ul>
+              {suggestions.map((s, i) =>
+                s.address.trim() ? (
+                  <li key={i} onClick={() => handleSelect(s.address, s.coordinates)}>
+                    {s.address}
+                  </li>
+                ) : null
+              )}
+            </ul>
+          ) : (
+            <div className="autocomplete-no-results">No addresses found</div>
+          )}
         </div>
       )}
     </div>
