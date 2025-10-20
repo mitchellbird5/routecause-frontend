@@ -23,29 +23,42 @@ export const fetchGeocodeMulti = async (
   address: string,
   limit: number
 ): Promise<AddressCoordinates[]> => {
-  const geoRes = await fetch(`/api/geocode-multi?address=${encodeURIComponent(address)}&limit=${limit}`);
+  const geoRes = await fetch(
+    `/api/geocode-multi?address=${encodeURIComponent(address)}&limit=${limit}`
+  );
+
   if (!geoRes.ok) {
     console.error("Failed to fetch geocode for", address);
-    return [
-        { address: "", coordinates: [0, 0] },
-      ];
+    return [{ address: "", coordinates: [0, 0] }];
   }
+
   const data = await geoRes.json();
-  if (!data) {
-    console.error("Invalid geocode response for", address, data);
-    return [
-        { address: "", coordinates: [0, 0] },
-      ];
-  }
 
   if (!Array.isArray(data)) {
     console.error("Invalid geocode-multi response (not an array):", data);
-    return [
-        { address: "", coordinates: [0, 0] },
-      ];
+    return [{ address: "", coordinates: [0, 0] }];
   }
 
-  return data;
+  const formatted = data
+    .map((item) => {
+      const { address, coordinates } = item;
+
+      if (
+        !address ||
+        typeof coordinates.latitude !== "number" ||
+        typeof coordinates.longitude !== "number"
+      ) {
+        console.error("Invalid item in geocode-multi:", item);
+        return { address: "", coordinates: [0, 0] as [number, number] };
+      }
+
+      return {
+        address,
+        coordinates: [coordinates.latitude, coordinates.longitude] as [number, number],
+      };
+    });
+
+  return formatted;
 };
 
 export const fetchReverseGeocode = async (

@@ -23,6 +23,9 @@
 }
 
 .map-warnings {
+  position: absolute;
+  top: var(--spacing-lg);
+  left: var(--spacing-lg);
   display: flex;
   flex-direction: column;
 }

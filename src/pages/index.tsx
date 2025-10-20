@@ -301,7 +301,7 @@ export default function Home() {
               routeCoords={tripResult?.route || []}
               stops={stops}
               shouldShowRouteWarning={shouldShowRouteWarning}
-              shouldShowVehicleWarning={!selectedVehicle}
+              shouldShowVehicleWarning={!selectedVehicle && loading}
               setHoveredStopIndex={setHoveredStopIndex}
               setIsDraggingMarker={setIsDraggingMarker}
               onClearTrip={clearTrip}
