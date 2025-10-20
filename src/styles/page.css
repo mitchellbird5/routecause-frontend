@@ -90,7 +90,7 @@
 /* =========================
    MOBILE LAYOUT: STACK PANELS + SCROLLABLE
    ========================= */
-@media (max-width: 1024px) {
+@media (max-width: 768px) {
   .main-panel {
     flex-direction: column;   /* stack panels vertically */
     height: auto;             /* let height grow naturally */
@@ -101,6 +101,11 @@
   .choose-route-panel {
     width: 100%;
     flex: none;               /* height by content */
+  }
+
+  .choose-route-panel {
+    min-height: auto; 
+    overflow: visible; 
   }
 
   /* Map panel gets a calculable height for React-Leaflet */
