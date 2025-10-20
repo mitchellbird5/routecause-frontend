@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
-import { EmissionEquivalentRow } from "@/types/emissions.type";
-import { fetchEmissionsComparison } from "@/services/emissionsComparisonService";
+import { EmissionEquivalentRow } from "@/types/emissions.types";
+import { fetchEmissionsComparison } from "@/services/emissionsService";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { emissionsIcons } from "@/styles/emissions_icons";
 

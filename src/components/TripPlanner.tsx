@@ -13,7 +13,7 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { SortableItem } from "./SortableItem";
-import { Stops } from "../types/trip.type";
+import { Stops } from "../types/trip.types";
 
 export interface TripPlannerProps {
   stops: Stops;

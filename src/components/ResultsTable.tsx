@@ -1,6 +1,6 @@
 "use client";
 
-import { TripResult } from "@/types/trip.type";
+import { TripResult } from "@/types/trip.types";
 import { useEffect, useRef } from "react";
 
 interface ResultsTableProps {

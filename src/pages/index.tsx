@@ -5,9 +5,11 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import VehicleForm from "../components/VehicleForm";
 import License from "../components/License";
 import ThemeToggle from "../components/ThemeToggle";
-import { TripResult, Stops, Coordinate } from "../types/trip.type";
-import { Vehicle } from "../types/vehicle.type";
-import { fetchTripResults, fetchGeocode, fetchReverseGeocode } from "@/services/tripService";
+import { TripResult, Stops } from "../types/trip.types";
+import { Coordinates } from "../types/distance.types";
+import { Vehicle } from "../types/vehicle.types";
+import { fetchTripResults } from "@/services/tripService";
+import { fetchGeocode, fetchReverseGeocode } from "@/services/geocodeService";
 import ResultsTable from "../components/ResultsTable";
 import EmissionsComparison from "../components/EmissionsComparison";
 import { scrollToSection } from "@/utils/scroll";
@@ -196,7 +198,7 @@ export default function Home() {
   // -------------------------------
   // HANDLE MARKER DRAG
   // -------------------------------
-  const handleMarkerDragEnd = async (newPos: Coordinate, index: number) => {
+  const handleMarkerDragEnd = async (newPos: Coordinates, index: number) => {
     try {
       const newAddress = await fetchReverseGeocode(newPos[0], newPos[1]);
       setStops(prev => {

@@ -1,4 +1,4 @@
-import { EmissionEquivalentRow } from "../types/emissions.type";
+import { EmissionEquivalentRow } from "../types/emissions.types";
 
 export const fetchEmissionsComparison = async (
   column: string,
