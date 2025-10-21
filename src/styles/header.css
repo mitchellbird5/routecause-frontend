@@ -13,12 +13,13 @@
   top: 0;
   z-index: 9997;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
 }
 
 .header-title h2 {
   margin: 0;
   font-size: 2rem;
+  vertical-align: center;
 }
 
 .header-buttons {
