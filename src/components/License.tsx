@@ -60,11 +60,11 @@ function LicenseTab({ buttonLabel = "License" }: { buttonLabel?: string }) {
           <a href="https://project-osrm.org/" target="_blank" rel="noopener noreferrer">
             Open Source Routing Machine (OSRM)
           </a> 
-          {" "}for routing by{" "}
+          {" "}for routing and by{" "}
           <a href="https://nominatim.openstreetmap.org/ui/about.html" target="_blank" rel="noopener noreferrer">
             Nominatim
           </a>
-          {" "}and for geocoding, licensed under the{" "}
+          {" "}for geocoding, licensed under the{" "}
           <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener noreferrer">
             ODbL v1.0
           </a>.
@@ -97,7 +97,7 @@ function LicenseTab({ buttonLabel = "License" }: { buttonLabel?: string }) {
           <a href="https://www.reshot.com/free-svg-icons/item/map-marker-TDJ2KX5LNA/" target="_blank" rel="noopener noreferrer">
             Reshot
           </a>
-          under the{" "}
+          {" "}under the{" "}
           <a href="https://www.reshot.com/license/" target="_blank" rel="noopener noreferrer">
             Reshot Stock Icon Free License
           </a>.

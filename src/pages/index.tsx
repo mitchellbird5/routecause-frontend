@@ -274,8 +274,11 @@ export default function Home() {
               </button>
             </div>
             <div className="mobile-side-menu-buttons">
-              <ThemeToggle />
               <License />
+              <OptionsTab 
+                autoScrollEnabled={autoScrollEnabled} 
+                setAutoScrollEnabled={setAutoScrollEnabled} 
+              />
             </div>
           </div>
         </div>
