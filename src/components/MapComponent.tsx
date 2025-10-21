@@ -312,7 +312,6 @@ export default function MapComponent({
       {/* Reset View Button OVERLAYED on top-right of map */}
       <div className="map-button-overlay" style={{ pointerEvents: loading ? "none" : "auto" }}>
         <button className="map-button reset-map-button" onClick={fitAllBounds}>
-          <MapPin size={18} />
           <RefreshCw size={18} />
         </button>
 

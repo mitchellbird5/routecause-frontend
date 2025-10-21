@@ -80,8 +80,7 @@
 .reset-map-button {
   background: rgb(226, 226, 226);
   color: black;
-  gap: 2px;
-  padding: 4px;
+  padding: var(--spacing-md);
 }
 
 .reset-map-button:hover {
@@ -104,6 +103,7 @@
   cursor: pointer;
   height: var(--button-height);
   font-size: var(--button-font-size);
+  padding: var(--spacing-md);
   transition: background 0.2s ease, transform 0.2s ease;
   width: 100%; /* matches reset-map-button width */
 }
