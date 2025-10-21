@@ -121,14 +121,6 @@
   outline: none; 
 }
 
-/* @media (max-width: 768px) {
-  .close-btn{
-    
-    width: 1.6em;  
-    height: 1.6em;  
-  }
-} */
-
 .close-btn:active,
 .close-btn:focus {
   background: transparent; /* prevent mobile browsers from adding default background */

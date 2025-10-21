@@ -10,6 +10,7 @@
 @import './emissions.css';
 @import './map.css';
 @import './autocomplete.css';
+@import './options.css';
 
 /* GLOBAL STYLES */
 body {
