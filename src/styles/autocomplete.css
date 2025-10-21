@@ -68,3 +68,44 @@
   color: #666;
   font-style: italic;
 }
+
+.autocomplete-with-clear {
+  position: relative;
+  width: 100%;
+}
+
+.autocomplete-with-clear .autocomplete-input {
+  padding-right: 28px; /* space for the X icon */
+}
+
+.autocomplete-with-clear .clear-icon {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-muted);
+}
+
+.autocomplete-with-clear:hover .clear-icon:hover {
+  color: var(--color-muted-hover);
+}
+
+.autocomplete-with-clear .clear-icon:focus {
+  outline: none;
+  color: var(--color-muted); /* revert to normal color */
+  background: transparent;
+}
+
+.autocomplete-input::placeholder {
+  color: var(--color-muted);         /* text color of placeholder */
+  font-style: normal;      /* optional: make it italic */
+  font-weight: 300;        /* optional: adjust weight */
+  opacity: 1;              /* ensure visibility across browsers */
+}

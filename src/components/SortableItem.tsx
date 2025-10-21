@@ -58,16 +58,22 @@ export function SortableItem({
         <Menu className="sortable-grip"/>
       </span>
 
-      <AddressAutocomplete
-        value={value}
-        placeholder={placeholder}
-        disabled={isDimmed}
-        onSelect={(address, coords) => onChange(address, coords)}
-      />
+      <div className="autocomplete-with-clear">
+        <AddressAutocomplete
+          value={value}
+          placeholder={placeholder}
+          disabled={isDimmed}
+          onSelect={(address, coords) => onChange(address, coords)}
+        />
 
-      <button onClick={onClear} className="close-btn ">
-        <X className="sortable-clear-btn"/>
-      </button>
+        <button
+          onClick={onClear}
+          className="close-btn clear-icon"
+          tabIndex={-1} // so it doesn't get focus on tab
+        >
+          <X className="sortable-clear-btn"/>
+        </button>
+      </div>
       <button onClick={onRemove} className="close-btn ">
         <Trash2 className="sortable-remove-btn"/>
       </button>
