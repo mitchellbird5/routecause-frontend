@@ -13,6 +13,7 @@ import { fetchGeocode, fetchReverseGeocode } from "@/services/geocodeService";
 import ResultsTable from "../components/ResultsTable";
 import EmissionsComparison from "../components/EmissionsComparison";
 import { scrollToSection } from "@/utils/scroll";
+import OptionsTab from "@/components/Options";
 
 const TripPlanner = dynamic(() => import("../components/TripPlanner"), { ssr: false });
 const DynamicMap = dynamic(() => import("../components/MapComponent"), { ssr: false });
@@ -37,6 +38,7 @@ export default function Home() {
   const [emissionsLoaded, setEmissionsLoaded] = useState<Record<string, boolean>>({});
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false); 
   const [routePlotted, setRoutePlotted] = useState(false);
+  const [autoScrollEnabled, setAutoScrollEnabled] = useState(true);
 
   const debounceTimeout = useRef<NodeJS.Timeout | null>(null);
   const resultsRef = useRef<HTMLDivElement | null>(null);
@@ -95,7 +97,7 @@ export default function Home() {
       Object.values(emissionsLoaded).length > 0 &&
       Object.values(emissionsLoaded).every(Boolean);
 
-    if (allEmissionsReady) {
+    if (allEmissionsReady && autoScrollEnabled) {
       // slight delay for smoother transition
       const timeout = setTimeout(() => {
         scrollToSection(resultsRef.current, { offset: 8, smooth: true });
@@ -244,8 +246,11 @@ export default function Home() {
       <header className="header-bar">
         <div className="header-title"><h2>EcoTravel</h2></div>
         <div className="header-buttons">
-          <ThemeToggle />
           <License />
+          <OptionsTab 
+            autoScrollEnabled={autoScrollEnabled} 
+            setAutoScrollEnabled={setAutoScrollEnabled} 
+          />
         </div>
         <button
           className="mobile-menu-button"
@@ -269,8 +274,11 @@ export default function Home() {
               </button>
             </div>
             <div className="mobile-side-menu-buttons">
-              <ThemeToggle />
               <License />
+              <OptionsTab 
+                autoScrollEnabled={autoScrollEnabled} 
+                setAutoScrollEnabled={setAutoScrollEnabled} 
+              />
             </div>
           </div>
         </div>
