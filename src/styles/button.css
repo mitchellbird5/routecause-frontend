@@ -9,7 +9,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: var(--button-padding-vertical) var(--button-padding-horizontal);
+  /* padding: var(--button-padding-vertical) var(--button-padding-horizontal); */
+  padding: var(--spacing-md);
   height: var(--button-height);
   background: var(--color-accent);
   color: var(--button-text-color);
@@ -21,7 +22,22 @@
   box-sizing: border-box;
   transition: background 0.2s ease, transform 0.2s ease, color 0.2s ease;
   gap: var(--form-element-gap); /* ensures consistent spacing inside button content */
+  vertical-align: center;
 }
+
+.route-button,
+.vehicle-search-button {
+  align-items: center; /* ensures icon/text are vertically centered */
+  justify-content: center; /* centers horizontally */
+  font-weight: 600;
+}
+
+.form-button-group {
+  display: flex;
+  justify-content: flex-start; /* aligns the button to the right */
+  align-items: center;       /* vertically centers within parent */
+}
+
 
 .button:active,
 .vehicle-search-button:active,

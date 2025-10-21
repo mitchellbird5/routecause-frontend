@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { createPortal } from "react-dom";
+import { Copyright } from "lucide-react";
 
 function LicenseTab({ buttonLabel = "License" }: { buttonLabel?: string }) {
   const [isVisible, setIsVisible] = useState(false);
@@ -117,7 +118,7 @@ function LicenseTab({ buttonLabel = "License" }: { buttonLabel?: string }) {
           onClick={() => setIsVisible(true)}
           className="button license-button"
         >
-          {buttonLabel}
+          <Copyright size={25}/>
         </button>
       </div>
 

@@ -4,7 +4,6 @@ import dynamic from "next/dynamic";
 import { useState, useEffect, useCallback, useRef } from "react";
 import VehicleForm from "../components/VehicleForm";
 import License from "../components/License";
-import ThemeToggle from "../components/ThemeToggle";
 import { TripResult, Stops } from "../types/trip.types";
 import { Coordinates } from "../types/distance.types";
 import { Vehicle } from "../types/vehicle.types";

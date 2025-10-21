@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { fetchVehicles } from "../services/vehicleService";
 import { Vehicle } from "../types/vehicle.types";
+import { Search, Check } from "lucide-react";
 
 export interface VehicleFormProps {
   onVehicleSelect?: (vehicle: Vehicle | undefined) => void;
@@ -67,7 +68,7 @@ function VehicleForm({ onVehicleSelect }: VehicleFormProps) {
       {/* SEARCH BUTTON */}
       <div className="form-button-group">
         <button className="vehicle-search-button button" onClick={searchVehicles}>
-          Search Vehicles
+          <Search size={20} className="lucide-icon" />
         </button>
       </div>
 
@@ -165,7 +166,7 @@ function VehicleForm({ onVehicleSelect }: VehicleFormProps) {
                     }
                   }}
                 >
-                  Confirm
+                  <Check size={20} className="lucide-icon"/>
                 </button>
               </div>
             ) : (
