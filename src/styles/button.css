@@ -46,40 +46,55 @@
 }
 
 /* =========================
-   PLAN TRIP BUTTON
+   MAP BUTTONS (BOTTOM LEFT STACK)
    ========================= */
 .map-button-overlay {
   position: absolute;
   bottom: var(--spacing-lg);
   left: var(--spacing-lg);
   display: flex;
-  flex-direction: column;
+  flex-direction: column; /* vertical stack */
+  align-items: flex-start;
   gap: var(--spacing-sm);
-  z-index: 1000; /* ensures buttons stay above map */
+  z-index: 1000; /* ensure visible above map */
 }
 
-/* base button style inside overlay */
-.map-button-overlay .button,
-.map-button-overlay .clear-trip-button {
+/* Base map button style */
+.map-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-sm);
   height: var(--button-height);
   padding: var(--button-padding-vertical) var(--button-padding-horizontal);
   font-size: var(--button-font-size);
+  border: none;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  transition: background 0.2s ease, transform 0.2s ease;
+  width: 100%; /* ensure consistent width between both buttons */
 }
 
-/* RESPONSIVE: smaller screens */
-@media (max-width: 600px) {
-  .map-button-overlay .button,
-  .map-button-overlay .clear-trip-button {
-    font-size: 0.85rem;
-    height: calc(var(--button-height) - 4px);
-    padding: 6px 12px;
-  }
+/* RESET MAP BUTTON */
+.reset-map-button {
+  background: rgb(226, 226, 226);
+  color: black;
+  gap: 2px;
+  padding: 4px;
 }
 
+.reset-map-button:hover {
+  background: rgb(200, 200, 200);
+  transform: translateY(-1px);
+}
 
-/* =========================
-   CLEAR TRIP BUTTON
-   ========================= */
+.reset-map-button:active {
+  background: rgb(180, 180, 180);
+  transform: translateY(0) scale(0.98);
+}
+
+/* CLEAR TRIP BUTTON */
 .clear-trip-button {
   background: rgba(255, 0, 0, 0.85);
   color: var(--button-text-color);
@@ -88,22 +103,36 @@
   border-radius: var(--radius-md);
   cursor: pointer;
   height: var(--button-height);
-  padding: var(--button-padding-vertical) var(--button-padding-horizontal);
   font-size: var(--button-font-size);
   transition: background 0.2s ease, transform 0.2s ease;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+  width: 100%; /* matches reset-map-button width */
 }
 
 .clear-trip-button:hover {
-  background: rgb(225, 0, 0); /* darker red */
+  background: rgb(225, 0, 0);
   transform: translateY(-1px);
 }
 
 .clear-trip-button:active {
-  background: rgb(195, 0, 0); /* even darker red */
+  background: rgb(195, 0, 0);
   transform: translateY(0) scale(0.98);
 }
 
+/* RESPONSIVE: smaller screens */
+@media (max-width: 600px) {
+  .map-button {
+    font-size: 0.85rem;
+    height: calc(var(--button-height) - 4px);
+    padding: 6px 12px;
+  }
+}
+
+
+
+
+/* =========================
+   CLOSE BUTTON (unchanged)
+   ========================= */
 .close-btn {
   font-size: 1em;
   line-height: 1;
