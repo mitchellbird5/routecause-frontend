@@ -1,20 +1,18 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import VehicleForm from "../components/VehicleForm";
 import License from "../components/License";
-import { TripResult, Stops } from "../types/trip.types";
 import { Coordinates } from "../types/distance.types";
 import { Vehicle } from "../types/vehicle.types";
-import { fetchTripResults } from "@/services/tripService";
-import { fetchGeocode, fetchReverseGeocode } from "@/services/geocodeService";
+import { fetchReverseGeocode } from "@/services/geocodeService";
 import ResultsTable from "../components/ResultsTable";
 import EmissionsComparison from "../components/EmissionsComparison";
-import { scrollToSection } from "@/utils/scroll";
 import OptionsTab from "@/components/Options";
 import { useStops } from "@/components/hooks/useStops";
 import { useTripPlanner } from "@/components/hooks/useTripPlanner";
+import { useAutoScroll } from "@/components/hooks/useAutoScroll";
 
 const TripPlanner = dynamic(() => import("../components/TripPlanner"), { ssr: false });
 const DynamicMap = dynamic(() => import("../components/MapComponent"), { ssr: false });
@@ -96,22 +94,14 @@ export default function Home() {
   // -------------------------------
   // SCROLL TO RESULTS WHEN READY
   // -------------------------------
-  useEffect(() => {
-    if (!tripResult || !routePlotted) return;
-
-    const allEmissionsReady =
-      Object.values(emissionsLoaded).length > 0 &&
-      Object.values(emissionsLoaded).every(Boolean);
-
-    if (allEmissionsReady && autoScrollEnabled) {
-      // slight delay for smoother transition
-      const timeout = setTimeout(() => {
-        scrollToSection(resultsRef.current, { offset: 8, smooth: true });
-      }, 300);
-
-      return () => clearTimeout(timeout);
-    }
-  }, [emissionsLoaded, tripVersion, tripResult, routePlotted]);
+  useAutoScroll({
+    tripResult,
+    routePlotted,
+    emissionsLoaded,
+    autoScrollEnabled,
+    resultsRef,
+    tripVersion,
+  });
 
   // -------------------------------
   // HANDLE MARKER DRAG
