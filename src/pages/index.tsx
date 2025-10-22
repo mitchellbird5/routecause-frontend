@@ -13,6 +13,7 @@ import OptionsTab from "@/components/Options";
 import { useStops } from "@/components/hooks/useStops";
 import { useTripPlanner } from "@/components/hooks/useTripPlanner";
 import { useAutoScroll } from "@/components/hooks/useAutoScroll";
+import HeaderBar from "../components/HeaderBar";
 
 const TripPlanner = dynamic(() => import("../components/TripPlanner"), { ssr: false });
 const DynamicMap = dynamic(() => import("../components/MapComponent"), { ssr: false });
@@ -138,46 +139,7 @@ export default function Home() {
   // -------------------------------
   return (
     <div className="trip-planner-container-dark">
-      <header className="header-bar">
-        <div className="header-title"><h2>EcoTravel</h2></div>
-        <div className="header-buttons">
-          <License />
-          <OptionsTab 
-            autoScrollEnabled={autoScrollEnabled} 
-            setAutoScrollEnabled={setAutoScrollEnabled} 
-          />
-        </div>
-        <button
-          className="mobile-menu-button"
-          onClick={() => setIsMobileMenuOpen(true)}
-          aria-label="Open menu"
-        >
-          &#9776;
-        </button>
-      </header>
-
-      {isMobileMenuOpen && (
-        <div className="mobile-side-menu-overlay" onClick={() => setIsMobileMenuOpen(false)}>
-          <div className="mobile-side-menu" onClick={e => e.stopPropagation()}>
-            <div className="mobile-side-menu-header">
-              <button
-                className="close-btn mobile-side-menu-close"
-                onClick={() => setIsMobileMenuOpen(false)}
-                aria-label="Close menu"
-              >
-                ✕
-              </button>
-            </div>
-            <div className="mobile-side-menu-buttons">
-              <License />
-              <OptionsTab 
-                autoScrollEnabled={autoScrollEnabled} 
-                setAutoScrollEnabled={setAutoScrollEnabled} 
-              />
-            </div>
-          </div>
-        </div>
-      )}
+      <HeaderBar autoScrollEnabled={autoScrollEnabled} setAutoScrollEnabled={setAutoScrollEnabled} />
 
       <div className="main-panel">
         <div className="left-panel">
