@@ -1,0 +1,53 @@
+// src/components/ResultsSection.tsx
+"use client";
+
+import ResultsTable from "./ResultsTable";
+import EmissionsComparison from "./EmissionsComparison";
+import { TripResult } from "../types/trip.types";
+
+interface ResultsSectionProps {
+  tripResult: TripResult | null;
+  loading: boolean;
+  emissionsLoaded: Record<string, boolean>;
+  setEmissionsLoaded: (value: Record<string, boolean>) => void;
+  resultsRef: React.RefObject<HTMLDivElement | null>;
+}
+
+export default function ResultsSection({
+  tripResult,
+  loading,
+  emissionsLoaded,
+  setEmissionsLoaded,
+  resultsRef,
+}: ResultsSectionProps) {
+  const emissionCategories = ["Food", "Travel", "Appliance"];
+
+  return (
+    <div ref={resultsRef}>
+      <ResultsTable tripResult={tripResult} loading={loading} onLoaded={() => {}} />
+
+      <section className="emissions-comparison-section">
+        <h2>Emissions Comparison</h2>
+        {loading ? (
+          <div className="emissions-comparison-loading">
+            <div className="spinner"></div>
+          </div>
+        ) : (
+          <>
+            {emissionCategories.map((category) => (
+              <EmissionsComparison
+                key={category}
+                emissions={tripResult?.co2_kg || 0}
+                column="category"
+                filter={category}
+                onLoaded={() =>
+                  setEmissionsLoaded({ ...emissionsLoaded, [category]: true })
+                }
+              />
+            ))}
+          </>
+        )}
+      </section>
+    </div>
+  );
+}

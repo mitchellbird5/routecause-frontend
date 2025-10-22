@@ -1,0 +1,38 @@
+// src/components/hooks/useTripPlanner.ts
+import { useState, useCallback } from "react";
+import { fetchTripResults } from "@/services/tripService";
+import { TripResult } from "@/types/trip.types";
+import { Vehicle } from "@/types/vehicle.types";
+import { Stops } from "@/types/trip.types";
+
+export function useTripPlanner() {
+  const [tripResult, setTripResult] = useState<TripResult | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [tripVersion, setTripVersion] = useState(0);
+
+  const planTrip = useCallback(
+    async (stops: Stops, vehicle: Vehicle) => {
+      setLoading(true);
+      try {
+        const data = await fetchTripResults(
+          stops.map((s) => s.address),
+          vehicle.make,
+          vehicle.model,
+          vehicle.model_year,
+          vehicle.id
+        );
+        setTripResult(data);
+        setTripVersion((v) => v + 1);
+      } catch (err) {
+        console.error("Trip planning error:", err);
+      } finally {
+        setLoading(false);
+      }
+    },
+    []
+  );
+
+  const clearTripResults = () => setTripResult(null);
+
+  return { tripResult, loading, tripVersion, planTrip, clearTripResults, setLoading };
+}
