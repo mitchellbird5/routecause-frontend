@@ -103,7 +103,7 @@ export function useStops(initialStops: Stops = [
   };
 
   // --- Reset all stops
-  const clearTrip = () => {
+  const clearTripInputs = () => {
     setStops([
       { address: "", coords: [0, 0] },
       { address: "", coords: [0, 0] },
@@ -121,6 +121,6 @@ export function useStops(initialStops: Stops = [
     removeStop,
     clearStop,
     reorderStops,
-    clearTrip,
+    clearTripInputs,
   };
 }

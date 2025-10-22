@@ -14,6 +14,7 @@ import EmissionsComparison from "../components/EmissionsComparison";
 import { scrollToSection } from "@/utils/scroll";
 import OptionsTab from "@/components/Options";
 import { useStops } from "@/components/hooks/useStops";
+import { useTripPlanner } from "@/components/hooks/useTripPlanner";
 
 const TripPlanner = dynamic(() => import("../components/TripPlanner"), { ssr: false });
 const DynamicMap = dynamic(() => import("../components/MapComponent"), { ssr: false });
@@ -22,20 +23,16 @@ export default function Home() {
   // -------------------------------
   // STATE
   // -------------------------------
-  const [tripResult, setTripResult] = useState<TripResult | null>(null);
-  const [tripVersion, setTripVersion] = useState(0); // trigger scroll on route change
   const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | undefined>(undefined);
   const [hoveredStopIndex, setHoveredStopIndex] = useState<number | null>(null);
   const [isDraggingMarker, setIsDraggingMarker] = useState(false);
   const [routeValid, setRouteValid] = useState(true);
-  const [loading, setLoading] = useState(false);
   const [resultsLoaded, setResultsLoaded] = useState(false);
   const [emissionsLoaded, setEmissionsLoaded] = useState<Record<string, boolean>>({});
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false); 
   const [routePlotted, setRoutePlotted] = useState(false);
   const [autoScrollEnabled, setAutoScrollEnabled] = useState(true);
 
-  const debounceTimeout = useRef<NodeJS.Timeout | null>(null);
   const resultsRef = useRef<HTMLDivElement | null>(null);
 
   const emissionCategories = ["Food", "Travel", "Appliance"];
@@ -50,44 +47,34 @@ export default function Home() {
     removeStop,
     clearStop,
     reorderStops,
-    clearTrip,
+    clearTripInputs,
   } = useStops();
+
+  const { 
+    tripResult, 
+    loading, 
+    tripVersion, 
+    planTrip, 
+    clearTripResults, 
+    setLoading
+  } = useTripPlanner();
 
   // -------------------------------
   // CLEAR STOP AND RESULTS
   // -------------------------------
   const clearStopResults = (index: number) => {
     clearStop(index);
-    setTripResult(null);
+    clearTripResults();
     setEmissionsLoaded({ Food: false, Travel: false, Appliance: false });
-  }
+  };
 
   // -------------------------------
-  // PLAN TRIP
+  // CLEAR ROUTE INPUTS AND RESULTS
   // -------------------------------
-  const planTrip = useCallback(async () => {
-    if (!selectedVehicle) {
-      alert("Please select a vehicle before planning a trip.");
-      return;
-    }
-    try {
-      setResultsLoaded(false); // reset results loaded
-      setEmissionsLoaded({});   // reset emissions loaded
-      const data = await fetchTripResults(
-        stops.map(s => s.address),
-        selectedVehicle.make,
-        selectedVehicle.model,
-        selectedVehicle.model_year,
-        selectedVehicle.id
-      );
-      setTripResult(data);
-      setTripVersion(prev => prev + 1); // trigger scroll
-    } catch (e) {
-      console.error("Trip planning error:", e);
-    } finally {
-      setLoading(false);
-    }
-  }, [selectedVehicle, stops]);
+  const clearTrip = () => {
+    clearTripInputs();
+    clearTripResults();
+  };
 
   // -------------------------------
   // RECALCULATE TRIP WHEN STOPS/VEHICLE CHANGE
@@ -99,7 +86,7 @@ export default function Home() {
 
       if (allValid) {
         setLoading(true);
-        planTrip();       
+        planTrip(stops, selectedVehicle);       
       }
 
       setShouldRecalculate(false);
