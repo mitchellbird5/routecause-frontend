@@ -4,9 +4,9 @@ import { useEffect, useRef, useMemo, useState } from "react";
 import { MapContainer, TileLayer, Polyline, useMap, Marker } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
-import { Stops, OsrmRoute } from "../types/trip.types";
-import { Coordinates } from "../types/distance.types";
-import { RefreshCw, MapPin, Trash2 } from "lucide-react";
+import { Stops, OsrmRoute } from "../../types/trip.types";
+import { Coordinates } from "../../types/distance.types";
+import { RefreshCw, Trash2 } from "lucide-react";
 
 interface MapComponentProps {
   routeCoords?: OsrmRoute;

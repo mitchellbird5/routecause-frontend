@@ -3,7 +3,7 @@
 
 import ResultsTable from "./ResultsTable";
 import EmissionsComparison from "./EmissionsComparison";
-import { TripResult } from "../types/trip.types";
+import { TripResult } from "../../types/trip.types";
 
 interface ResultsSectionProps {
   tripResult: TripResult | null;

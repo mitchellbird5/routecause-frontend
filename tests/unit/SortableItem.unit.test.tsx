@@ -1,7 +1,7 @@
 import React from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
-import { SortableItem } from "@/components/SortableItem";
-import AddressAutocomplete from "@/components/AddressAutocomplete";
+import { SortableItem } from "@/components/trip/SortableItem";
+import AddressAutocomplete from "@/components/trip/AddressAutocomplete";
 import * as dndKit from "@dnd-kit/sortable";
 
 // Mock AddressAutocomplete globally

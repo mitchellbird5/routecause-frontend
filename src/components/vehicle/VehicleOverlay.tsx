@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Check } from "lucide-react";
-import { Vehicle } from "../types/vehicle.types";
+import { Vehicle } from "../../types/vehicle.types";
 
 interface VehicleOverlayProps {
   vehicles: Vehicle[];

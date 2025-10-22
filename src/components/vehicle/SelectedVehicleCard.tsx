@@ -1,6 +1,6 @@
 "use client";
 
-import { Vehicle } from "../types/vehicle.types";
+import { Vehicle } from "../../types/vehicle.types";
 
 interface SelectedVehicleCardProps {
   vehicle: Vehicle;

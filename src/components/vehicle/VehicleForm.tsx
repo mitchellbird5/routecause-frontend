@@ -4,8 +4,8 @@ import { useState } from "react";
 import { VehicleSearchInputs } from "./VehicleSearchInputs";
 import { VehicleOverlay } from "./VehicleOverlay";
 import { SelectedVehicleCard } from "./SelectedVehicleCard";
-import { fetchVehicles } from "../services/vehicleService";
-import { Vehicle, VehicleFormProps } from "../types/vehicle.types";
+import { fetchVehicles } from "../../services/vehicleService";
+import { Vehicle, VehicleFormProps } from "../../types/vehicle.types";
 
 function VehicleForm({ onVehicleSelect }: VehicleFormProps) {
   const [make, setMake] = useState("");

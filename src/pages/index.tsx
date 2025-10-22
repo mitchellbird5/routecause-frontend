@@ -8,12 +8,64 @@ import { fetchReverseGeocode } from "@/services/geocodeService";
 import { useStops } from "@/components/hooks/useStops";
 import { useTripPlanner } from "@/components/hooks/useTripPlanner";
 import { useAutoScroll } from "@/components/hooks/useAutoScroll";
-import HeaderBar from "../components/HeaderBar";
-import { VehicleTripPanel } from "../components/VehicleTripPanel";
-import ResultsSection from "@/components/ResultsSection";
+import HeaderBar from "../components/header/HeaderBar";
+import ResultsSection from "@/components/results/ResultsSection";
 import { useMapState } from "@/components/hooks/useMap";
+import { Stops } from "../types/trip.types";
+import VehicleForm from "@/components/vehicle/VehicleForm";
+import TripPlanner from "@/components/trip/TripPlanner";
 
-const DynamicMap = dynamic(() => import("../components/MapComponent"), { ssr: false });
+const DynamicMap = dynamic(() => import("../components/results/MapComponent"), { ssr: false });
+
+interface VehicleTripPanelProps {
+  stops: Stops;
+  hoveredStopIndex: number | null;
+  isDraggingMarker: boolean;
+  loading: boolean;
+  updateStop: (index: number, address: string, coords?: Coordinates) => void;
+  addStop: () => void;
+  removeStop: (index: number) => void;
+  clearStop: (index: number) => void;
+  reorderStops: (oldIndex: number, newIndex: number) => void;
+  setSelectedVehicle: (vehicle: Vehicle | undefined) => void;
+}
+
+export function VehicleTripPanel({
+  stops,
+  hoveredStopIndex,
+  isDraggingMarker,
+  loading,
+  updateStop,
+  addStop,
+  removeStop,
+  clearStop,
+  reorderStops,
+  setSelectedVehicle,
+}: VehicleTripPanelProps) {
+  return (
+    <div className="left-panel">
+      <div className="panel select-vehicle-panel">
+        <h2>Select Vehicle...</h2>
+        <VehicleForm onVehicleSelect={setSelectedVehicle} />
+      </div>
+
+      <div className="panel choose-route-panel">
+        <h2>Choose Route...</h2>
+        <TripPlanner
+          stops={stops}
+          hoveredStopIndex={hoveredStopIndex}
+          isDraggingMarker={isDraggingMarker}
+          loading={loading}
+          onStopChange={updateStop}
+          addStop={addStop}
+          removeStop={removeStop}
+          clearStop={clearStop}
+          reorderStops={reorderStops}
+        />
+      </div>
+    </div>
+  );
+}
 
 export default function Home() {
   // -------------------------------

@@ -6,7 +6,7 @@ jest.mock("lodash.debounce", () => (fn: any) => {
 
 import React from "react";
 import { render, screen, fireEvent, waitFor, act } from "@testing-library/react";
-import AddressAutocomplete from "@/components/AddressAutocomplete";
+import AddressAutocomplete from "@/components/trip/AddressAutocomplete";
 import { fetchGeocodeMulti } from "@/services/geocodeService";
 
 jest.mock("@/services/geocodeService", () => ({

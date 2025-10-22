@@ -5,7 +5,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { ChangeEvent } from "react";
 import { Trash2, X, Menu } from 'lucide-react';
 import AddressAutocomplete from "./AddressAutocomplete";
-import { Coordinates } from "../types/distance.types";
+import { Coordinates } from "../../types/distance.types";
 
 interface SortableItemProps {
   id: string;
