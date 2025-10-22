@@ -9,7 +9,7 @@ import { Stops } from "@/types/trip.types";
 // Mock SortableItem
 // -----------------------------
 // Uncontrolled input mock to allow typing and onChange propagation
-jest.mock("@/components/SortableItem", () => ({
+jest.mock("@/components/trip/SortableItem", () => ({
   SortableItem: ({
     id,
     value,

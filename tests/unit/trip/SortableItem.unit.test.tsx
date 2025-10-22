@@ -5,7 +5,7 @@ import AddressAutocomplete from "@/components/trip/AddressAutocomplete";
 import * as dndKit from "@dnd-kit/sortable";
 
 // Mock AddressAutocomplete globally
-jest.mock("@/components/AddressAutocomplete", () => ({
+jest.mock("@/components/trip/AddressAutocomplete", () => ({
   __esModule: true,
   default: jest.fn(({ value, onSelect, placeholder, disabled }) => (
     <input

@@ -43,7 +43,11 @@ export function VehicleSearchInputs({
       />
 
       <div>
-        <button className="vehicle-search-button button" onClick={onSearch}>
+        <button 
+          className="vehicle-search-button button" 
+          onClick={onSearch}
+          aria-label="Search button"
+        >
           <Search size={20} className="lucide-icon" />
         </button>
       </div>

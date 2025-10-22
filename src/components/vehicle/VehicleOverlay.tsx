@@ -70,9 +70,10 @@ export function VehicleOverlay({ vehicles, onSelectVehicle, onClose }: VehicleOv
         </div>
 
         {filteredVehicles.length > 0 && (
-          <div className="vehicle-confirm-button">
+          <div className="vehicle-confirm-button" >
             <button
               className="button"
+              aria-label="Confirm Vehicle"
               onClick={() => {
                 const vehicle = vehicles.find((v) => v.id === selectedVehicleId);
                 if (vehicle) onSelectVehicle(vehicle);
