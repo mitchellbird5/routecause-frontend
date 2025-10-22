@@ -70,15 +70,3 @@
   pointer-events: none;
 }
 
-.reset-map-button {
-  color: black;
-  background: rgb(226, 226, 226);
-  border-radius: var(--radius-md);
-  position: absolute;
-  top: var(--spacing-lg);
-  right: var(--spacing-lg);
-  display: flex;
-  flex-direction: row;
-  gap: var(--spacing-sm);
-  z-index: 1000; /* ensures buttons stay above map */
-}

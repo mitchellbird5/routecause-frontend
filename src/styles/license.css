@@ -20,8 +20,7 @@
   color: var(--color-text);
   padding: var(--spacing-lg);
   border-radius: var(--radius-md);
-  max-width: 600px;
-  width: 90%;
+  width: 80%;
   max-height: 80vh;
   overflow-y: auto;
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
@@ -63,15 +62,27 @@
 }
 
 .license-subheading {
-  margin-top: 1.2em;   /* space before section */
-  margin-bottom: 0.2em; /* small space to paragraph */
+  margin-top: 1.2em;  
+  margin-bottom: 0.2em;
   line-height: 0.6;
   font-weight: 500;
   font-size: 1.2em;
   padding-bottom: var(--spacing-xs);
-  /* border-bottom: 1px solid var(--color-muted); */
-  /* display: inline-flex; */
 }
+
+.license-subsubheading {
+  margin-top: 0.5em; 
+  margin-bottom: 0.2em;
+  line-height: 0.6;
+  font-weight: 500;
+  font-size: 1.0em;
+  padding-bottom: var(--spacing-xs);
+}
+
+.license-body-text.license-emission-body-text {
+  margin-bottom: 1rem;
+}
+
 
 /* Paragraphs */
 .license-body-text {

@@ -15,6 +15,7 @@ import {
 import { SortableItem } from "./SortableItem";
 import { Stops } from "../types/trip.types";
 import { Coordinates } from "../types/distance.types";
+import { Plus } from "lucide-react";
 
 export interface TripPlannerProps {
   stops: Stops;
@@ -95,7 +96,7 @@ export default function TripPlanner({
 
       <div className="planner-actions" style={{ opacity: loading ? 0.5 : 1, pointerEvents: loading ? "none" : "all" }}>
         <button onClick={addStop} className="route-button button">
-          + Add Stop
+          <Plus size={20} className="lucide-icon"/>
         </button>
       </div>
     </>

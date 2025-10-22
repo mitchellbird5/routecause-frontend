@@ -38,7 +38,7 @@ export default function OptionsTab({ autoScrollEnabled, setAutoScrollEnabled }: 
   const modal = (
     <div className="license-overlay" onClick={() => setIsVisible(false)}>
       <div
-        className="license-model-panel"
+        className="options-panel"
         onClick={(e) => e.stopPropagation()}
       >
         <button

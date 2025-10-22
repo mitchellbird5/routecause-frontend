@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { createPortal } from "react-dom";
+import { Copyright } from "lucide-react";
 
 function LicenseTab({ buttonLabel = "License" }: { buttonLabel?: string }) {
   const [isVisible, setIsVisible] = useState(false);
@@ -22,7 +23,13 @@ function LicenseTab({ buttonLabel = "License" }: { buttonLabel?: string }) {
         
         <h4 className="license-subheading">Vehicle Data</h4>
         <p className="license-body-text">
-          Data licensed under the Open Government Licence – Canada.
+          Contains information licensed under the{" "} 
+          <a 
+            href="https://open.canada.ca/en/open-government-licence-canada" 
+            target="_blank" 
+            rel="noopener noreferrer">
+            Open Government Licence – Canada
+          </a>.
         </p>
         <ul className="vehicle-reference-list tight-list">
           <li>
@@ -47,35 +54,65 @@ function LicenseTab({ buttonLabel = "License" }: { buttonLabel?: string }) {
           </li>
         </ul>
 
-        <h4 className="license-subheading">Route Data</h4>
+        <h4 className="license-subheading">Map Data</h4>
         <p className="license-body-text">
+          This service uses{" "}
           <a href="https://openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">
             OpenStreetMap (OSM)
           </a>{" "}
-          data, served by{" "}
+          data licensed under the{" "}
+          <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener noreferrer">
+            Open Database License (ODbL)
+          </a> and is served by{" "}
           <a href="https://www.geofabrik.de/geofabrik/index.html" target="_blank" rel="noopener noreferrer">
             Geofabrik GmbH
-          </a>
-          , was used by{" "}
-          <a href="https://project-osrm.org/" target="_blank" rel="noopener noreferrer">
-            Open Source Routing Machine (OSRM)
-          </a> 
-          {" "}for routing and by{" "}
-          <a href="https://nominatim.openstreetmap.org/ui/about.html" target="_blank" rel="noopener noreferrer">
-            Nominatim
-          </a>
-          {" "}for geocoding, licensed under the{" "}
-          <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener noreferrer">
-            ODbL v1.0
           </a>.
         </p>
 
-        <h4 className="license-subheading">Emission Data</h4>
+        <h4 className="license-subheading">Route Data</h4>
         <p className="license-body-text">
-          Food emission data provided by Poore and Nemecek (2018), presented and published online by Hannah Ritchie (2020) on{" "}
-          <a href="https://ourworldindata.org/food-choice-vs-eating-local" target="_blank" rel="noopener noreferrer">
-            Our World in Data
+          This service uses {" "}
+          <a href="https://project-osrm.org/" target="_blank" rel="noopener noreferrer">
+            Open Source Routing Machine (OSRM)
+          </a> 
+          {" "} for routing, which is licensed under the{" "}
+          <a href="https://opensource.org/license/bsd-2-clause" target="_blank" rel="noopener noreferrer">
+            2-Clause BSD License
+          </a>.<br />
+          Source code:{" "}
+          <a href="https://github.com/Project-OSRM" target="_blank" rel="noopener noreferrer">
+            https://github.com/Project-OSRM
+          </a>.<br /><br />
+
+          Copyright (c) 2017, Project OSRM contributors<br />
+          All rights reserved.
+        </p>
+
+        <h4 className="license-subheading">Geocode Data</h4>
+        <p className="license-body-text">
+          This service uses{" "}
+          <a href="https://nominatim.openstreetmap.org/ui/about.html" target="_blank" rel="noopener noreferrer">
+            Nominatim
+          </a>
+          {" "}for geocoding, which is licensed under the{" "}
+          <a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.en.html#SEC4" target="_blank" rel="noopener noreferrer">
+            GNU General Public License, version 2
           </a>.
+        </p>
+          
+
+        <h4 className="license-subheading">Emission Data</h4>
+
+        <h4 className="license-subsubheading">Food Data</h4>
+        <p className="license-emission-body-text license-body-text">
+          Food emission data provided by Poore and Nemecek (2018), Reducing food’s environmental impacts through producers and consumers. Dataset available{" "}
+          <a href="https://josephpoore.com/" target="_blank" rel="noopener noreferrer">
+            here
+          </a>.
+        </p>
+
+        <h4 className="license-subsubheading">Transport Data</h4>
+        <p className="license-emission-body-text license-body-text">
           Transportation emission data provided by{" "}
           <a href="https://www.gov.uk/government/publications/greenhouse-gas-reporting-conversion-factors-2022" target="_blank" rel="noopener noreferrer">
             UK Government, Department of Energy Security and Net Zero (2022)
@@ -84,6 +121,10 @@ function LicenseTab({ buttonLabel = "License" }: { buttonLabel?: string }) {
           <a href="https://ourworldindata.org/travel-carbon-footprint" target="_blank" rel="noopener noreferrer">
             Our World in Data
           </a>.
+        </p>
+
+        <h4 className="license-subsubheading">Appliance Data</h4>
+        <p className="license-emission-body-text license-body-text">
           Electrical appliance data was calculated by assuming an average CO2 emission per kilowatt of power from coal / gas power stations - Weisser (2007), A guide to life-cycle greenhouse gas (GHG) emissions from electric supply technologies. Power consumptions of common household appliances was taken from{" "}
           <a href="https://www.electricalsafetyfirst.org.uk/guidance/safety-around-the-home/home-appliances-ratings/" target="_blank" rel="noopener noreferrer">
             Electrical Safety First
@@ -101,11 +142,12 @@ function LicenseTab({ buttonLabel = "License" }: { buttonLabel?: string }) {
           <a href="https://www.reshot.com/license/" target="_blank" rel="noopener noreferrer">
             Reshot Stock Icon Free License
           </a>.
-          Emmision card icons and scroll icons by{" "}
+          All other icons from{" "}
           <a href="https://lucide.dev/" target="_blank" rel="noopener noreferrer">
             Lucide
           </a>.
         </p>
+
       </div>
     </div>
   );
@@ -117,7 +159,7 @@ function LicenseTab({ buttonLabel = "License" }: { buttonLabel?: string }) {
           onClick={() => setIsVisible(true)}
           className="button license-button"
         >
-          {buttonLabel}
+          <Copyright size={25}/>
         </button>
       </div>
 

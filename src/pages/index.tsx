@@ -4,7 +4,6 @@ import dynamic from "next/dynamic";
 import { useState, useEffect, useCallback, useRef } from "react";
 import VehicleForm from "../components/VehicleForm";
 import License from "../components/License";
-import ThemeToggle from "../components/ThemeToggle";
 import { TripResult, Stops } from "../types/trip.types";
 import { Coordinates } from "../types/distance.types";
 import { Vehicle } from "../types/vehicle.types";
@@ -54,7 +53,6 @@ export default function Home() {
       return;
     }
     try {
-      setLoading(true);
       setResultsLoaded(false); // reset results loaded
       setEmissionsLoaded({});   // reset emissions loaded
       const data = await fetchTripResults(
@@ -81,7 +79,10 @@ export default function Home() {
       const allValid = stops.every(stop => stop.coords[0] !== 0 && stop.coords[1] !== 0);
       setRouteValid(allValid);
 
-      if (allValid) planTrip();
+      if (allValid) {
+        setLoading(true);
+        planTrip();       
+      }
 
       setShouldRecalculate(false);
     }
@@ -232,7 +233,8 @@ export default function Home() {
     stops[0].coords[1] !== 0 &&
     stops[stops.length - 1].coords[0] !== 0 &&
     stops[stops.length - 1].coords[1] !== 0 &&
-    !routeValid;
+    !routeValid &&
+    !loading;
 
   const shouldShowVehicleWarning =
     !selectedVehicle &&

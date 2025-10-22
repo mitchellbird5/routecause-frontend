@@ -7,15 +7,16 @@ import { AddressCoordinates, Coordinates } from "@/types/distance.types";
 
 interface AddressAutocompleteProps {
   value: string;
-  onSelect: (address: string, coords: Coordinates) => void;
+  // coords is optional now (important!)
+  onSelect: (address: string, coords?: Coordinates) => void;
   placeholder?: string;
   disabled?: boolean;
 }
 
-export default function AddressAutocomplete({ 
-  value, 
-  onSelect, 
-  placeholder = "", 
+export default function AddressAutocomplete({
+  value,
+  onSelect,
+  placeholder = "",
   disabled = false,
 }: AddressAutocompleteProps) {
   const [input, setInput] = useState(value);
@@ -50,9 +51,19 @@ export default function AddressAutocomplete({
     else setSuggestions([]);
   }, [input, fetchSuggestions]);
 
-  const handleSelect = (address: string, coords: Coordinates) => {
+  const handleSelect = (address: string, coords?: Coordinates) => {
     onSelect(address, coords);
     setInput(address);
+    setSuggestions([]);
+    setIsFocused(false);
+  };
+
+  // Called when user explicitly presses Enter or blurs (manual entry)
+  const handleManualSelect = () => {
+    const trimmed = input.trim();
+    if (!trimmed) return;
+    // call onSelect WITHOUT coords so the parent knows to geocode
+    onSelect(trimmed);
     setSuggestions([]);
     setIsFocused(false);
   };
@@ -80,7 +91,20 @@ export default function AddressAutocomplete({
         disabled={disabled}
         className="autocomplete-input"
         onFocus={() => setIsFocused(true)}
-        onBlur={handleBlur}
+        onBlur={() => {
+          // Only do manual select if the mouse isn't currently over the dropdown
+          handleBlur();
+          if (!isHoveringDropdown) {
+            handleManualSelect();
+          }
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            // don't trigger the click handler on suggestion — this is manual submit
+            handleManualSelect();
+          }
+        }}
       />
 
       {shouldShowDropdown && (
@@ -95,7 +119,15 @@ export default function AddressAutocomplete({
             <ul>
               {suggestions.map((s, i) =>
                 s.address.trim() ? (
-                  <li key={i} onClick={() => handleSelect(s.address, s.coordinates)}>
+                  // use onMouseDown to avoid blur-before-click race, then call handleSelect with coords
+                  <li
+                    key={i}
+                    onMouseDown={(e) => {
+                      // prevent the input from blurring before we handle the click
+                      e.preventDefault();
+                      handleSelect(s.address, s.coordinates);
+                    }}
+                  >
                     {s.address}
                   </li>
                 ) : null

@@ -6,7 +6,7 @@ import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import { Stops, OsrmRoute } from "../types/trip.types";
 import { Coordinates } from "../types/distance.types";
-import { RefreshCw, MapPin } from "lucide-react";
+import { RefreshCw, MapPin, Trash2 } from "lucide-react";
 
 interface MapComponentProps {
   routeCoords?: OsrmRoute;
@@ -310,18 +310,13 @@ export default function MapComponent({
       </MapContainer>
 
       {/* Reset View Button OVERLAYED on top-right of map */}
-      <button
-        onClick={fitAllBounds}
-        className="reset-map-button"
-      >
-        <MapPin size={18} />
-        <RefreshCw size={18} />
-      </button>
-
-      {/* Clear Trip button */}
       <div className="map-button-overlay" style={{ pointerEvents: loading ? "none" : "auto" }}>
-        <button className="route-button button clear-trip-button" onClick={onClearTrip}>
-          Clear Trip
+        <button className="map-button reset-map-button" onClick={fitAllBounds}>
+          <RefreshCw size={20} strokeWidth={2} />
+        </button>
+
+        <button className="map-button clear-trip-button" onClick={onClearTrip}>
+          <Trash2 size={20} strokeWidth={2} />
         </button>
       </div>
     </div>
