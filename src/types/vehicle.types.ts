@@ -13,3 +13,7 @@ export interface Vehicle {
   fuel_consumption_comb: number;
   co2_emissions: number;
 }
+
+export interface VehicleFormProps {
+  onVehicleSelect?: (vehicle: Vehicle | undefined) => void;
+}

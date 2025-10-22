@@ -34,7 +34,7 @@
 
 .form-button-group {
   display: flex;
-  justify-content: flex-start; /* aligns the button to the right */
+  justify-content: flex-end; /* aligns the button to the right */
   align-items: center;       /* vertically centers within parent */
 }
 
