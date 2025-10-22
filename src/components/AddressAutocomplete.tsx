@@ -44,6 +44,12 @@ export default function AddressAutocomplete({
 
   useEffect(() => {
     setInput(value);
+
+    if (!value.trim()) {
+      setSuggestions([]);
+      setIsFocused(false);
+      fetchSuggestions.cancel?.();
+    }
   }, [value]);
 
   useEffect(() => {

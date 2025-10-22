@@ -13,6 +13,7 @@ import ResultsTable from "../components/ResultsTable";
 import EmissionsComparison from "../components/EmissionsComparison";
 import { scrollToSection } from "@/utils/scroll";
 import OptionsTab from "@/components/Options";
+import { useStops } from "@/components/hooks/useStops";
 
 const TripPlanner = dynamic(() => import("../components/TripPlanner"), { ssr: false });
 const DynamicMap = dynamic(() => import("../components/MapComponent"), { ssr: false });
@@ -24,13 +25,8 @@ export default function Home() {
   const [tripResult, setTripResult] = useState<TripResult | null>(null);
   const [tripVersion, setTripVersion] = useState(0); // trigger scroll on route change
   const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | undefined>(undefined);
-  const [stops, setStops] = useState<Stops>([
-    { address: "", coords: [0, 0] },
-    { address: "", coords: [0, 0] },
-  ]);
   const [hoveredStopIndex, setHoveredStopIndex] = useState<number | null>(null);
   const [isDraggingMarker, setIsDraggingMarker] = useState(false);
-  const [shouldRecalculate, setShouldRecalculate] = useState(false);
   const [routeValid, setRouteValid] = useState(true);
   const [loading, setLoading] = useState(false);
   const [resultsLoaded, setResultsLoaded] = useState(false);
@@ -43,6 +39,28 @@ export default function Home() {
   const resultsRef = useRef<HTMLDivElement | null>(null);
 
   const emissionCategories = ["Food", "Travel", "Appliance"];
+
+  const {
+    stops,
+    setStops,
+    shouldRecalculate,
+    setShouldRecalculate,
+    updateStop,
+    addStop,
+    removeStop,
+    clearStop,
+    reorderStops,
+    clearTrip,
+  } = useStops();
+
+  // -------------------------------
+  // CLEAR STOP AND RESULTS
+  // -------------------------------
+  const clearStopResults = (index: number) => {
+    clearStop(index);
+    setTripResult(null);
+    setEmissionsLoaded({ Food: false, Travel: false, Appliance: false });
+  }
 
   // -------------------------------
   // PLAN TRIP
@@ -107,108 +125,6 @@ export default function Home() {
       return () => clearTimeout(timeout);
     }
   }, [emissionsLoaded, tripVersion, tripResult, routePlotted]);
-
-
-  // -------------------------------
-  // UPDATE STOP
-  // -------------------------------
-  const updateStop = useCallback(async (index: number, address: string, coords?: Coordinates) => {
-    setStops(prev => {
-      const newStops = [...prev];
-      newStops[index] = { ...newStops[index], address };
-      return newStops;
-    });
-
-    // If coords were provided by autocomplete → skip geocoding
-    if (coords) {
-      setStops(prev => {
-        const newStops = [...prev];
-        newStops[index] = { address, coords };
-        return newStops;
-      });
-      setShouldRecalculate(true);
-      return;
-    }
-
-    // Otherwise use your old debounced geocoding logic
-    if (debounceTimeout.current) clearTimeout(debounceTimeout.current);
-
-    debounceTimeout.current = setTimeout(async () => {
-      if (!address) {
-        setStops(prev => {
-          const newStops = [...prev];
-          newStops[index] = { ...newStops[index], coords: [0, 0] };
-          return newStops;
-        });
-        return;
-      }
-
-      try {
-        const coords = await fetchGeocode(address);
-        setStops(prev => {
-          const newStops = [...prev];
-          newStops[index] = { address, coords };
-          return newStops;
-        });
-        setShouldRecalculate(true);
-      } catch (err) {
-        console.error("Geocode failed", err);
-      }
-    }, 800);
-  }, []);
-
-  // -------------------------------
-  // STOP HELPERS
-  // -------------------------------
-  const addStop = () => {
-    const middleIndex = stops.length - 1;
-    const newStops = [...stops];
-    newStops.splice(middleIndex, 0, { address: "", coords: [0, 0] });
-    setStops(newStops);
-  };
-
-  const removeStop = (index: number) => {
-    if (stops.length <= 2) {
-      alert("Start and End point required.");
-      return;
-    }
-    setStops(prev => prev.filter((_, i) => i !== index));
-    setShouldRecalculate(true);
-  };
-
-  const clearStop = (index: number) => {
-    setStops(prev => {
-      const newStops = [...prev];
-      newStops[index] = { address: "", coords: [0, 0] };
-      return newStops;
-    });
-
-    setTripResult(null);
-    setEmissionsLoaded({ Food: false, Travel: false, Appliance: false });
-  };
-
-  const reorderStops = (oldIndex: number, newIndex: number) => {
-    const updated = [...stops];
-    const [moved] = updated.splice(oldIndex, 1);
-    updated.splice(newIndex, 0, moved);
-    setStops(updated);
-
-    if (updated.every(stop => stop.coords[0] !== 0 && stop.coords[1] !== 0)) {
-      setShouldRecalculate(true);
-    }
-  };
-
-  // -------------------------------
-  // CLEAR TRIP
-  // -------------------------------
-  const clearTrip = () => {
-    setStops([
-      { address: "", coords: [0, 0] },
-      { address: "", coords: [0, 0] },
-    ]);
-    setTripResult(null);
-    setEmissionsLoaded({ Food: false, Travel: false, Appliance: false });
-  };
 
   // -------------------------------
   // HANDLE MARKER DRAG
@@ -303,7 +219,7 @@ export default function Home() {
               onStopChange={updateStop}
               addStop={addStop}
               removeStop={removeStop}
-              clearStop={clearStop}
+              clearStop={clearStopResults}
               reorderStops={reorderStops}
             />
           </div>
