@@ -1,3 +1,23 @@
+.options-panel {
+  background: var(--color-surface);
+  color: var(--color-text);
+  padding: var(--spacing-lg);
+  border-radius: var(--radius-md);
+  width: 25%;
+  max-height: 80vh;
+  overflow-y: auto;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+  animation: slideUp 0.3s ease-out;
+  position: relative;
+  margin-top: calc(var(--spacing-md) * 1.2);
+}
+
+@media (max-width: 768px) {
+  .options-panel {
+    width: 85%;
+  }
+}
+
 .options-menu {
   display: flex;
   flex-direction: column;
