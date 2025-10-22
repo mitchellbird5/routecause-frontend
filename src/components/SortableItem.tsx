@@ -69,12 +69,17 @@ export function SortableItem({
         <button
           onClick={onClear}
           className="close-btn clear-icon"
-          tabIndex={-1} // so it doesn't get focus on tab
+          tabIndex={-1}
+          aria-label="Clear input"
         >
           <X className="sortable-clear-btn"/>
         </button>
       </div>
-      <button onClick={onRemove} className="close-btn ">
+      <button 
+        onClick={onRemove} 
+        className="close-btn"
+        aria-label="Remove item"
+      >
         <Trash2 className="sortable-remove-btn"/>
       </button>
     </div>
