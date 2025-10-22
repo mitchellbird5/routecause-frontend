@@ -2,21 +2,16 @@
 
 import dynamic from "next/dynamic";
 import { useState, useEffect, useRef } from "react";
-import VehicleForm from "../components/VehicleForm";
-import License from "../components/License";
 import { Coordinates } from "../types/distance.types";
 import { Vehicle } from "../types/vehicle.types";
 import { fetchReverseGeocode } from "@/services/geocodeService";
-import ResultsTable from "../components/ResultsTable";
-import EmissionsComparison from "../components/EmissionsComparison";
-import OptionsTab from "@/components/Options";
 import { useStops } from "@/components/hooks/useStops";
 import { useTripPlanner } from "@/components/hooks/useTripPlanner";
 import { useAutoScroll } from "@/components/hooks/useAutoScroll";
 import HeaderBar from "../components/HeaderBar";
 import { VehicleTripPanel } from "../components/VehicleTripPanel";
+import ResultsSection from "@/components/ResultsSection";
 
-const TripPlanner = dynamic(() => import("../components/TripPlanner"), { ssr: false });
 const DynamicMap = dynamic(() => import("../components/MapComponent"), { ssr: false });
 
 export default function Home() {
@@ -27,15 +22,11 @@ export default function Home() {
   const [hoveredStopIndex, setHoveredStopIndex] = useState<number | null>(null);
   const [isDraggingMarker, setIsDraggingMarker] = useState(false);
   const [routeValid, setRouteValid] = useState(true);
-  const [resultsLoaded, setResultsLoaded] = useState(false);
   const [emissionsLoaded, setEmissionsLoaded] = useState<Record<string, boolean>>({});
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false); 
   const [routePlotted, setRoutePlotted] = useState(false);
   const [autoScrollEnabled, setAutoScrollEnabled] = useState(true);
 
   const resultsRef = useRef<HTMLDivElement | null>(null);
-
-  const emissionCategories = ["Food", "Travel", "Appliance"];
 
   const {
     stops,
@@ -173,36 +164,13 @@ export default function Home() {
       </div>
 
       {(tripResult !== null || loading) && (
-        <div ref={resultsRef}>
-          <ResultsTable
-            tripResult={tripResult}
-            loading={loading}
-            onLoaded={() => setResultsLoaded(true)}
-          />
-
-          <section className="emissions-comparison-section">
-            <h2>Emissions Comparison</h2>
-            {loading ? (
-              <div className="emissions-comparison-loading">
-                <div className="spinner"></div>
-              </div>
-            ) : (
-              <>
-                {emissionCategories.map(category => (
-                  <EmissionsComparison
-                    key={category}
-                    emissions={tripResult?.co2_kg || 0}
-                    column="category"
-                    filter={category}
-                    onLoaded={() =>
-                      setEmissionsLoaded(prev => ({ ...prev, [category]: true }))
-                    }
-                  />
-                ))}
-              </>
-            )}
-          </section>
-        </div>
+        <ResultsSection
+          tripResult={tripResult}
+          loading={loading}
+          emissionsLoaded={emissionsLoaded}
+          setEmissionsLoaded={setEmissionsLoaded}
+          resultsRef={resultsRef}
+        />
       )}
     </div>
   );
