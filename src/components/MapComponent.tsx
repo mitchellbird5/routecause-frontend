@@ -234,90 +234,92 @@ export default function MapComponent({
   };
 
   return (
-    <div style={{ position: "relative", height, width }}>
-      {loading && (
-        <div className="map-loading-overlay">
-          <div className="spinner"></div>
-        </div>
-      )}
+    <div className="map-section">
+      <div style={{ position: "relative", height, width }}>
+        {loading && (
+          <div className="map-loading-overlay">
+            <div className="spinner"></div>
+          </div>
+        )}
 
-      <MapContainer
-        ref={mapRef}
-        style={{ height: "100%", width: "100%" }}
-        center={[0, 0]}
-        zoom={2}
-        dragging={!loading}
-        touchZoom={!loading}
-        scrollWheelZoom={!loading}
-        zoomControl={false}
-      >
-        <TileLayer
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-        />
+        <MapContainer
+          ref={mapRef}
+          style={{ height: "100%", width: "100%" }}
+          center={[0, 0]}
+          zoom={2}
+          dragging={!loading}
+          touchZoom={!loading}
+          scrollWheelZoom={!loading}
+          zoomControl={false}
+        >
+          <TileLayer
+            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+          />
 
-        {routeCoords.length > 0 && (
-          <>
-            <Polyline positions={routeCoords} pathOptions={{ color: "#0070f3" }} />
-            <FitBounds
-              coords={routeCoords}
-              disabled={isDraggingMarkerState || loading}
-              onComplete={() => setRouteComplete(true)}
+          {routeCoords.length > 0 && (
+            <>
+              <Polyline positions={routeCoords} pathOptions={{ color: "#0070f3" }} />
+              <FitBounds
+                coords={routeCoords}
+                disabled={isDraggingMarkerState || loading}
+                onComplete={() => setRouteComplete(true)}
+              />
+            </>
+          )}
+
+          {validCoords.map((coord, i) => (
+            <DraggableMarker
+              key={i}
+              keyProp={i}
+              position={coord}
+              icon={marker}
+              extraEventHandlers={
+                !isMobile
+                  ? {
+                      mouseover: () => setHoveredStopIndex?.(i),
+                      mouseout: () => {
+                        if (!isDraggingMarkerState) setHoveredStopIndex?.(null);
+                      },
+                    }
+                  : {}
+              }
+              setHoveredStopIndex={setHoveredStopIndex}
+              setIsDraggingMarker={setIsDraggingMarkerState}
+              onMarkerDragEnd={!isMobile ? onMarkerDragEnd : undefined}
+              draggable={!isMobile}
             />
-          </>
-        )}
+          ))}
 
-        {validCoords.map((coord, i) => (
-          <DraggableMarker
-            key={i}
-            keyProp={i}
-            position={coord}
-            icon={marker}
-            extraEventHandlers={
-              !isMobile
-                ? {
-                    mouseover: () => setHoveredStopIndex?.(i),
-                    mouseout: () => {
-                      if (!isDraggingMarkerState) setHoveredStopIndex?.(null);
-                    },
-                  }
-                : {}
-            }
-            setHoveredStopIndex={setHoveredStopIndex}
-            setIsDraggingMarker={setIsDraggingMarkerState}
-            onMarkerDragEnd={!isMobile ? onMarkerDragEnd : undefined}
-            draggable={!isMobile}
-          />
-        ))}
-
-        {validCoords.length > 0 && (
-          <FitBounds
-            coords={validCoords}
-            disabled={isDraggingMarkerState || loading}
-            onComplete={() => setStopsComplete(true)}
-          />
-        )}
-
-        <div className="map-warnings">
-          {shouldShowRouteWarning && !loading && (
-            <div className="route-warning">⚠ Cannot plot route: missing or invalid stop.</div>
+          {validCoords.length > 0 && (
+            <FitBounds
+              coords={validCoords}
+              disabled={isDraggingMarkerState || loading}
+              onComplete={() => setStopsComplete(true)}
+            />
           )}
-          {shouldShowVehicleWarning && !loading && (
-            <div className="route-warning">⚠ Cannot plot route: select a vehicle.</div>
-          )}
+
+          <div className="map-warnings">
+            {shouldShowRouteWarning && !loading && (
+              <div className="route-warning">⚠ Cannot plot route: missing or invalid stop.</div>
+            )}
+            {shouldShowVehicleWarning && !loading && (
+              <div className="route-warning">⚠ Cannot plot route: select a vehicle.</div>
+            )}
+          </div>
+          
+        </MapContainer>
+
+        {/* Reset View Button OVERLAYED on top-right of map */}
+        <div className="map-button-overlay" style={{ pointerEvents: loading ? "none" : "auto" }}>
+          <button className="map-button reset-map-button" onClick={fitAllBounds}>
+            <RefreshCw size={20} strokeWidth={2} />
+          </button>
+
+          <button className="map-button clear-trip-button" onClick={onClearTrip}>
+            <Trash2 size={20} strokeWidth={2} />
+          </button>
         </div>
-        
-      </MapContainer>
-
-      {/* Reset View Button OVERLAYED on top-right of map */}
-      <div className="map-button-overlay" style={{ pointerEvents: loading ? "none" : "auto" }}>
-        <button className="map-button reset-map-button" onClick={fitAllBounds}>
-          <RefreshCw size={20} strokeWidth={2} />
-        </button>
-
-        <button className="map-button clear-trip-button" onClick={onClearTrip}>
-          <Trash2 size={20} strokeWidth={2} />
-        </button>
       </div>
     </div>
   );

@@ -157,20 +157,18 @@ export default function Home() {
         />
 
         <div className="panel map-panel">
-          <div className="map-section">
-            <DynamicMap
-              routeCoords={tripResult?.route || []}
-              stops={stops}
-              shouldShowRouteWarning={shouldShowRouteWarning}
-              shouldShowVehicleWarning={shouldShowVehicleWarning}
-              setHoveredStopIndex={setHoveredStopIndex}
-              setIsDraggingMarker={setIsDraggingMarker}
-              onClearTrip={clearTrip}
-              onMarkerDragEnd={handleMarkerDragEnd}
-              loading={loading}
-              onRoutePlotComplete={() => setRoutePlotted(true)}
-            />
-          </div>
+          <DynamicMap
+            routeCoords={tripResult?.route || []}
+            stops={stops}
+            shouldShowRouteWarning={shouldShowRouteWarning}
+            shouldShowVehicleWarning={shouldShowVehicleWarning}
+            setHoveredStopIndex={setHoveredStopIndex}
+            setIsDraggingMarker={setIsDraggingMarker}
+            onClearTrip={clearTrip}
+            onMarkerDragEnd={handleMarkerDragEnd}
+            loading={loading}
+            onRoutePlotComplete={() => setRoutePlotted(true)}
+          />
         </div>
       </div>
 
