@@ -77,9 +77,7 @@ export default function AddressAutocomplete({
     suggestions.some((s) => (s.address ?? "").trim() !== "");
 
   const shouldShowDropdown =
-    isFocused &&
-    input.trim().length > 0 &&
-    (!isFetching || hasSuggestions);
+    isFocused && input.trim().length > 0;
 
   const handleBlur = () => {
     // Hide only if the mouse isn't over the dropdown

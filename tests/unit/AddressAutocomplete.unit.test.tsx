@@ -1,13 +1,13 @@
-import React from "react";
-import { render, screen, fireEvent, waitFor, act } from "@testing-library/react";
-import AddressAutocomplete from "@/components/AddressAutocomplete";
-import { fetchGeocodeMulti } from "@/services/geocodeService";
-
-
 jest.mock("lodash.debounce", () => (fn: any) => {
   fn.cancel = jest.fn();
   return fn;
 });
+
+
+import React from "react";
+import { render, screen, fireEvent, waitFor, act } from "@testing-library/react";
+import AddressAutocomplete from "@/components/AddressAutocomplete";
+import { fetchGeocodeMulti } from "@/services/geocodeService";
 
 jest.mock("@/services/geocodeService", () => ({
   fetchGeocodeMulti: jest.fn(),
@@ -49,13 +49,17 @@ describe("AddressAutocomplete", () => {
     ]);
 
     const { input } = setup();
-    fireEvent.change(input, { target: { value: "123" } });
+    await act(async () => {
+      fireEvent.focus(input);
+      fireEvent.change(input, { target: { value: "123" } });
+    });
 
     await waitFor(() => {
       expect(mockFetch).toHaveBeenCalledWith("123", 5);
     });
 
-    await screen.findByText("123 Test St");
+    const suggestion = await screen.findByText("123 Test St");
+    expect(suggestion).toBeInTheDocument();
   });
 
   it("does not fetch suggestions for blank input", async () => {
@@ -68,10 +72,11 @@ describe("AddressAutocomplete", () => {
 
   it("shows 'Loading...' while fetching", async () => {
     mockFetch.mockImplementationOnce(
-      () => new Promise((resolve) => setTimeout(() => resolve([]), 50))
+      () => new Promise((resolve) => setTimeout(() => resolve([]), 0))
     );
 
     const { input } = setup();
+    fireEvent.focus(input);
     fireEvent.change(input, { target: { value: "Main" } });
 
     expect(await screen.findByText("Loading...")).toBeInTheDocument();
@@ -80,6 +85,7 @@ describe("AddressAutocomplete", () => {
   it("shows 'No addresses found' if fetch returns empty", async () => {
     mockFetch.mockResolvedValueOnce([]);
     const { input } = setup();
+    fireEvent.focus(input);
     fireEvent.change(input, { target: { value: "NoMatch" } });
 
     await screen.findByText("No addresses found");
@@ -107,6 +113,7 @@ describe("AddressAutocomplete", () => {
     ]);
 
     const { input, onSelect } = setup();
+    fireEvent.focus(input);
     fireEvent.change(input, { target: { value: "Click" } });
 
     const suggestion = await screen.findByText("Click St");
@@ -139,14 +146,26 @@ describe("AddressAutocomplete", () => {
 
   it("does NOT call onSelect on blur while hovering dropdown", async () => {
     const { input, onSelect } = setup();
-    fireEvent.change(input, { target: { value: "Hover Addr" } });
 
-    // Hover dropdown before blur
-    fireEvent.mouseEnter(document.body); // placeholder; real dropdown tested below
-    // Simulate internal hover flag being true via suggestion render
+    // Set the fetch mock **before change**
     mockFetch.mockResolvedValueOnce([{ address: "Hover St", coordinates: [0, 0] }]);
 
+    // Focus input and type
+    await act(async () => {
+      fireEvent.focus(input);
+      fireEvent.change(input, { target: { value: "Hover Addr" } });
+    });
+
+    // Wait for the dropdown suggestion to appear
+    const dropdownItem = await screen.findByText("Hover St");
+
+    // Hover the dropdown
+    fireEvent.mouseEnter(dropdownItem.parentElement!);
+
+    // Blur the input while hovering
     fireEvent.blur(input);
+
+    // onSelect should NOT be called
     expect(onSelect).not.toHaveBeenCalled();
   });
 
