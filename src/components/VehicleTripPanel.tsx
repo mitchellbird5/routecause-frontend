@@ -1,0 +1,58 @@
+// src/components/LeftPanel.tsx
+"use client";
+
+import VehicleForm from "./VehicleForm";
+import TripPlanner from "./TripPlanner";
+import { Stops } from "../types/trip.types";
+import { Coordinates } from "../types/distance.types";
+import { Vehicle } from "../types/vehicle.types";
+
+interface VehicleTripPanelProps {
+  stops: Stops;
+  hoveredStopIndex: number | null;
+  isDraggingMarker: boolean;
+  loading: boolean;
+  updateStop: (index: number, address: string, coords?: Coordinates) => void;
+  addStop: () => void;
+  removeStop: (index: number) => void;
+  clearStop: (index: number) => void;
+  reorderStops: (oldIndex: number, newIndex: number) => void;
+  setSelectedVehicle: (vehicle: Vehicle | undefined) => void;
+}
+
+export function VehicleTripPanel({
+  stops,
+  hoveredStopIndex,
+  isDraggingMarker,
+  loading,
+  updateStop,
+  addStop,
+  removeStop,
+  clearStop,
+  reorderStops,
+  setSelectedVehicle,
+}: VehicleTripPanelProps) {
+  return (
+    <div className="left-panel">
+      <div className="panel select-vehicle-panel">
+        <h2>Select Vehicle...</h2>
+        <VehicleForm onVehicleSelect={setSelectedVehicle} />
+      </div>
+
+      <div className="panel choose-route-panel">
+        <h2>Choose Route...</h2>
+        <TripPlanner
+          stops={stops}
+          hoveredStopIndex={hoveredStopIndex}
+          isDraggingMarker={isDraggingMarker}
+          loading={loading}
+          onStopChange={updateStop}
+          addStop={addStop}
+          removeStop={removeStop}
+          clearStop={clearStop}
+          reorderStops={reorderStops}
+        />
+      </div>
+    </div>
+  );
+}

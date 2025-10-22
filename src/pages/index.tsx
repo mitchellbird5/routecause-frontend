@@ -14,6 +14,7 @@ import { useStops } from "@/components/hooks/useStops";
 import { useTripPlanner } from "@/components/hooks/useTripPlanner";
 import { useAutoScroll } from "@/components/hooks/useAutoScroll";
 import HeaderBar from "../components/HeaderBar";
+import { VehicleTripPanel } from "../components/VehicleTripPanel";
 
 const TripPlanner = dynamic(() => import("../components/TripPlanner"), { ssr: false });
 const DynamicMap = dynamic(() => import("../components/MapComponent"), { ssr: false });
@@ -142,27 +143,18 @@ export default function Home() {
       <HeaderBar autoScrollEnabled={autoScrollEnabled} setAutoScrollEnabled={setAutoScrollEnabled} />
 
       <div className="main-panel">
-        <div className="left-panel">
-          <div className="panel select-vehicle-panel">
-            <h2>Select Vehicle...</h2>
-            <VehicleForm onVehicleSelect={setSelectedVehicle} />
-          </div>
-
-          <div className="panel choose-route-panel">
-            <h2>Choose Route...</h2>
-            <TripPlanner
-              stops={stops}
-              hoveredStopIndex={hoveredStopIndex}
-              isDraggingMarker={isDraggingMarker}
-              loading={loading}
-              onStopChange={updateStop}
-              addStop={addStop}
-              removeStop={removeStop}
-              clearStop={clearStopResults}
-              reorderStops={reorderStops}
-            />
-          </div>
-        </div>
+        <VehicleTripPanel
+          stops={stops}
+          hoveredStopIndex={hoveredStopIndex}
+          isDraggingMarker={isDraggingMarker}
+          loading={loading}
+          updateStop={updateStop}
+          addStop={addStop}
+          removeStop={removeStop}
+          clearStop={clearStopResults}
+          reorderStops={reorderStops}
+          setSelectedVehicle={setSelectedVehicle}
+        />
 
         <div className="panel map-panel">
           <div className="map-section">
