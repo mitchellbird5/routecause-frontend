@@ -7,7 +7,6 @@ import { AddressCoordinates, Coordinates } from "@/types/distance.types";
 
 interface AddressAutocompleteProps {
   value: string;
-  // coords is optional now (important!)
   onSelect: (address: string, coords?: Coordinates) => void;
   placeholder?: string;
   disabled?: boolean;

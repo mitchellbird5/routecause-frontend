@@ -11,6 +11,7 @@ import { useAutoScroll } from "@/components/hooks/useAutoScroll";
 import HeaderBar from "../components/HeaderBar";
 import { VehicleTripPanel } from "../components/VehicleTripPanel";
 import ResultsSection from "@/components/ResultsSection";
+import { useMapState } from "@/components/hooks/useMap";
 
 const DynamicMap = dynamic(() => import("../components/MapComponent"), { ssr: false });
 
@@ -19,11 +20,7 @@ export default function Home() {
   // STATE
   // -------------------------------
   const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | undefined>(undefined);
-  const [hoveredStopIndex, setHoveredStopIndex] = useState<number | null>(null);
-  const [isDraggingMarker, setIsDraggingMarker] = useState(false);
-  const [routeValid, setRouteValid] = useState(true);
   const [emissionsLoaded, setEmissionsLoaded] = useState<Record<string, boolean>>({});
-  const [routePlotted, setRoutePlotted] = useState(false);
   const [autoScrollEnabled, setAutoScrollEnabled] = useState(true);
 
   const resultsRef = useRef<HTMLDivElement | null>(null);
@@ -49,6 +46,17 @@ export default function Home() {
     clearTripResults, 
     setLoading
   } = useTripPlanner();
+
+  const {
+    hoveredStopIndex,
+    setHoveredStopIndex,
+    isDraggingMarker,
+    setIsDraggingMarker,
+    routeValid,
+    setRouteValid,
+    routePlotted,
+    setRoutePlotted
+  } = useMapState();
 
   // -------------------------------
   // CLEAR STOP AND RESULTS
@@ -126,9 +134,6 @@ export default function Home() {
     !selectedVehicle &&
     stops.filter((s) => s.address.trim() !== "").length > 1;
 
-  // -------------------------------
-  // RENDER
-  // -------------------------------
   return (
     <div className="trip-planner-container-dark">
       <HeaderBar autoScrollEnabled={autoScrollEnabled} setAutoScrollEnabled={setAutoScrollEnabled} />
