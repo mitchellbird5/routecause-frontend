@@ -95,7 +95,11 @@ export default function TripPlanner({
       </div>
 
       <div className="planner-actions" style={{ opacity: loading ? 0.5 : 1, pointerEvents: loading ? "none" : "all" }}>
-        <button onClick={addStop} className="route-button button">
+        <button 
+          onClick={addStop} 
+          className="route-button button"
+          data-testid="add-stop-button"
+        >
           <Plus size={20} className="lucide-icon"/>
         </button>
       </div>
