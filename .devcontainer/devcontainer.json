@@ -10,12 +10,6 @@
 	"customizations": {
     "vscode": {
       "extensions": [
-        "ms-vscode.vscode-typescript-next",
-        "dbaeumer.vscode-eslint",
-        "esbenp.prettier-vscode",
-        "eamodio.gitlens",
-        "christian-kohler.path-intellisense",
-        "ms-azuretools.vscode-docker",
         "Orta.vscode-jest"
       ],
       "settings": {

@@ -1,4 +1,3 @@
-// src/components/ResultsSection.tsx
 "use client";
 
 import ResultsTable from "./ResultsTable";
@@ -9,7 +8,7 @@ interface ResultsSectionProps {
   tripResult: TripResult | null;
   loading: boolean;
   emissionsLoaded: Record<string, boolean>;
-  setEmissionsLoaded: (value: Record<string, boolean>) => void;
+  setEmissionsLoaded: React.Dispatch<React.SetStateAction<Record<string, boolean>>>;
   resultsRef: React.RefObject<HTMLDivElement | null>;
 }
 
@@ -30,7 +29,10 @@ export default function ResultsSection({
         <h2>Emissions Comparison</h2>
         {loading ? (
           <div className="emissions-comparison-loading">
-            <div className="spinner"></div>
+            <div 
+              className="spinner">
+              aria-label = "Results Section Spinner"
+            </div>
           </div>
         ) : (
           <>
@@ -41,7 +43,7 @@ export default function ResultsSection({
                 column="category"
                 filter={category}
                 onLoaded={() =>
-                  setEmissionsLoaded({ ...emissionsLoaded, [category]: true })
+                  setEmissionsLoaded(prev => ({ ...prev, [category]: true }))
                 }
               />
             ))}

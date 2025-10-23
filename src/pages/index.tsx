@@ -68,15 +68,12 @@ export function VehicleTripPanel({
 }
 
 export default function Home() {
-  // -------------------------------
-  // STATE
-  // -------------------------------
   const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | undefined>(undefined);
   const [emissionsLoaded, setEmissionsLoaded] = useState<Record<string, boolean>>({});
   const [autoScrollEnabled, setAutoScrollEnabled] = useState(true);
 
   const resultsRef = useRef<HTMLDivElement | null>(null);
-
+  
   const {
     stops,
     setStops,
@@ -90,13 +87,13 @@ export default function Home() {
     clearTripInputs,
   } = useStops();
 
-  const { 
-    tripResult, 
-    loading, 
-    tripVersion, 
-    planTrip, 
-    clearTripResults, 
-    setLoading
+  const {
+    tripResult,
+    loading,
+    tripVersion,
+    planTrip,
+    clearTripResults,
+    setLoading,
   } = useTripPlanner();
 
   const {
@@ -107,46 +104,36 @@ export default function Home() {
     routeValid,
     setRouteValid,
     routePlotted,
-    setRoutePlotted
+    setRoutePlotted,
   } = useMapState();
 
-  // -------------------------------
-  // CLEAR STOP AND RESULTS
-  // -------------------------------
   const clearStopResults = (index: number) => {
     clearStop(index);
     clearTripResults();
     setEmissionsLoaded({ Food: false, Travel: false, Appliance: false });
   };
 
-  // -------------------------------
-  // CLEAR ROUTE INPUTS AND RESULTS
-  // -------------------------------
   const clearTrip = () => {
     clearTripInputs();
     clearTripResults();
   };
 
-  // -------------------------------
-  // RECALCULATE TRIP WHEN STOPS/VEHICLE CHANGE
-  // -------------------------------
   useEffect(() => {
     if (shouldRecalculate && selectedVehicle && stops.length > 1) {
-      const allValid = stops.every(stop => stop.coords[0] !== 0 && stop.coords[1] !== 0);
+      const allValid = stops.every(
+        (stop) => stop.coords[0] !== 0 && stop.coords[1] !== 0
+      );
       setRouteValid(allValid);
 
       if (allValid) {
         setLoading(true);
-        planTrip(stops, selectedVehicle);       
+        planTrip(stops, selectedVehicle);
       }
 
       setShouldRecalculate(false);
     }
   }, [shouldRecalculate, stops, selectedVehicle, planTrip]);
 
-  // -------------------------------
-  // SCROLL TO RESULTS WHEN READY
-  // -------------------------------
   useAutoScroll({
     tripResult,
     routePlotted,
@@ -156,13 +143,10 @@ export default function Home() {
     tripVersion,
   });
 
-  // -------------------------------
-  // HANDLE MARKER DRAG
-  // -------------------------------
   const handleMarkerDragEnd = async (newPos: Coordinates, index: number) => {
     try {
       const newAddress = await fetchReverseGeocode(newPos[0], newPos[1]);
-      setStops(prev => {
+      setStops((prev) => {
         const newStops = [...prev];
         newStops[index] = { address: newAddress, coords: newPos };
         return newStops;
@@ -188,7 +172,10 @@ export default function Home() {
 
   return (
     <div className="trip-planner-container-dark">
-      <HeaderBar autoScrollEnabled={autoScrollEnabled} setAutoScrollEnabled={setAutoScrollEnabled} />
+      <HeaderBar
+        autoScrollEnabled={autoScrollEnabled}
+        setAutoScrollEnabled={setAutoScrollEnabled}
+      />
 
       <div className="main-panel">
         <VehicleTripPanel

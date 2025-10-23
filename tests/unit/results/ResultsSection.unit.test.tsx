@@ -107,11 +107,16 @@ describe("ResultsSection", () => {
 
     const foodButton = screen.getByTestId("mock-emissions-Food").querySelector("button")!;
     foodButton.click();
-    expect(mockSetEmissionsLoaded).toHaveBeenCalledWith({ Food: true });
+
+    // Grab the first call argument
+    const foodUpdater = mockSetEmissionsLoaded.mock.calls[0][0] as (prev: Record<string, boolean>) => Record<string, boolean>;
+    expect(foodUpdater({})).toEqual({ Food: true });
 
     const travelButton = screen.getByTestId("mock-emissions-Travel").querySelector("button")!;
     travelButton.click();
-    expect(mockSetEmissionsLoaded).toHaveBeenCalledWith({ Travel: true });
+    const travelUpdater = mockSetEmissionsLoaded.mock.calls[1][0] as (prev: Record<string, boolean>) => Record<string, boolean>;
+    expect(travelUpdater({ Food: true })).toEqual({ Food: true, Travel: true });
+
   });
 
   it("attaches resultsRef to the container div", () => {
