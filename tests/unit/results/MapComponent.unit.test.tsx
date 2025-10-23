@@ -22,7 +22,7 @@ jest.mock("react-leaflet", () => ({
 }));
 
 // --- Mock DraggableMarker ---
-jest.mock("../../../src/components/results/MapMarker", () => ({
+jest.mock("@/components/results/MapMarker", () => ({
   DraggableMarker: ({ position, extraEventHandlers, keyProp }: any) => (
     <div
       data-testid={`marker-${keyProp}`}
