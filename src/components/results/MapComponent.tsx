@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useMemo, useState } from "react";
-import { MapContainer, TileLayer, Polyline, useMap, Marker } from "react-leaflet";
+import { MapContainer, TileLayer, Polyline, useMap } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import { Stops, OsrmRoute } from "../../types/trip.types";
 import { Coordinates } from "../../types/distance.types";
 import { RefreshCw, Trash2 } from "lucide-react";
+import { DraggableMarker } from "./MapMarker";
 
 interface MapComponentProps {
   routeCoords?: OsrmRoute;
@@ -21,17 +22,6 @@ interface MapComponentProps {
   onMarkerDragEnd?: (newPos: Coordinates, index: number) => void;
   loading?: boolean;
   onRoutePlotComplete?: () => void; // <-- new
-}
-
-interface DraggableMarkerProps {
-  keyProp: number;
-  position: Coordinates;
-  icon: L.DivIcon;
-  extraEventHandlers?: Record<string, (...args: any[]) => void>;
-  onMarkerDragEnd?: (newPos: Coordinates, index: number) => void;
-  setHoveredStopIndex?: (i: number | null) => void;
-  setIsDraggingMarker?: (dragging: boolean) => void;
-  draggable?: boolean;
 }
 
 // --- FitBounds only reacts to changes in coords ---
@@ -72,110 +62,7 @@ function FitBounds({ coords, disabled, onComplete }: FitBoundsProps) {
   return null;
 }
 
-// --- Draggable Marker ---
-const DraggableMarker: React.FC<DraggableMarkerProps> = ({
-  keyProp,
-  position,
-  icon,
-  extraEventHandlers = {},
-  onMarkerDragEnd,
-  setHoveredStopIndex,
-  setIsDraggingMarker,
-  draggable = true,
-}) => {
-  const markerRef = useRef<L.Marker | null>(null);
-  const map = useMap();
-  const isMobile = /Mobi|Android/i.test(navigator.userAgent);
 
-  useEffect(() => {
-    if (markerRef.current) markerRef.current.setLatLng(position);
-  }, [position]);
-
-  if (isMobile || !draggable) {
-    return <Marker key={keyProp} position={position} icon={icon} ref={markerRef} />;
-  }
-
-  const startDrag = useMemo(
-    () => (e: L.LeafletMouseEvent) => {
-      e.originalEvent.preventDefault();
-      map.dragging.disable();
-      setIsDraggingMarker?.(true);
-
-      if (!markerRef.current) return;
-      const markerElement = markerRef.current.getElement();
-      if (!markerElement) return;
-
-      const rect = markerElement.getBoundingClientRect();
-      const offsetX = e.originalEvent.clientX - (rect.left + rect.width / 2);
-      const offsetY = e.originalEvent.clientY - (rect.top + rect.height / 2);
-
-      const panMargin = 50;
-      const panSpeed = 10;
-      let animationId: number;
-      let currentLatLng: Coordinates = position;
-
-      const lastMousePos = { current: map.mouseEventToContainerPoint(e.originalEvent) };
-
-      const autoPanAndDrag = () => {
-        if (!lastMousePos.current) return;
-
-        const point = lastMousePos.current;
-        const mapSize = map.getSize();
-
-        let panX = 0;
-        let panY = 0;
-        if (point.x < panMargin) panX = -panSpeed;
-        else if (point.x > mapSize.x - panMargin) panX = panSpeed;
-        if (point.y < panMargin) panY = -panSpeed;
-        else if (point.y > mapSize.y - panMargin) panY = panSpeed;
-
-        if (panX !== 0 || panY !== 0) map.panBy([panX, panY], { animate: false });
-
-        const adjustedPoint = L.point(point.x - offsetX, point.y - offsetY);
-        const latlng = map.containerPointToLatLng(adjustedPoint);
-        currentLatLng = [latlng.lat, latlng.lng];
-
-        markerRef.current?.setLatLng(latlng);
-        animationId = requestAnimationFrame(autoPanAndDrag);
-      };
-
-      const onMouseMove = (moveEvent: MouseEvent) => {
-        lastMousePos.current = map.mouseEventToContainerPoint(moveEvent);
-      };
-
-      const stopDrag = () => {
-        window.removeEventListener("mousemove", onMouseMove);
-        window.removeEventListener("mouseup", stopDrag);
-        cancelAnimationFrame(animationId);
-        map.dragging.enable();
-        setIsDraggingMarker?.(false);
-        setHoveredStopIndex?.(keyProp);
-        onMarkerDragEnd?.(currentLatLng, keyProp);
-      };
-
-      window.addEventListener("mousemove", onMouseMove);
-      window.addEventListener("mouseup", stopDrag);
-      animationId = requestAnimationFrame(autoPanAndDrag);
-    },
-    [map, keyProp, setHoveredStopIndex, setIsDraggingMarker, onMarkerDragEnd, position]
-  );
-
-  const mergedEventHandlers = useMemo(
-    () => ({ mousedown: startDrag, ...extraEventHandlers }),
-    [startDrag, extraEventHandlers]
-  );
-
-  return (
-    <Marker
-      key={keyProp}
-      draggable={false}
-      position={position}
-      ref={markerRef}
-      icon={icon}
-      eventHandlers={mergedEventHandlers}
-    />
-  );
-};
 
 // --- Main Map Component ---
 export default function MapComponent({
