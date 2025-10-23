@@ -12,7 +12,11 @@ export function SelectedVehicleCard({ vehicle, onClear }: SelectedVehicleCardPro
     <div className="selected-vehicle-card">
       <div className="selected-vehicle-header">
         <div className="selected-vehicle-title">Selected Vehicle</div>
-        <button className="close-btn selected-vehicle-clear-btn" onClick={onClear}>
+        <button 
+          className="close-btn selected-vehicle-clear-btn" 
+          onClick={onClear}
+          aria-label="Clear selected vehicle"
+        >
           ✕
         </button>
       </div>

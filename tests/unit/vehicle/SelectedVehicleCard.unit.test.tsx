@@ -31,7 +31,7 @@ describe("SelectedVehicleCard", () => {
   it("calls onClear when clear button clicked", () => {
     const onClearMock = jest.fn();
     render(<SelectedVehicleCard vehicle={vehicle} onClear={onClearMock} />);
-    fireEvent.click(screen.getByRole("button", { name: "✕" }));
+    fireEvent.click(screen.getByRole("button", { name: "Clear selected vehicle" }));
     expect(onClearMock).toHaveBeenCalledTimes(1);
   });
 });

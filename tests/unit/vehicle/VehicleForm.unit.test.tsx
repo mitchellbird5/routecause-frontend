@@ -103,7 +103,7 @@ describe("VehicleForm", () => {
     fireEvent.click(screen.getByText(/Toyota Corolla \(2020\)/).closest("div")!);
     fireEvent.click(screen.getByRole("button", { name: "Confirm Vehicle" }));
 
-    const clearButton = screen.getByRole("button", { name: "✕" });
+    const clearButton = screen.getByRole("button", { name: "Clear selected vehicle" });
     fireEvent.click(clearButton);
 
     expect(screen.queryByText(/Toyota Corolla \(2020\)/)).not.toBeInTheDocument();
