@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Check } from "lucide-react";
-import { Vehicle } from "../types/vehicle.types";
+import { Vehicle } from "../../types/vehicle.types";
 
 interface VehicleOverlayProps {
   vehicles: Vehicle[];
@@ -70,9 +70,10 @@ export function VehicleOverlay({ vehicles, onSelectVehicle, onClose }: VehicleOv
         </div>
 
         {filteredVehicles.length > 0 && (
-          <div className="vehicle-confirm-button">
+          <div className="vehicle-confirm-button" >
             <button
               className="button"
+              aria-label="Confirm Vehicle"
               onClick={() => {
                 const vehicle = vehicles.find((v) => v.id === selectedVehicleId);
                 if (vehicle) onSelectVehicle(vehicle);

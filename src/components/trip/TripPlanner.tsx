@@ -12,9 +12,9 @@ import {
   SortableContext,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import { SortableItem } from "./SortableItem";
-import { Stops } from "../types/trip.types";
-import { Coordinates } from "../types/distance.types";
+import { SortableItem } from "../trip/SortableItem";
+import { Stops } from "../../types/trip.types";
+import { Coordinates } from "../../types/distance.types";
 import { Plus } from "lucide-react";
 
 export interface TripPlannerProps {

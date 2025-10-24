@@ -1,0 +1,162 @@
+// __tests__/useStops.test.tsx
+import { renderHook, act } from "@testing-library/react";
+import { useStops } from "@/components/hooks/useStops";
+import { fetchGeocode } from "@/services/geocodeService";
+
+// Mock fetchGeocode
+jest.mock("@/services/geocodeService", () => ({
+  fetchGeocode: jest.fn(),
+}));
+
+describe("useStops", () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+    (fetchGeocode as jest.Mock).mockReset();
+  });
+
+  afterEach(() => {
+    jest.runOnlyPendingTimers();
+    jest.useRealTimers();
+  });
+
+  it("initializes with default stops", () => {
+    const { result } = renderHook(() => useStops());
+
+    expect(result.current.stops).toEqual([
+      { address: "", coords: [0, 0] },
+      { address: "", coords: [0, 0] },
+    ]);
+    expect(result.current.shouldRecalculate).toBe(false);
+  });
+
+  it("updateStop with coordinates skips geocode and sets shouldRecalculate", () => {
+    const { result } = renderHook(() => useStops());
+
+    act(() => {
+      result.current.updateStop(0, "Test Address", [1, 2]);
+    });
+
+    expect(result.current.stops[0]).toEqual({ address: "Test Address", coords: [1, 2] });
+    expect(result.current.shouldRecalculate).toBe(true);
+  });
+
+  it("updateStop without coordinates triggers debounce geocode", async () => {
+    (fetchGeocode as jest.Mock).mockResolvedValue([3, 4]);
+    const { result } = renderHook(() => useStops());
+
+    act(() => {
+      result.current.updateStop(0, "Geo Address");
+    });
+
+    // Fast-forward debounce
+    jest.advanceTimersByTime(800);
+
+    // Wait for the async setTimeout callback to run
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    expect(fetchGeocode).toHaveBeenCalledWith("Geo Address");
+    expect(result.current.stops[0]).toEqual({ address: "Geo Address", coords: [3, 4] });
+    expect(result.current.shouldRecalculate).toBe(true);
+  });
+
+  it("updateStop with empty address resets coords to [0,0]", () => {
+    const { result } = renderHook(() => useStops());
+
+    act(() => {
+      result.current.updateStop(0, "");
+    });
+
+    jest.advanceTimersByTime(800);
+
+    expect(result.current.stops[0]).toEqual({ address: "", coords: [0, 0] });
+  });
+
+  it("addStop inserts a new stop before the last one", () => {
+    const { result } = renderHook(() => useStops());
+
+    act(() => {
+      result.current.addStop();
+    });
+
+    expect(result.current.stops.length).toBe(3);
+    expect(result.current.stops[1]).toEqual({ address: "", coords: [0, 0] });
+  });
+
+  it("removeStop deletes a stop and sets shouldRecalculate", () => {
+    const { result } = renderHook(() => useStops([
+      { address: "A", coords: [1, 1] },
+      { address: "B", coords: [2, 2] },
+      { address: "C", coords: [3, 3] },
+    ]));
+
+    act(() => {
+      result.current.removeStop(1);
+    });
+
+    expect(result.current.stops).toEqual([
+      { address: "A", coords: [1, 1] },
+      { address: "C", coords: [3, 3] },
+    ]);
+    expect(result.current.shouldRecalculate).toBe(true);
+  });
+
+  it("removeStop alerts if only two stops left", () => {
+    window.alert = jest.fn();
+    const { result } = renderHook(() => useStops());
+
+    act(() => {
+      result.current.removeStop(0);
+    });
+
+    expect(window.alert).toHaveBeenCalledWith("Start and End point required.");
+    expect(result.current.stops.length).toBe(2);
+  });
+
+  it("clearStop resets a stop and sets shouldRecalculate", () => {
+    const { result } = renderHook(() => useStops([
+      { address: "A", coords: [1, 1] },
+      { address: "B", coords: [2, 2] },
+    ]));
+
+    act(() => {
+      result.current.clearStop(0);
+    });
+
+    expect(result.current.stops[0]).toEqual({ address: "", coords: [0, 0] });
+    expect(result.current.shouldRecalculate).toBe(true);
+  });
+
+  it("reorderStops moves stops and sets shouldRecalculate if all valid", () => {
+    const { result } = renderHook(() => useStops([
+      { address: "A", coords: [1, 1] },
+      { address: "B", coords: [2, 2] },
+      { address: "C", coords: [3, 3] },
+    ]));
+
+    act(() => {
+      result.current.reorderStops(0, 2);
+    });
+
+    expect(result.current.stops.map(s => s.address)).toEqual(["B", "C", "A"]);
+    expect(result.current.shouldRecalculate).toBe(true);
+  });
+
+  it("clearTripInputs resets stops and shouldRecalculate", () => {
+    const { result } = renderHook(() => useStops([
+      { address: "A", coords: [1, 1] },
+      { address: "B", coords: [2, 2] },
+    ]));
+
+    act(() => {
+      result.current.clearTripInputs();
+    });
+
+    expect(result.current.stops).toEqual([
+      { address: "", coords: [0, 0] },
+      { address: "", coords: [0, 0] },
+    ]);
+    expect(result.current.shouldRecalculate).toBe(false);
+  });
+});

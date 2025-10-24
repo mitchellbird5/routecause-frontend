@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import debounce from "lodash.debounce";
-import { fetchGeocodeMulti } from "../services/geocodeService";
+import { fetchGeocodeMulti } from "../../services/geocodeService";
 import { AddressCoordinates, Coordinates } from "@/types/distance.types";
 
 interface AddressAutocompleteProps {

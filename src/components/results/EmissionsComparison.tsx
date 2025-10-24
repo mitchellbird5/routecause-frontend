@@ -153,7 +153,12 @@ const EmissionCard = ({
   }, []);
 
   return (
-    <div className="emissions-card" onClick={onClick} role="button" tabIndex={0}>
+    <div className="emissions-card" 
+      onClick={onClick} 
+      role="button" 
+      tabIndex={0}
+      data-testid={`emissions-card-${row.label}`}
+    >
       <div className="emissions-card-icon-wrapper">
         {Icon && <Icon size={55} strokeWidth={1.5} color="currentColor" />}
       </div>

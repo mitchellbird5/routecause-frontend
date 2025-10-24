@@ -2,14 +2,14 @@
 import React from "react";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import TripPlanner, { TripPlannerProps } from "@/components/TripPlanner";
+import TripPlanner, { TripPlannerProps } from "@/components/trip/TripPlanner";
 import { Stops } from "@/types/trip.types";
 
 // -----------------------------
 // Mock SortableItem
 // -----------------------------
 // Uncontrolled input mock to allow typing and onChange propagation
-jest.mock("@/components/SortableItem", () => ({
+jest.mock("@/components/trip/SortableItem", () => ({
   SortableItem: ({
     id,
     value,
