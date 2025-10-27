@@ -6,6 +6,7 @@ services:
       dockerfile: Dockerfile
     volumes:
       - .:/app:delegated
+      - /app/node_modules
     expose:
       - 3000
     environment:
