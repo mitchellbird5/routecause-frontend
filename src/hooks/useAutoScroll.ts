@@ -34,5 +34,5 @@ export function useAutoScroll({
     }
   }, [tripResult, routePlotted, emissionsLoaded, autoScrollEnabled, tripVersion, resultsRef]);
 
-  return { autoScrollEnabled, setAutoScrollEnabled };
+  return { autoScrollEnabled, setAutoScrollEnabled, resultsRef };
 }
