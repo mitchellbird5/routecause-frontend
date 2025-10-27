@@ -11,8 +11,7 @@ const customJestConfig = {
   ],
   moduleNameMapper: {
     "^@/(.*)$": "<rootDir>/src/$1",
-  },
-  roots: ['<rootDir>/src'],
+  }
 };
 
 export default createJestConfig(customJestConfig);
