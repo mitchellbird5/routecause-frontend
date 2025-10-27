@@ -1,7 +1,7 @@
 "use client";
 
-import ResultsTable from "./ResultsTable";
-import EmissionsComparison from "./EmissionsComparison";
+import ResultsTable from "../results/ResultsTable";
+import EmissionsComparison from "../results/EmissionsComparison";
 import { TripResult } from "../../types/trip.types";
 
 interface ResultsSectionProps {
@@ -28,8 +28,9 @@ export default function ResultsSection({
         {loading ? (
           <div className="emissions-comparison-loading">
             <div 
-              className="spinner">
+              className="spinner"
               aria-label = "Results Section Spinner"
+            >
             </div>
           </div>
         ) : (

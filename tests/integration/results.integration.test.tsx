@@ -1,6 +1,6 @@
 import React from "react";
 import { render, screen, waitFor, fireEvent } from "@testing-library/react";
-import ResultsSection from "@/components/results/ResultsSection";
+import ResultsSection from "@/components/panels/ResultsSection";
 import { TripResult } from "@/types/trip.types";
 
 jest.mock("@/components/results/EmissionsComparison", () => {

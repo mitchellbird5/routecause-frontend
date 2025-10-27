@@ -5,7 +5,7 @@ import { useStops } from "@/hooks/useStops";
 import { useTripPlanner } from "@/hooks/useTripPlanner";
 import { useAutoScroll } from "@/hooks/useAutoScroll";
 import HeaderBar from "../components/header/HeaderBar";
-import ResultsSection from "@/components/results/ResultsSection";
+import ResultsSection from "@/components/panels/ResultsSection";
 import { useMapState } from "@/hooks/useMap";
 import { VehicleTripPanel } from "@/components/panels/VehicleTripPanel";
 import { getRouteWarning, getVehicleWarning } from "@/lib/useWarnings";
