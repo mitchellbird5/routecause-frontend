@@ -1,8 +1,6 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useState, useRef } from "react";
-import { Vehicle } from "../types/vehicle.types";
 import { useStops } from "@/hooks/useStops";
 import { useTripPlanner } from "@/hooks/useTripPlanner";
 import { useAutoScroll } from "@/hooks/useAutoScroll";
@@ -21,8 +19,6 @@ import { useAutoRecalculate } from "@/hooks/useAutoRecalculate";
 const DynamicMap = dynamic(() => import("../components/results/MapComponent"), { ssr: false });
 
 export default function Home() {
-  const resultsRef = useRef<HTMLDivElement | null>(null);
-  
   const {
     stops,
     setStops,
@@ -74,11 +70,10 @@ export default function Home() {
     planTrip,
   });
 
-  const { autoScrollEnabled, setAutoScrollEnabled } = useAutoScroll({
+  const { autoScrollEnabled, setAutoScrollEnabled, resultsRef } = useAutoScroll({
     tripResult,
     routePlotted,
     emissionsLoaded,
-    resultsRef,
     tripVersion,
   });
 
