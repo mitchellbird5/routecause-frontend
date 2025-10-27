@@ -7,7 +7,6 @@ import { TripResult } from "../../types/trip.types";
 interface ResultsSectionProps {
   tripResult: TripResult | null;
   loading: boolean;
-  emissionsLoaded: Record<string, boolean>;
   setEmissionsLoaded: React.Dispatch<React.SetStateAction<Record<string, boolean>>>;
   resultsRef: React.RefObject<HTMLDivElement | null>;
 }
@@ -15,7 +14,6 @@ interface ResultsSectionProps {
 export default function ResultsSection({
   tripResult,
   loading,
-  emissionsLoaded,
   setEmissionsLoaded,
   resultsRef,
 }: ResultsSectionProps) {

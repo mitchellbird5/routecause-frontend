@@ -1,5 +1,15 @@
 import { useEffect } from "react";
 import { scrollToSection } from "@/utils/scroll";
+import { TripResult } from "@/types/trip.types";
+
+interface useAutoScrollProps {
+  tripResult: TripResult | null;
+  routePlotted: boolean;
+  emissionsLoaded: Record<string, boolean>;
+  autoScrollEnabled: boolean;
+  resultsRef: React.RefObject<HTMLDivElement | null>;
+  tripVersion: number
+}
 
 export function useAutoScroll({
   tripResult,
@@ -8,7 +18,7 @@ export function useAutoScroll({
   autoScrollEnabled,
   resultsRef,
   tripVersion,
-}: any) {
+}: useAutoScrollProps) {
   useEffect(() => {
     if (!tripResult || !routePlotted) return;
     const allReady =
