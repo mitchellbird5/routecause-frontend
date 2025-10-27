@@ -4,8 +4,8 @@ import dynamic from "next/dynamic";
 import { useStops } from "@/hooks/useStops";
 import { useTripPlanner } from "@/hooks/useTripPlanner";
 import { useAutoScroll } from "@/hooks/useAutoScroll";
-import HeaderBar from "../components/header/HeaderBar";
-import ResultsSection from "@/components/panels/ResultsSection";
+import HeaderBar from "../components/panels/HeaderBar";
+import ResultsPanel from "@/components/panels/ResultsPanel";
 import { useMapState } from "@/hooks/useMap";
 import { VehicleTripPanel } from "@/components/panels/VehicleTripPanel";
 import { getRouteWarning, getVehicleWarning } from "@/lib/useWarnings";
@@ -115,14 +115,13 @@ export default function Home() {
         </div>
       </div>
 
-      {(tripResult !== null || loading) && (
-        <ResultsSection
-          tripResult={tripResult}
-          loading={loading}
-          setEmissionsLoaded={setEmissionsLoaded}
-          resultsRef={resultsRef}
-        />
-      )}
+      <ResultsPanel
+        tripResult={tripResult}
+        loading={loading}
+        setEmissionsLoaded={setEmissionsLoaded}
+        resultsRef={resultsRef}
+      />
+      
     </div>
   );
 }

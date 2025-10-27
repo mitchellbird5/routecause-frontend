@@ -1,5 +1,5 @@
 import { render, screen, fireEvent, within } from "@testing-library/react";
-import HeaderBar from "@/components/header/HeaderBar";
+import HeaderBar from "@/components/panels/HeaderBar";
 
 // Mock child components
 jest.mock("@/components/header/License", () => () => <button>License</button>);

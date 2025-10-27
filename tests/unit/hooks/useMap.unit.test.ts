@@ -1,6 +1,6 @@
 // __tests__/useMapState.test.tsx
 import { renderHook, act } from "@testing-library/react";
-import { useMapState } from "@/components/hooks/useMap";
+import { useMapState } from "@/hooks/useMap";
 
 describe("useMapState", () => {
   it("returns the correct initial state", () => {
