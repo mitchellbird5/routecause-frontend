@@ -12,7 +12,7 @@ import HeaderBar from "../components/header/HeaderBar";
 import ResultsSection from "@/components/results/ResultsSection";
 import { useMapState } from "@/hooks/useMap";
 import { VehicleTripPanel } from "@/components/panels/VehicleTripPanel";
-
+import { getRouteWarning, getVehicleWarning } from "@/hooks/useWarnings";
 
 const DynamicMap = dynamic(() => import("../components/results/MapComponent"), { ssr: false });
 
@@ -106,19 +106,6 @@ export default function Home() {
     }
   };
 
-  const shouldShowRouteWarning =
-    stops.length >= 2 &&
-    stops[0].coords[0] !== 0 &&
-    stops[0].coords[1] !== 0 &&
-    stops[stops.length - 1].coords[0] !== 0 &&
-    stops[stops.length - 1].coords[1] !== 0 &&
-    !routeValid &&
-    !loading;
-
-  const shouldShowVehicleWarning =
-    !selectedVehicle &&
-    stops.filter((s) => s.address.trim() !== "").length > 1;
-
   return (
     <div className="trip-planner-container-dark">
       <HeaderBar
@@ -144,8 +131,8 @@ export default function Home() {
           <DynamicMap
             routeCoords={tripResult?.route || []}
             stops={stops}
-            shouldShowRouteWarning={shouldShowRouteWarning}
-            shouldShowVehicleWarning={shouldShowVehicleWarning}
+            shouldShowRouteWarning={getRouteWarning({ stops, routeValid, loading })}
+            shouldShowVehicleWarning={getVehicleWarning({ selectedVehicle, stops })}
             setHoveredStopIndex={setHoveredStopIndex}
             setIsDraggingMarker={setIsDraggingMarker}
             onClearTrip={clearTrip}
