@@ -1,6 +1,6 @@
 // __tests__/useAutoScroll.test.tsx
 import { renderHook } from "@testing-library/react";
-import { useAutoScroll } from "@/components/hooks/useAutoScroll";
+import { useAutoScroll } from "@/hooks/useAutoScroll";
 import { scrollToSection } from "@/utils/scroll";
 
 // Mock scrollToSection

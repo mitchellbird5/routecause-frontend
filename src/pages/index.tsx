@@ -1,10 +1,8 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useState, useEffect, useRef } from "react";
-import { Coordinates } from "../types/distance.types";
+import { useState, useRef } from "react";
 import { Vehicle } from "../types/vehicle.types";
-import { fetchReverseGeocode } from "@/services/geocodeService";
 import { useStops } from "@/hooks/useStops";
 import { useTripPlanner } from "@/hooks/useTripPlanner";
 import { useAutoScroll } from "@/hooks/useAutoScroll";
@@ -13,6 +11,12 @@ import ResultsSection from "@/components/results/ResultsSection";
 import { useMapState } from "@/hooks/useMap";
 import { VehicleTripPanel } from "@/components/panels/VehicleTripPanel";
 import { getRouteWarning, getVehicleWarning } from "@/hooks/useWarnings";
+import {
+  createClearStopResults,
+  createClearTrip,
+  createHandleMarkerDragEnd,
+} from "@/lib/tripHandlers";
+import { useAutoRecalculate } from "@/hooks/useAutoRecalculate";
 
 const DynamicMap = dynamic(() => import("../components/results/MapComponent"), { ssr: false });
 
@@ -56,32 +60,19 @@ export default function Home() {
     setRoutePlotted,
   } = useMapState();
 
-  const clearStopResults = (index: number) => {
-    clearStop(index);
-    clearTripResults();
-    setEmissionsLoaded({ Food: false, Travel: false, Appliance: false });
-  };
+  const clearStopResults = createClearStopResults(clearStop, clearTripResults, setEmissionsLoaded);
+  const clearTrip = createClearTrip(clearTripInputs, clearTripResults);
+  const handleMarkerDragEnd = createHandleMarkerDragEnd(setStops, setShouldRecalculate);
 
-  const clearTrip = () => {
-    clearTripInputs();
-    clearTripResults();
-  };
-
-  useEffect(() => {
-    if (shouldRecalculate && selectedVehicle && stops.length > 1) {
-      const allValid = stops.every(
-        (stop) => stop.coords[0] !== 0 && stop.coords[1] !== 0
-      );
-      setRouteValid(allValid);
-
-      if (allValid) {
-        setLoading(true);
-        planTrip(stops, selectedVehicle);
-      }
-
-      setShouldRecalculate(false);
-    }
-  }, [shouldRecalculate, stops, selectedVehicle, planTrip]);
+  useAutoRecalculate({
+    shouldRecalculate,
+    setShouldRecalculate,
+    stops,
+    selectedVehicle,
+    setRouteValid,
+    setLoading,
+    planTrip,
+  });
 
   useAutoScroll({
     tripResult,
@@ -92,19 +83,6 @@ export default function Home() {
     tripVersion,
   });
 
-  const handleMarkerDragEnd = async (newPos: Coordinates, index: number) => {
-    try {
-      const newAddress = await fetchReverseGeocode(newPos[0], newPos[1]);
-      setStops((prev) => {
-        const newStops = [...prev];
-        newStops[index] = { address: newAddress, coords: newPos };
-        return newStops;
-      });
-      setShouldRecalculate(true);
-    } catch (err) {
-      console.error("Reverse geocode failed", err);
-    }
-  };
 
   return (
     <div className="trip-planner-container-dark">
