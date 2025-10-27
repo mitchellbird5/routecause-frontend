@@ -9,6 +9,8 @@ export function useTripPlanner() {
   const [tripResult, setTripResult] = useState<TripResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [tripVersion, setTripVersion] = useState(0);
+  const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | undefined>(undefined);
+  const [emissionsLoaded, setEmissionsLoaded] = useState<Record<string, boolean>>({});
 
   const planTrip = useCallback(
     async (stops: Stops, vehicle: Vehicle) => {
@@ -34,5 +36,16 @@ export function useTripPlanner() {
 
   const clearTripResults = () => setTripResult(null);
 
-  return { tripResult, loading, tripVersion, planTrip, clearTripResults, setLoading };
+  return { 
+    tripResult, 
+    loading, 
+    tripVersion, 
+    planTrip, 
+    clearTripResults, 
+    setLoading,
+    selectedVehicle,
+    setSelectedVehicle,
+    emissionsLoaded,
+    setEmissionsLoaded 
+  };
 }

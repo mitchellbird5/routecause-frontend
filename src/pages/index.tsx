@@ -1,79 +1,24 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useState, useEffect, useRef } from "react";
-import { Coordinates } from "../types/distance.types";
-import { Vehicle } from "../types/vehicle.types";
-import { fetchReverseGeocode } from "@/services/geocodeService";
-import { useStops } from "@/components/hooks/useStops";
-import { useTripPlanner } from "@/components/hooks/useTripPlanner";
-import { useAutoScroll } from "@/components/hooks/useAutoScroll";
+import { useStops } from "@/hooks/useStops";
+import { useTripPlanner } from "@/hooks/useTripPlanner";
+import { useAutoScroll } from "@/hooks/useAutoScroll";
 import HeaderBar from "../components/header/HeaderBar";
 import ResultsSection from "@/components/results/ResultsSection";
-import { useMapState } from "@/components/hooks/useMap";
-import { Stops } from "../types/trip.types";
-import VehicleForm from "@/components/vehicle/VehicleForm";
-import TripPlanner from "@/components/trip/TripPlanner";
+import { useMapState } from "@/hooks/useMap";
+import { VehicleTripPanel } from "@/components/panels/VehicleTripPanel";
+import { getRouteWarning, getVehicleWarning } from "@/lib/useWarnings";
+import {
+  createClearStopResults,
+  createClearTrip,
+  createHandleMarkerDragEnd,
+} from "@/lib/tripHandlers";
+import { useAutoRecalculate } from "@/hooks/useAutoRecalculate";
 
 const DynamicMap = dynamic(() => import("../components/results/MapComponent"), { ssr: false });
 
-interface VehicleTripPanelProps {
-  stops: Stops;
-  hoveredStopIndex: number | null;
-  isDraggingMarker: boolean;
-  loading: boolean;
-  updateStop: (index: number, address: string, coords?: Coordinates) => void;
-  addStop: () => void;
-  removeStop: (index: number) => void;
-  clearStop: (index: number) => void;
-  reorderStops: (oldIndex: number, newIndex: number) => void;
-  setSelectedVehicle: (vehicle: Vehicle | undefined) => void;
-}
-
-export function VehicleTripPanel({
-  stops,
-  hoveredStopIndex,
-  isDraggingMarker,
-  loading,
-  updateStop,
-  addStop,
-  removeStop,
-  clearStop,
-  reorderStops,
-  setSelectedVehicle,
-}: VehicleTripPanelProps) {
-  return (
-    <div className="left-panel">
-      <div className="panel select-vehicle-panel">
-        <h2>Select Vehicle...</h2>
-        <VehicleForm onVehicleSelect={setSelectedVehicle} />
-      </div>
-
-      <div className="panel choose-route-panel">
-        <h2>Choose Route...</h2>
-        <TripPlanner
-          stops={stops}
-          hoveredStopIndex={hoveredStopIndex}
-          isDraggingMarker={isDraggingMarker}
-          loading={loading}
-          onStopChange={updateStop}
-          addStop={addStop}
-          removeStop={removeStop}
-          clearStop={clearStop}
-          reorderStops={reorderStops}
-        />
-      </div>
-    </div>
-  );
-}
-
 export default function Home() {
-  const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | undefined>(undefined);
-  const [emissionsLoaded, setEmissionsLoaded] = useState<Record<string, boolean>>({});
-  const [autoScrollEnabled, setAutoScrollEnabled] = useState(true);
-
-  const resultsRef = useRef<HTMLDivElement | null>(null);
-  
   const {
     stops,
     setStops,
@@ -94,6 +39,10 @@ export default function Home() {
     planTrip,
     clearTripResults,
     setLoading,
+    selectedVehicle,
+    setSelectedVehicle,
+    emissionsLoaded,
+    setEmissionsLoaded
   } = useTripPlanner();
 
   const {
@@ -107,68 +56,27 @@ export default function Home() {
     setRoutePlotted,
   } = useMapState();
 
-  const clearStopResults = (index: number) => {
-    clearStop(index);
-    clearTripResults();
-    setEmissionsLoaded({ Food: false, Travel: false, Appliance: false });
-  };
+  const clearStopResults = createClearStopResults(clearStop, clearTripResults, setEmissionsLoaded);
+  const clearTrip = createClearTrip(clearTripInputs, clearTripResults);
+  const handleMarkerDragEnd = createHandleMarkerDragEnd(setStops, setShouldRecalculate);
 
-  const clearTrip = () => {
-    clearTripInputs();
-    clearTripResults();
-  };
+  useAutoRecalculate({
+    shouldRecalculate,
+    setShouldRecalculate,
+    stops,
+    selectedVehicle,
+    setRouteValid,
+    setLoading,
+    planTrip,
+  });
 
-  useEffect(() => {
-    if (shouldRecalculate && selectedVehicle && stops.length > 1) {
-      const allValid = stops.every(
-        (stop) => stop.coords[0] !== 0 && stop.coords[1] !== 0
-      );
-      setRouteValid(allValid);
-
-      if (allValid) {
-        setLoading(true);
-        planTrip(stops, selectedVehicle);
-      }
-
-      setShouldRecalculate(false);
-    }
-  }, [shouldRecalculate, stops, selectedVehicle, planTrip]);
-
-  useAutoScroll({
+  const { autoScrollEnabled, setAutoScrollEnabled, resultsRef } = useAutoScroll({
     tripResult,
     routePlotted,
     emissionsLoaded,
-    autoScrollEnabled,
-    resultsRef,
     tripVersion,
   });
 
-  const handleMarkerDragEnd = async (newPos: Coordinates, index: number) => {
-    try {
-      const newAddress = await fetchReverseGeocode(newPos[0], newPos[1]);
-      setStops((prev) => {
-        const newStops = [...prev];
-        newStops[index] = { address: newAddress, coords: newPos };
-        return newStops;
-      });
-      setShouldRecalculate(true);
-    } catch (err) {
-      console.error("Reverse geocode failed", err);
-    }
-  };
-
-  const shouldShowRouteWarning =
-    stops.length >= 2 &&
-    stops[0].coords[0] !== 0 &&
-    stops[0].coords[1] !== 0 &&
-    stops[stops.length - 1].coords[0] !== 0 &&
-    stops[stops.length - 1].coords[1] !== 0 &&
-    !routeValid &&
-    !loading;
-
-  const shouldShowVehicleWarning =
-    !selectedVehicle &&
-    stops.filter((s) => s.address.trim() !== "").length > 1;
 
   return (
     <div className="trip-planner-container-dark">
@@ -195,8 +103,8 @@ export default function Home() {
           <DynamicMap
             routeCoords={tripResult?.route || []}
             stops={stops}
-            shouldShowRouteWarning={shouldShowRouteWarning}
-            shouldShowVehicleWarning={shouldShowVehicleWarning}
+            shouldShowRouteWarning={getRouteWarning({ stops, routeValid, loading })}
+            shouldShowVehicleWarning={getVehicleWarning({ selectedVehicle, stops })}
             setHoveredStopIndex={setHoveredStopIndex}
             setIsDraggingMarker={setIsDraggingMarker}
             onClearTrip={clearTrip}
@@ -211,7 +119,6 @@ export default function Home() {
         <ResultsSection
           tripResult={tripResult}
           loading={loading}
-          emissionsLoaded={emissionsLoaded}
           setEmissionsLoaded={setEmissionsLoaded}
           resultsRef={resultsRef}
         />
