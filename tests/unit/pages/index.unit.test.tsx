@@ -1,8 +1,8 @@
 import { render, screen, fireEvent, waitFor, act } from "@testing-library/react";
 import Home from "@/pages/index";
-import { useStops } from "@/components/hooks/useStops";
-import { useTripPlanner } from "@/components/hooks/useTripPlanner";
-import { useMapState } from "@/components/hooks/useMap";
+import { useStops } from "@/hooks/useStops";
+import { useTripPlanner } from "@/hooks/useTripPlanner";
+import { useMapState } from "@/hooks/useMap";
 import { fetchReverseGeocode } from "@/services/geocodeService";
 import { Vehicle } from "@/types/vehicle.types";
 

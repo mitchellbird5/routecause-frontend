@@ -1,5 +1,5 @@
 import { render, screen } from "@testing-library/react";
-import ResultsSection from "@/components/results/ResultsSection";
+import ResultsSection from "@/components/panels/ResultsPanel";
 import { TripResult } from "@/types/trip.types";
 
 // Mock child components to isolate testing

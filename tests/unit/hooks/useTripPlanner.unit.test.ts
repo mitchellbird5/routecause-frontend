@@ -1,6 +1,6 @@
 // __tests__/useTripPlanner.test.tsx
 import { renderHook, act } from "@testing-library/react";
-import { useTripPlanner } from "@/components/hooks/useTripPlanner";
+import { useTripPlanner } from "@/hooks/useTripPlanner";
 import { fetchTripResults } from "@/services/tripService";
 import { Vehicle } from "@/types/vehicle.types";
 import { Stops } from "@/types/trip.types";

@@ -1,7 +1,7 @@
 "use client";
 
-import ResultsTable from "./ResultsTable";
-import EmissionsComparison from "./EmissionsComparison";
+import ResultsTable from "../results/ResultsTable";
+import EmissionsComparison from "../results/EmissionsComparison";
 import { TripResult } from "../../types/trip.types";
 
 interface ResultsSectionProps {
