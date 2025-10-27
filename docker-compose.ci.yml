@@ -1,6 +1,7 @@
 services:
   mytravelapp-frontend-ci:
     container_name: mytravelapp-frontend-ci
+    working_dir: /app
     build:
       context: .
       dockerfile: Dockerfile
