@@ -10,7 +10,7 @@ import HeaderBar from "../components/header/HeaderBar";
 import ResultsSection from "@/components/results/ResultsSection";
 import { useMapState } from "@/hooks/useMap";
 import { VehicleTripPanel } from "@/components/panels/VehicleTripPanel";
-import { getRouteWarning, getVehicleWarning } from "@/hooks/useWarnings";
+import { getRouteWarning, getVehicleWarning } from "@/lib/useWarnings";
 import {
   createClearStopResults,
   createClearTrip,
@@ -21,10 +21,6 @@ import { useAutoRecalculate } from "@/hooks/useAutoRecalculate";
 const DynamicMap = dynamic(() => import("../components/results/MapComponent"), { ssr: false });
 
 export default function Home() {
-  const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | undefined>(undefined);
-  const [emissionsLoaded, setEmissionsLoaded] = useState<Record<string, boolean>>({});
-  const [autoScrollEnabled, setAutoScrollEnabled] = useState(true);
-
   const resultsRef = useRef<HTMLDivElement | null>(null);
   
   const {
@@ -47,6 +43,10 @@ export default function Home() {
     planTrip,
     clearTripResults,
     setLoading,
+    selectedVehicle,
+    setSelectedVehicle,
+    emissionsLoaded,
+    setEmissionsLoaded
   } = useTripPlanner();
 
   const {
@@ -74,11 +74,10 @@ export default function Home() {
     planTrip,
   });
 
-  useAutoScroll({
+  const { autoScrollEnabled, setAutoScrollEnabled } = useAutoScroll({
     tripResult,
     routePlotted,
     emissionsLoaded,
-    autoScrollEnabled,
     resultsRef,
     tripVersion,
   });
