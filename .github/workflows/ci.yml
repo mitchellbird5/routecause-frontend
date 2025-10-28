@@ -33,8 +33,17 @@ jobs:
       - name: Debug CI paths
         run: pwd 
 
-      - name: Debug CI uitems
+      - name: Debug CI items
         run: ls -al
+
+      - name: Debug CI docker-compose.ci.yml
+        run: cat docker-compose.ci.yml
+
+      - name: Debug CI jest.config.js
+        run: cat jest.config.js
+
+      - name: Debug CI node_modules
+        run: cd node_modules && ls -al
 
       - name: Install dependencies in container
         run: docker compose exec -T -w /app mytravelapp-frontend-ci npm ci
