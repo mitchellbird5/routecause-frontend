@@ -31,7 +31,10 @@ jobs:
         run: docker compose -f docker-compose.ci.yml up -d --remove-orphans
 
       - name: Debug CI paths
-        run: pwd ls -al
+        run: pwd 
+
+      - name: Debug CI uitems
+        run: ls -al
 
       - name: Install dependencies in container
         run: docker compose exec -T -w /app mytravelapp-frontend-ci npm ci
