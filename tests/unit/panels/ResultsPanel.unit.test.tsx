@@ -1,5 +1,5 @@
 import { render, screen } from "@testing-library/react";
-import ResultsSection from "@/components/panels/ResultsSection";
+import ResultsPanel from "@/components/panels/ResultsPanel";
 import { TripResult } from "@/types/trip.types";
 
 // Mock child components to isolate testing
@@ -23,7 +23,7 @@ jest.mock("@/components/results/EmissionsComparison", () => ({
   ),
 }));
 
-describe("ResultsSection", () => {
+describe("ResultsPanel", () => {
   const mockTripResult: TripResult = {
     distance_km: 100,
     hours: 2,
@@ -42,10 +42,9 @@ describe("ResultsSection", () => {
 
   it("renders ResultsTable with correct props", () => {
     render(
-      <ResultsSection
+      <ResultsPanel
         tripResult={mockTripResult}
         loading={false}
-        emissionsLoaded={{}}
         setEmissionsLoaded={mockSetEmissionsLoaded}
         resultsRef={mockResultsRef}
       />
@@ -58,10 +57,9 @@ describe("ResultsSection", () => {
 
   it("renders loading spinner when loading", () => {
     render(
-      <ResultsSection
+      <ResultsPanel
         tripResult={null}
         loading={true}
-        emissionsLoaded={{}}
         setEmissionsLoaded={mockSetEmissionsLoaded}
         resultsRef={mockResultsRef}
       />
@@ -77,10 +75,9 @@ describe("ResultsSection", () => {
 
   it("renders EmissionsComparison components for each category when loaded", () => {
     render(
-      <ResultsSection
+      <ResultsPanel
         tripResult={mockTripResult}
         loading={false}
-        emissionsLoaded={{}}
         setEmissionsLoaded={mockSetEmissionsLoaded}
         resultsRef={mockResultsRef}
       />
@@ -96,10 +93,9 @@ describe("ResultsSection", () => {
 
   it("calls setEmissionsLoaded correctly when EmissionsComparison triggers onLoaded", async () => {
     render(
-      <ResultsSection
+      <ResultsPanel
         tripResult={mockTripResult}
         loading={false}
-        emissionsLoaded={{}}
         setEmissionsLoaded={mockSetEmissionsLoaded}
         resultsRef={mockResultsRef}
       />
@@ -121,10 +117,9 @@ describe("ResultsSection", () => {
 
   it("attaches resultsRef to the container div", () => {
     render(
-      <ResultsSection
+      <ResultsPanel
         tripResult={mockTripResult}
         loading={false}
-        emissionsLoaded={{}}
         setEmissionsLoaded={mockSetEmissionsLoaded}
         resultsRef={mockResultsRef}
       />
@@ -135,10 +130,9 @@ describe("ResultsSection", () => {
 
   it("passes onLoaded callback to ResultsTable and triggers it", () => {
     render(
-      <ResultsSection
+      <ResultsPanel
         tripResult={mockTripResult}
         loading={false}
-        emissionsLoaded={{}}
         setEmissionsLoaded={mockSetEmissionsLoaded}
         resultsRef={mockResultsRef}
       />
@@ -147,6 +141,20 @@ describe("ResultsSection", () => {
     const tableButton = screen.getByTestId("mock-results-table").querySelector("button")!;
     expect(tableButton).toBeInTheDocument();
     tableButton.click();
-    // Since ResultsSection passes an empty callback, no state change expected
+    // Since ResultsPanel passes an empty callback, no state change expected
+  });
+
+  it("renders nothing if tripResult is null and not loading", () => {
+    const { container } = render(
+      <ResultsPanel
+        tripResult={null}
+        loading={false}
+        setEmissionsLoaded={mockSetEmissionsLoaded}
+        resultsRef={mockResultsRef}
+      />
+    );
+
+    // The container should be empty
+    expect(container.firstChild).toBeNull();
   });
 });

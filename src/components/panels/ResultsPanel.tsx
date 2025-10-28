@@ -4,20 +4,22 @@ import ResultsTable from "../results/ResultsTable";
 import EmissionsComparison from "../results/EmissionsComparison";
 import { TripResult } from "../../types/trip.types";
 
-interface ResultsSectionProps {
+interface ResultsPanelProps {
   tripResult: TripResult | null;
   loading: boolean;
   setEmissionsLoaded: React.Dispatch<React.SetStateAction<Record<string, boolean>>>;
   resultsRef: React.RefObject<HTMLDivElement | null>;
 }
 
-export default function ResultsSection({
+export default function ResultsPanel({
   tripResult,
   loading,
   setEmissionsLoaded,
   resultsRef,
-}: ResultsSectionProps) {
+}: ResultsPanelProps) {
   const emissionCategories = ["Food", "Travel", "Appliance"];
+
+  if (!tripResult && !loading) return null;
 
   return (
     <div ref={resultsRef}>

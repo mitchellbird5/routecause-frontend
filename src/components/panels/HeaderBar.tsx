@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import License from "./License";
-import OptionsTab from "./Options";
+import License from "../header/License";
+import OptionsTab from "../header/Options";
 
 interface HeaderBarProps {
   autoScrollEnabled: boolean;

@@ -1,11 +1,13 @@
+// __tests__/ResultsSection.integration.test.tsx
 import React from "react";
 import { render, screen, waitFor, fireEvent } from "@testing-library/react";
-import ResultsSection from "@/components/panels/ResultsSection";
+import ResultsSection from "@/components/panels/ResultsPanel";
 import { TripResult } from "@/types/trip.types";
 
+// Mock EmissionsComparison
 jest.mock("@/components/results/EmissionsComparison", () => {
   return ({ emissions, filter, onLoaded }: any) => {
-    onLoaded?.();
+    onLoaded?.(); // Call onLoaded immediately for testing
     return (
       <div data-testid={`emissions-${filter}`}>
         {filter} - {emissions.toFixed(2)}
@@ -15,6 +17,7 @@ jest.mock("@/components/results/EmissionsComparison", () => {
   };
 });
 
+// Mock ResultsTable
 jest.mock("@/components/results/ResultsTable", () => {
   return ({ tripResult, loading, onLoaded }: any) => {
     if (!loading && tripResult) onLoaded?.();
@@ -52,7 +55,6 @@ describe("ResultsSection Integration", () => {
       <ResultsSection
         tripResult={tripResult}
         loading={false}
-        emissionsLoaded={emissionsLoaded}
         setEmissionsLoaded={setEmissionsLoaded}
         resultsRef={resultsRef}
       />
@@ -66,22 +68,20 @@ describe("ResultsSection Integration", () => {
       <ResultsSection
         tripResult={null}
         loading={true}
-        emissionsLoaded={emissionsLoaded}
         setEmissionsLoaded={setEmissionsLoaded}
         resultsRef={resultsRef}
       />
     );
 
     expect(screen.getByText("Loading...")).toBeInTheDocument();
-    expect(screen.getByText(/spinner/i)).toBeInTheDocument();
+    expect(screen.getByLabelText("Results Section Spinner")).toBeInTheDocument();
   });
 
-  it("renders emissions cards and calls onLoaded for each", async () => {
+  it("renders emissions cards and calls onLoaded for each category", async () => {
     render(
       <ResultsSection
         tripResult={tripResult}
         loading={false}
-        emissionsLoaded={emissionsLoaded}
         setEmissionsLoaded={setEmissionsLoaded}
         resultsRef={resultsRef}
       />
@@ -101,21 +101,16 @@ describe("ResultsSection Integration", () => {
       <ResultsSection
         tripResult={tripResult}
         loading={false}
-        emissionsLoaded={emissionsLoaded}
         setEmissionsLoaded={setEmissionsLoaded}
         resultsRef={resultsRef}
       />
     );
 
     await waitFor(() => {
-      const firstCall = setEmissionsLoaded.mock.calls[0][0] as (prev: typeof emissionsLoaded) => typeof emissionsLoaded;
-      expect(firstCall(emissionsLoaded)).toEqual({ ...emissionsLoaded, Food: true });
-
-      const secondCall = setEmissionsLoaded.mock.calls[1][0] as (prev: typeof emissionsLoaded) => typeof emissionsLoaded;
-      expect(secondCall(emissionsLoaded)).toEqual({ ...emissionsLoaded, Travel: true });
-
-      const thirdCall = setEmissionsLoaded.mock.calls[2][0] as (prev: typeof emissionsLoaded) => typeof emissionsLoaded;
-      expect(thirdCall(emissionsLoaded)).toEqual({ ...emissionsLoaded, Appliance: true });
+      const calls = setEmissionsLoaded.mock.calls;
+      expect(calls[0][0](emissionsLoaded)).toEqual({ ...emissionsLoaded, Food: true });
+      expect(calls[1][0](emissionsLoaded)).toEqual({ ...emissionsLoaded, Travel: true });
+      expect(calls[2][0](emissionsLoaded)).toEqual({ ...emissionsLoaded, Appliance: true });
     });
   });
 
@@ -124,7 +119,6 @@ describe("ResultsSection Integration", () => {
       <ResultsSection
         tripResult={tripResult}
         loading={false}
-        emissionsLoaded={emissionsLoaded}
         setEmissionsLoaded={setEmissionsLoaded}
         resultsRef={resultsRef}
       />
@@ -142,7 +136,6 @@ describe("ResultsSection Integration", () => {
       <ResultsSection
         tripResult={tripResult}
         loading={false}
-        emissionsLoaded={emissionsLoaded}
         setEmissionsLoaded={setEmissionsLoaded}
         resultsRef={resultsRef}
       />

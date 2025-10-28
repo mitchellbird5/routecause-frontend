@@ -15,6 +15,10 @@ RUN npm install
 # Copy app code
 COPY . .
 
+# Copy tests for CI
+COPY jest.config.js ./
+COPY ./tests ./tests
+
 # Enable Node source maps for debugging
 ENV NODE_OPTIONS="--enable-source-maps"
 

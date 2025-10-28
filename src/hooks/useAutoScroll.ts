@@ -1,12 +1,13 @@
 import { useEffect, useState, useRef } from "react";
-import { scrollToSection } from "@/utils/scroll";
+import { scrollToSection } from "@/lib/scroll";
 import { TripResult } from "@/types/trip.types";
 
 interface useAutoScrollProps {
   tripResult: TripResult | null;
   routePlotted: boolean;
   emissionsLoaded: Record<string, boolean>;
-  tripVersion: number
+  tripVersion: number;
+  initialAutoScrollEnabled?: boolean;
 }
 
 export function useAutoScroll({
@@ -14,9 +15,10 @@ export function useAutoScroll({
   routePlotted,
   emissionsLoaded,
   tripVersion,
+  initialAutoScrollEnabled = true
 }: useAutoScrollProps) {
   // State is now fully internal to the hook
-  const [autoScrollEnabled, setAutoScrollEnabled] = useState(true);
+  const [autoScrollEnabled, setAutoScrollEnabled] = useState(initialAutoScrollEnabled);
   const resultsRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
