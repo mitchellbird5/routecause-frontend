@@ -37,7 +37,7 @@ jobs:
         run: ls
 
       - name: Run tests
-        run: docker compose exec -T mytravelapp-frontend-ci npx jest --verbose --runInBand
+        run: docker compose -f docker-compose.ci.yml exec -T mytravelapp-frontend-ci npx jest --verbose --runInBand
 
       - name: Tear down CI containers
         if: always()
