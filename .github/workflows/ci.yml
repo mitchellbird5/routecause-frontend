@@ -33,6 +33,9 @@ jobs:
       - name: List docker containers
         run: docker ps -a
 
+      - name: List files
+        run: docker ps -a
+
       - name: Run tests
         run: docker compose exec -T mytravelapp-frontend-ci npx jest --verbose --runInBand
 
