@@ -32,11 +32,19 @@ export function createClearTrip(
 
 export function createHandleMarkerDragEnd(
   setStops: SetStopsFn,
-  setShouldRecalculate: SetShouldRecalculateFn
+  setShouldRecalculate: SetShouldRecalculateFn,
+  onRateLimitExceeded?: (limitType: "minute" | "daily") => void
 ) {
   return async (newPos: Coordinates, index: number): Promise<void> => {
     try {
-      const newAddress = await fetchReverseGeocode(newPos[0], newPos[1]);
+      const result = await fetchReverseGeocode(newPos[0], newPos[1]);
+
+      if (result.rateLimited) {
+        onRateLimitExceeded?.(result.rateLimited);
+        return;
+      }
+
+      const newAddress = result.address
       setStops(prev => {
         const newStops = [...prev];
         newStops[index] = { address: newAddress, coords: newPos };

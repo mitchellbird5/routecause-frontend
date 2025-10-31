@@ -55,7 +55,7 @@ describe("AddressAutocomplete", () => {
     });
 
     await waitFor(() => {
-      expect(mockFetch).toHaveBeenCalledWith("123", 5);
+      expect(mockFetch).toHaveBeenCalledWith("123", 3);
     });
 
     const suggestion = await screen.findByText("123 Test St");

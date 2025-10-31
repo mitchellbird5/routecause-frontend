@@ -41,7 +41,7 @@ describe("useStops", () => {
   });
 
   it("updateStop without coordinates triggers debounce geocode", async () => {
-    (fetchGeocode as jest.Mock).mockResolvedValue([3, 4]);
+    (fetchGeocode as jest.Mock).mockResolvedValue({ coordinates: [3, 4] });
     const { result } = renderHook(() => useStops());
 
     act(() => {

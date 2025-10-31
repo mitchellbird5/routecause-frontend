@@ -5,6 +5,7 @@ import { useState, useRef, useCallback } from "react";
 import { fetchGeocode } from "@/services/geocodeService";
 import { Coordinates } from "@/types/distance.types";
 import { Stops } from "@/types/trip.types";
+import { useApiRateLimit } from "./useApiRateLimit";
 
 export function useStops(initialStops: Stops = [
   { address: "", coords: [0, 0] },
@@ -13,6 +14,13 @@ export function useStops(initialStops: Stops = [
   const [stops, setStops] = useState<Stops>(initialStops);
   const [shouldRecalculate, setShouldRecalculate] = useState(false);
   const debounceTimeout = useRef<NodeJS.Timeout | null>(null);
+
+  const {
+    rateLimitExceeded: geocodeRateLimitExceeded,
+    rateLimitType: geocodeRateLimitType,
+    triggerRateLimit: triggerGeocodeRateLimit,
+    clearRateLimit: clearGeocodeRateLimit,
+  } = useApiRateLimit();
 
   // --- Update a stop (address or coordinates)
   const updateStop = useCallback(
@@ -48,7 +56,14 @@ export function useStops(initialStops: Stops = [
         }
 
         try {
-          const coords = await fetchGeocode(address);
+          const result = await fetchGeocode(address);
+
+          if (result.rateLimited) {
+            triggerGeocodeRateLimit(result.rateLimited);
+            return;
+          }
+
+          const coords = result.coordinates;
           setStops(prev => {
             const newStops = [...prev];
             newStops[index] = { address, coords };
@@ -122,5 +137,8 @@ export function useStops(initialStops: Stops = [
     clearStop,
     reorderStops,
     clearTripInputs,
+    geocodeRateLimitExceeded,
+    geocodeRateLimitType,
+    clearGeocodeRateLimit,
   };
 }

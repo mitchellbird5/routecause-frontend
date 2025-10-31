@@ -4,6 +4,8 @@ import { useState, useEffect, useCallback } from "react";
 import debounce from "lodash.debounce";
 import { fetchGeocodeMulti } from "../../services/geocodeService";
 import { AddressCoordinates, Coordinates } from "@/types/distance.types";
+import { useApiRateLimit } from "@/hooks/useApiRateLimit";
+import { ApiRateWarning } from "@/components/warnings/ApiRateWarning";
 
 interface AddressAutocompleteProps {
   value: string;
@@ -24,12 +26,26 @@ export default function AddressAutocomplete({
   const [isFetching, setIsFetching] = useState(false);
   const [isHoveringDropdown, setIsHoveringDropdown] = useState(false);
 
+  const {
+    rateLimitExceeded: geocodeMultiRateLimitExceeded,
+    rateLimitType: geocodeMultiRateLimitType,
+    triggerRateLimit: triggerGeocodeMultiRateLimit,
+    clearRateLimit: clearGeocodeMultiRateLimit,
+  } = useApiRateLimit();
+
   const fetchSuggestions = useCallback(
     debounce(async (address: string) => {
       if (!address.trim()) return setSuggestions([]);
       setIsFetching(true);
       try {
-        const results = await fetchGeocodeMulti(address, 5);
+        const results = await fetchGeocodeMulti(address, 3);
+
+        if (results.length === 1 && results[0].rateLimited) {
+          triggerGeocodeMultiRateLimit(results[0].rateLimited);
+          setSuggestions([]);
+          return;
+        }
+        
         setSuggestions(results);
       } catch (err) {
         console.error(err);
@@ -38,7 +54,7 @@ export default function AddressAutocomplete({
         setIsFetching(false);
       }
     }, 300),
-    []
+    [triggerGeocodeMultiRateLimit]
   );
 
   useEffect(() => {
@@ -141,6 +157,13 @@ export default function AddressAutocomplete({
           )}
         </div>
       )}
+
+      <ApiRateWarning
+        exceeded={geocodeMultiRateLimitExceeded}
+        freq={geocodeMultiRateLimitType}
+        onClose={clearGeocodeMultiRateLimit}
+      />
+
     </div>
   );
 }

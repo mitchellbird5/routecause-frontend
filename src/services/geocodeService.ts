@@ -1,38 +1,53 @@
-import { Coordinates, AddressCoordinates } from "../types/distance.types";
+import { 
+  AddressCoordinates, 
+  GeocodeResult,
+  ReverseGeocodeResult 
+} from "../types/distance.types";
 
 export const fetchGeocode = async (
   address: string
-): Promise<Coordinates> => {
-  const geoRes = await fetch(`/api/geocode?address=${encodeURIComponent(address)}`);
-  if (!geoRes.ok) {
-    console.error("Failed to fetch geocode for", address);
-    return [0, 0]; // fallback coordinates
+): Promise<GeocodeResult> => {
+  const res = await fetch(`/api/geocode?address=${encodeURIComponent(address)}`);
+
+  if (res.status === 429) {
+    const data = await res.json();
+    return { coordinates: [0, 0], rateLimited: data.limit_type };
   }
-  const coords = await geoRes.json();
+
+  if (!res.ok) {
+    console.error("Failed to fetch geocode for", address);
+    return { coordinates: [0, 0] };
+  }
+  const coords = await res.json();
   if (!coords || !coords.latitude || !coords.longitude) {
     console.error("Invalid geocode response for", address, coords);
-    return [0, 0];
+    return { coordinates: [0, 0] };
   }
-  return [
+  return { coordinates: [
     parseFloat(coords.latitude), 
     parseFloat(coords.longitude)
-  ];
+  ]};
 };
 
 export const fetchGeocodeMulti = async (
   address: string,
   limit: number
 ): Promise<AddressCoordinates[]> => {
-  const geoRes = await fetch(
+  const res = await fetch(
     `/api/geocode-multi?address=${encodeURIComponent(address)}&limit=${limit}`
   );
 
-  if (!geoRes.ok) {
+  if (res.status === 429) {
+    const data = await res.json();
+    return [{ address: "", coordinates: [0, 0], rateLimited: data.limit_type }];
+  }
+
+  if (!res.ok) {
     console.error("Failed to fetch geocode for", address);
     return [{ address: "", coordinates: [0, 0] }];
   }
 
-  const data = await geoRes.json();
+  const data = await res.json();
 
   if (!Array.isArray(data)) {
     console.error("Invalid geocode-multi response (not an array):", data);
@@ -64,16 +79,21 @@ export const fetchGeocodeMulti = async (
 export const fetchReverseGeocode = async (
   lat: number,
   lon: number
-): Promise<string> => {
+): Promise<ReverseGeocodeResult> => {
   const res = await fetch(
     `/api/reverse-geocode?lat=${lat}&lon=${lon}`
   );
 
+  if (res.status === 429) {
+    const data = await res.json();
+    return { address: "", rateLimited: data.limit_type };
+  }
+
   if (!res.ok) {
     console.error("Failed to reverse geocode coordinates", lat, lon);
-    return "";
+    return { address: "" };
   }
 
   const data = await res.json();
-  return data.address || "";
+  return { address: data.address }
 };

@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo } from "react";
 import dynamic from "next/dynamic";
 import { useStops } from "@/hooks/useStops";
 import { useTripPlanner } from "@/hooks/useTripPlanner";
@@ -15,6 +16,8 @@ import {
   createHandleMarkerDragEnd,
 } from "@/lib/tripHandlers";
 import { useAutoRecalculate } from "@/hooks/useAutoRecalculate";
+import { useApiRateLimit } from "@/hooks/useApiRateLimit";
+import { ApiRateWarning } from "@/components/warnings/ApiRateWarning";
 
 const DynamicMap = dynamic(() => import("../components/results/MapComponent"), { ssr: false });
 
@@ -30,6 +33,9 @@ export default function Home() {
     clearStop,
     reorderStops,
     clearTripInputs,
+    geocodeRateLimitExceeded,
+    geocodeRateLimitType,
+    clearGeocodeRateLimit,
   } = useStops();
 
   const {
@@ -58,7 +64,23 @@ export default function Home() {
 
   const clearStopResults = createClearStopResults(clearStop, clearTripResults, setEmissionsLoaded);
   const clearTrip = createClearTrip(clearTripInputs, clearTripResults);
-  const handleMarkerDragEnd = createHandleMarkerDragEnd(setStops, setShouldRecalculate);
+
+  const {
+    rateLimitExceeded: reverseGeocodeRateLimitExceeded,
+    rateLimitType: reverseGeocodeRateLimitType,
+    triggerRateLimit: triggerReverseGeocodeRateLimit,
+    clearRateLimit: clearReverseGeocodeRateLimit,
+  } = useApiRateLimit();
+
+  const handleMarkerDragEnd = useMemo(
+    () =>
+      createHandleMarkerDragEnd(
+        setStops,
+        setShouldRecalculate,
+        triggerReverseGeocodeRateLimit
+      ),
+    [setStops, setShouldRecalculate, triggerReverseGeocodeRateLimit]
+  );
 
   useAutoRecalculate({
     shouldRecalculate,
@@ -121,7 +143,19 @@ export default function Home() {
         setEmissionsLoaded={setEmissionsLoaded}
         resultsRef={resultsRef}
       />
-      
+
+      <ApiRateWarning
+        exceeded={reverseGeocodeRateLimitExceeded}
+        freq={reverseGeocodeRateLimitType}
+        onClose={clearReverseGeocodeRateLimit}
+      />
+
+      <ApiRateWarning
+        exceeded={geocodeRateLimitExceeded}
+        freq={geocodeRateLimitType}
+        onClose={clearGeocodeRateLimit}
+      />
+            
     </div>
   );
 }
