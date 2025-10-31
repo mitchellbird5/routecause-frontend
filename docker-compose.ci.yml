@@ -1,6 +1,6 @@
 services:
-  mytravelapp-frontend-ci:
-    container_name: mytravelapp-frontend-ci
+  drivezero-frontend-ci:
+    container_name: drivezero-frontend-ci
     working_dir: /app
     build:
       context: .

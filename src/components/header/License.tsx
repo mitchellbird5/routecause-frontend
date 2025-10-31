@@ -105,8 +105,9 @@ function LicenseTab({ buttonLabel = "License" }: { buttonLabel?: string }) {
 
         <h4 className="license-subsubheading">Food Data</h4>
         <p className="license-emission-body-text license-body-text">
-          Food emission data provided by Poore and Nemecek (2018), Reducing food’s environmental impacts through producers and consumers. Dataset available{" "}
-          <a href="https://josephpoore.com/" target="_blank" rel="noopener noreferrer">
+          Food emission data provided by Poore and Nemecek (2018): Reducing food's environmental impacts through producers and consumers. <em>Science</em> 360 987-992 (2018). DOI: 10.1126/science.aaq0216.
+          Original paper and data available{" "}
+          <a href="https://www.science.org/doi/10.1126/science.aaq0216" target="_blank" rel="noopener noreferrer">
             here
           </a>.
         </p>
@@ -114,18 +115,26 @@ function LicenseTab({ buttonLabel = "License" }: { buttonLabel?: string }) {
         <h4 className="license-subsubheading">Transport Data</h4>
         <p className="license-emission-body-text license-body-text">
           Transportation emission data provided by{" "}
-          <a href="https://www.gov.uk/government/publications/greenhouse-gas-reporting-conversion-factors-2022" target="_blank" rel="noopener noreferrer">
-            UK Government, Department of Energy Security and Net Zero (2022)
+          <em>
+            UK Government, Department of Energy Security and Net Zero (2025)
+          </em>.
+          Data available{" "}
+          <a href="https://www.gov.uk/government/publications/greenhouse-gas-reporting-conversion-factors-2025" target="_blank" rel="noopener noreferrer">
+            here
           </a>
-          , presented and published online by Hannah Ritchie (2023) on {" "}
-          <a href="https://ourworldindata.org/travel-carbon-footprint" target="_blank" rel="noopener noreferrer">
-            Our World in Data
+          {" "}under the{" "}
+          <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" target="_blank" rel="noopener noreferrer">
+            Open Government License for public sector information
           </a>.
         </p>
 
         <h4 className="license-subsubheading">Appliance Data</h4>
         <p className="license-emission-body-text license-body-text">
-          Electrical appliance data was calculated by assuming an average CO2 emission per kilowatt of power from coal / gas power stations - Weisser (2007), A guide to life-cycle greenhouse gas (GHG) emissions from electric supply technologies. Power consumptions of common household appliances was taken from{" "}
+          Electrical appliance data was calculated by assuming an average CO2 emission per kilowatt of power from coal / gas power stations -{" "}
+          <em>
+            Weisser (2007), A guide to life-cycle greenhouse gas (GHG) emissions from electric supply technologies
+          </em>. 
+          and combining with power consumptions of common household appliances, taken from{" "}
           <a href="https://www.electricalsafetyfirst.org.uk/guidance/safety-around-the-home/home-appliances-ratings/" target="_blank" rel="noopener noreferrer">
             Electrical Safety First
           </a>.
@@ -143,7 +152,7 @@ function LicenseTab({ buttonLabel = "License" }: { buttonLabel?: string }) {
             Reshot Stock Icon Free License
           </a>.
           All other icons from{" "}
-          <a href="https://lucide.dev/" target="_blank" rel="noopener noreferrer">
+          <a href="https://lucide.dev/license" target="_blank" rel="noopener noreferrer">
             Lucide
           </a>.
         </p>

@@ -1,0 +1,16 @@
+services:
+  drivezero-frontend:
+    container_name: drivezero-frontend
+    image: drivezero/frontend:latest
+    build:
+      context: .
+      target: production
+    ports:
+      - "3000:3000"
+    networks:
+      - drivezero-network
+
+networks:
+  drivezero-network:
+    external: true
+

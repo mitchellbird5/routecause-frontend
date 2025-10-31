@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // ✅ enable static export in Next.js 15+
+  output: 'export',
+
+  // Preserve existing Webpack dev middleware settings
   webpackDevMiddleware: (config: any) => {
     config.watchOptions = {
       poll: 1000,
@@ -9,6 +13,7 @@ const nextConfig: NextConfig = {
     return config;
   },
 
+  // Preserve existing Webpack config for SVG handling
   webpack(config) {
     config.module.rules.push({
       test: /\.svg$/,
