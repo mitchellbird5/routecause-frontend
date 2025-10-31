@@ -8,6 +8,18 @@ jest.mock("@/services/geocodeService", () => ({
   fetchGeocode: jest.fn(),
 }));
 
+const mockTriggerRateLimit = jest.fn();
+const mockClearRateLimit = jest.fn();
+
+jest.mock("@/hooks/useApiRateLimit", () => ({
+  useApiRateLimit: jest.fn(() => ({
+    rateLimitExceeded: false,
+    rateLimitType: "minute", // or "daily" depending on your useApiRateLimit
+    triggerRateLimit: mockTriggerRateLimit,
+    clearRateLimit: mockClearRateLimit,
+  })),
+}));
+
 describe("useStops", () => {
   beforeEach(() => {
     jest.useFakeTimers();
@@ -19,9 +31,9 @@ describe("useStops", () => {
     jest.useRealTimers();
   });
 
+  // --- Existing tests ---
   it("initializes with default stops", () => {
     const { result } = renderHook(() => useStops());
-
     expect(result.current.stops).toEqual([
       { address: "", coords: [0, 0] },
       { address: "", coords: [0, 0] },
@@ -48,10 +60,8 @@ describe("useStops", () => {
       result.current.updateStop(0, "Geo Address");
     });
 
-    // Fast-forward debounce
     jest.advanceTimersByTime(800);
 
-    // Wait for the async setTimeout callback to run
     await act(async () => {
       await Promise.resolve();
     });
@@ -159,4 +169,34 @@ describe("useStops", () => {
     ]);
     expect(result.current.shouldRecalculate).toBe(false);
   });
+
+  // --- New API Rate Limit tests ---
+  it("triggers rate limit when fetchGeocode returns rateLimited", async () => {
+    (fetchGeocode as jest.Mock).mockResolvedValue({ rateLimited: "minute" }); // simulate API rate limit
+
+    const { result } = renderHook(() => useStops());
+
+    act(() => {
+      result.current.updateStop(0, "RateLimited Address");
+    });
+
+    jest.advanceTimersByTime(800);
+
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    expect(mockTriggerRateLimit).toHaveBeenCalledWith("minute");
+  });
+
+  it("clears rate limit when clearGeocodeRateLimit is called", () => {
+    const { result } = renderHook(() => useStops());
+
+    act(() => {
+      result.current.clearGeocodeRateLimit();
+    });
+
+    expect(mockClearRateLimit).toHaveBeenCalled();
+  });
+
 });

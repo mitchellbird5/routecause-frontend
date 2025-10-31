@@ -25,6 +25,7 @@ export function ApiRateWarning({
           <h3 className="emission-popup-title">API Rate Limit Exceeded</h3>
           <button
             className="close-btn emission-popup-close-btn"
+            aria-label="Close"
             onClick={onClose}
           >
             ✕

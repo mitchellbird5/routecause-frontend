@@ -8,12 +8,26 @@ import React from "react";
 import { render, screen, fireEvent, waitFor, act } from "@testing-library/react";
 import AddressAutocomplete from "@/components/trip/AddressAutocomplete";
 import { fetchGeocodeMulti } from "@/services/geocodeService";
+import { useApiRateLimit } from "@/hooks/useApiRateLimit";
 
 jest.mock("@/services/geocodeService", () => ({
   fetchGeocodeMulti: jest.fn(),
 }));
 
+const clearRateLimit = jest.fn();
+const triggerRateLimit = jest.fn();
+
+jest.mock("@/hooks/useApiRateLimit", () => ({
+  useApiRateLimit: jest.fn(() => ({
+    rateLimitExceeded: false,
+    rateLimitType: null,
+    triggerRateLimit,
+    clearRateLimit,
+  })),
+}));
+
 const mockFetch = fetchGeocodeMulti as jest.Mock;
+const mockUseApiRateLimit = useApiRateLimit as jest.Mock;
 
 function setup(props: Partial<React.ComponentProps<typeof AddressAutocomplete>> = {}) {
   const onSelect = jest.fn();
@@ -190,5 +204,56 @@ describe("AddressAutocomplete", () => {
 
     rerender(<AddressAutocomplete value="" onSelect={jest.fn()} />);
     expect(screen.queryByRole("list")).not.toBeInTheDocument();
+  });
+});
+
+describe("AddressAutocomplete - ApiRateWarning", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it("renders ApiRateWarning when rate limit exceeded", () => {
+    mockUseApiRateLimit.mockReturnValue({
+      rateLimitExceeded: true,
+      rateLimitType: "minute",
+      triggerRateLimit: jest.fn(),
+      clearRateLimit: jest.fn(),
+    });
+
+    setup();
+
+    const warning = screen.getByText(/rate limit exceeded/i);
+    expect(warning).toBeInTheDocument();
+  });
+
+  it("calls clearRateLimit when ApiRateWarning is closed", () => {
+    const clearRateLimit = jest.fn();
+    mockUseApiRateLimit.mockReturnValue({
+      rateLimitExceeded: true,
+      rateLimitType: "daily",
+      triggerRateLimit: jest.fn(),
+      clearRateLimit,
+    });
+
+    setup();
+
+    const closeButton = screen.getByRole("button", { name: /close/i });
+    fireEvent.click(closeButton);
+
+    expect(clearRateLimit).toHaveBeenCalled();
+  });
+
+  it("does not render ApiRateWarning when rate limit not exceeded", () => {
+    mockUseApiRateLimit.mockReturnValue({
+      rateLimitExceeded: false,
+      rateLimitType: null,
+      triggerRateLimit: jest.fn(),
+      clearRateLimit: jest.fn(),
+    });
+
+    setup();
+
+    const warning = screen.queryByText(/rate limit exceeded/i);
+    expect(warning).not.toBeInTheDocument();
   });
 });
