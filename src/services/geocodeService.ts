@@ -3,6 +3,7 @@ import {
   GeocodeResult,
   ReverseGeocodeResult 
 } from "../types/distance.types";
+import { OrsApiRateLimit } from "@/types/api.type";
 
 export const fetchGeocode = async (
   address: string
@@ -11,7 +12,11 @@ export const fetchGeocode = async (
 
   if (res.status === 429) {
     const data = await res.json();
-    return { coordinates: [0, 0], rateLimited: data.limit_type };
+    const rateLimit: OrsApiRateLimit = {
+      limitFreq: data.limitFreq,
+      timeToResetMs: data.timeToResetMs,
+    }
+    return { coordinates: [0, 0], rateLimit: rateLimit };
   }
 
   if (!res.ok) {
@@ -37,9 +42,21 @@ export const fetchGeocodeMulti = async (
     `/api/geocode-multi?address=${encodeURIComponent(address)}&limit=${limit}`
   );
 
+  if (true) {
+    const rateLimit: OrsApiRateLimit = {
+      limitFreq: "minute",
+      timeToResetMs: 3000,
+    }
+    return [{ address: "", coordinates: [0, 0], rateLimit: rateLimit }];
+  }
+
   if (res.status === 429) {
     const data = await res.json();
-    return [{ address: "", coordinates: [0, 0], rateLimited: data.limit_type }];
+    const rateLimit: OrsApiRateLimit = {
+      limitFreq: data.limitFreq,
+      timeToResetMs: data.timeToResetMs,
+    }
+    return [{ address: "", coordinates: [0, 0], rateLimit: rateLimit }];
   }
 
   if (!res.ok) {
@@ -55,7 +72,7 @@ export const fetchGeocodeMulti = async (
   }
 
   const formatted = data
-    .map((item) => {
+    .map((item: any) => {
       const { address, coordinates } = item;
 
       if (
@@ -86,7 +103,11 @@ export const fetchReverseGeocode = async (
 
   if (res.status === 429) {
     const data = await res.json();
-    return { address: "", rateLimited: data.limit_type };
+    const rateLimit: OrsApiRateLimit = {
+      limitFreq: data.limitFreq,
+      timeToResetMs: data.timeToResetMs,
+    }
+    return { address: "", rateLimit: rateLimit };
   }
 
   if (!res.ok) {

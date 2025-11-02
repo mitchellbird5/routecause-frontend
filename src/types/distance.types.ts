@@ -1,3 +1,5 @@
+import { OrsApiRateLimit } from "./api.type";
+
 type Latitude = number
 type Longitude = number
 
@@ -6,15 +8,15 @@ export type Coordinates = [Latitude, Longitude];
 export interface AddressCoordinates {
   address: string;
   coordinates: Coordinates
-  rateLimited?: "minute" | "daily"
+  rateLimit?: OrsApiRateLimit
 }
 
 export interface ReverseGeocodeResult {
   address: string;
-  rateLimited?: "minute" | "daily";
+  rateLimit?: OrsApiRateLimit;
 }
 
 export interface GeocodeResult {
   coordinates: [number, number];
-  rateLimited?: "minute" | "daily";
+  rateLimit?: OrsApiRateLimit;
 }

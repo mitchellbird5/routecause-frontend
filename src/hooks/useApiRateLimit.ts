@@ -1,20 +1,24 @@
 // hooks/useApiRateLimit.ts
 import { useState, useCallback } from "react";
+import { OrsApiRateLimit } from "@/types/api.type";
 
 export function useApiRateLimit() {
-  const [rateLimitExceeded, setRateLimitExceeded] = useState(false);
-  const [rateLimitType, setRateLimitType] = useState<"minute" | "daily" | null>(null);
+  const [rateLimit, setRateLimit] = useState<OrsApiRateLimit | null>(null);
 
-  const triggerRateLimit = useCallback((type: "minute" | "daily") => {
-    setRateLimitType(type);
-    setRateLimitExceeded(true);
+  /**
+   * Trigger a rate limit warning using the full ORS rate limit info
+   */
+  const triggerRateLimit = useCallback((limit: OrsApiRateLimit) => {
+    setRateLimit(limit);
   }, []);
 
-  const clearRateLimit = useCallback(() => setRateLimitExceeded(false), []);
+  /**
+   * Clear the rate limit warning
+   */
+  const clearRateLimit = useCallback(() => setRateLimit(null), []);
 
   return {
-    rateLimitExceeded,
-    rateLimitType,
+    rateLimit,
     triggerRateLimit,
     clearRateLimit,
   };

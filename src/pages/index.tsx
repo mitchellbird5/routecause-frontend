@@ -33,8 +33,7 @@ export default function Home() {
     clearStop,
     reorderStops,
     clearTripInputs,
-    geocodeRateLimitExceeded,
-    geocodeRateLimitType,
+    geocodeRateLimit,
     clearGeocodeRateLimit,
   } = useStops();
 
@@ -66,8 +65,7 @@ export default function Home() {
   const clearTrip = createClearTrip(clearTripInputs, clearTripResults);
 
   const {
-    rateLimitExceeded: reverseGeocodeRateLimitExceeded,
-    rateLimitType: reverseGeocodeRateLimitType,
+    rateLimit: reverseGeocodeRateLimit,
     triggerRateLimit: triggerReverseGeocodeRateLimit,
     clearRateLimit: clearReverseGeocodeRateLimit,
   } = useApiRateLimit();
@@ -145,14 +143,14 @@ export default function Home() {
       />
 
       <ApiRateWarning
-        exceeded={reverseGeocodeRateLimitExceeded}
-        freq={reverseGeocodeRateLimitType}
+        limitFreq={reverseGeocodeRateLimit?.limitFreq}
+        timeToResetMs={reverseGeocodeRateLimit?.timeToResetMs}
         onClose={clearReverseGeocodeRateLimit}
       />
 
       <ApiRateWarning
-        exceeded={geocodeRateLimitExceeded}
-        freq={geocodeRateLimitType}
+        limitFreq={geocodeRateLimit?.limitFreq}
+        timeToResetMs={geocodeRateLimit?.timeToResetMs}
         onClose={clearGeocodeRateLimit}
       />
             

@@ -16,8 +16,7 @@ export function useStops(initialStops: Stops = [
   const debounceTimeout = useRef<NodeJS.Timeout | null>(null);
 
   const {
-    rateLimitExceeded: geocodeRateLimitExceeded,
-    rateLimitType: geocodeRateLimitType,
+    rateLimit: geocodeRateLimit,
     triggerRateLimit: triggerGeocodeRateLimit,
     clearRateLimit: clearGeocodeRateLimit,
   } = useApiRateLimit();
@@ -58,8 +57,8 @@ export function useStops(initialStops: Stops = [
         try {
           const result = await fetchGeocode(address);
 
-          if (result.rateLimited) {
-            triggerGeocodeRateLimit(result.rateLimited);
+          if (geocodeRateLimit) {
+            triggerGeocodeRateLimit(geocodeRateLimit);
             return;
           }
 
@@ -137,8 +136,7 @@ export function useStops(initialStops: Stops = [
     clearStop,
     reorderStops,
     clearTripInputs,
-    geocodeRateLimitExceeded,
-    geocodeRateLimitType,
+    geocodeRateLimit,
     clearGeocodeRateLimit,
   };
 }
