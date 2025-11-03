@@ -3,7 +3,7 @@ import {
   GeocodeResult,
   ReverseGeocodeResult 
 } from "../types/distance.types";
-import { OrsApiRateLimit } from "@/types/api.type";
+import { ApiRateLimit } from "@/types/api.type";
 
 export const fetchGeocode = async (
   address: string
@@ -12,7 +12,7 @@ export const fetchGeocode = async (
 
   if (res.status === 429) {
     const data = await res.json();
-    const rateLimit: OrsApiRateLimit = {
+    const rateLimit: ApiRateLimit = {
       limitFreq: data.limitFreq,
       timeToResetMs: data.timeToResetMs,
     }
@@ -44,7 +44,7 @@ export const fetchGeocodeMulti = async (
 
   if (res.status === 429) {
     const data = await res.json();
-    const rateLimit: OrsApiRateLimit = {
+    const rateLimit: ApiRateLimit = {
       limitFreq: data.limitFreq,
       timeToResetMs: data.timeToResetMs,
     }
@@ -95,7 +95,7 @@ export const fetchReverseGeocode = async (
 
   if (res.status === 429) {
     const data = await res.json();
-    const rateLimit: OrsApiRateLimit = {
+    const rateLimit: ApiRateLimit = {
       limitFreq: data.limitFreq,
       timeToResetMs: data.timeToResetMs,
     }

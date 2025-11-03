@@ -1,4 +1,4 @@
-export interface OrsApiRateLimit {
+export interface ApiRateLimit {
   limitFreq: "minute" | "daily";
   timeToResetMs: number;
 }

@@ -6,6 +6,8 @@ import { VehicleOverlay } from "./VehicleOverlay";
 import { SelectedVehicleCard } from "./SelectedVehicleCard";
 import { fetchVehicles } from "../../services/vehicleService";
 import { Vehicle, VehicleFormProps } from "../../types/vehicle.types";
+import { useApiRateLimit } from "@/hooks/useApiRateLimit";
+import { ApiRateWarning } from "@/components/warnings/ApiRateWarning";
 
 function VehicleForm({ onVehicleSelect }: VehicleFormProps) {
   const [make, setMake] = useState("");
@@ -15,8 +17,18 @@ function VehicleForm({ onVehicleSelect }: VehicleFormProps) {
   const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
   const [showModel, setShowModel] = useState(false);
 
+  const {
+    rateLimit: vehicleRateLimit,
+    triggerRateLimit: triggerVehicleRateLimit,
+    clearRateLimit: clearVehicleRateLimit,
+  } = useApiRateLimit();
+
   const searchVehicles = async () => {
     const results = await fetchVehicles(make, model, year);
+    if (results.length === 1 && results[0].rateLimit) {
+      triggerVehicleRateLimit(results[0].rateLimit);
+      return;
+    }
     setVehicles(results);
     setShowModel(true);
   };
@@ -58,6 +70,12 @@ function VehicleForm({ onVehicleSelect }: VehicleFormProps) {
           onClose={() => setShowModel(false)}
         />
       )}
+
+      <ApiRateWarning
+        limitFreq={vehicleRateLimit?.limitFreq}
+        timeToResetMs={vehicleRateLimit?.timeToResetMs}
+        onClose={clearVehicleRateLimit}
+      />
     </div>
   );
 }

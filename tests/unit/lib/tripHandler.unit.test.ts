@@ -9,7 +9,7 @@ import { fetchReverseGeocode } from "@/services/geocodeService";
 import { Coordinates } from "@/types/distance.types";
 import { Stops } from "@/types/trip.types";
 import { Vehicle } from "@/types/vehicle.types";
-import { OrsApiRateLimit } from "@/types/api.type";
+import { ApiRateLimit } from "@/types/api.type";
 
 jest.mock("@/services/geocodeService", () => ({
   fetchReverseGeocode: jest.fn(),
