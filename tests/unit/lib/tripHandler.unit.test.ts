@@ -9,6 +9,7 @@ import { fetchReverseGeocode } from "@/services/geocodeService";
 import { Coordinates } from "@/types/distance.types";
 import { Stops } from "@/types/trip.types";
 import { Vehicle } from "@/types/vehicle.types";
+import { OrsApiRateLimit } from "@/types/api.type";
 
 jest.mock("@/services/geocodeService", () => ({
   fetchReverseGeocode: jest.fn(),
@@ -76,12 +77,20 @@ describe("tripHandlers", () => {
       const setShouldRecalculate = jest.fn();
       const onRateLimitExceeded = jest.fn();
 
-      (fetchReverseGeocode as jest.Mock).mockResolvedValue({ rateLimited: "minute" });
+      (fetchReverseGeocode as jest.Mock).mockResolvedValue({ rateLimit: 
+        {
+          limitFreq: "minute",
+          timeToResetMs: 1000
+        }
+       });
 
       const handler = createHandleMarkerDragEnd(setStops, setShouldRecalculate, onRateLimitExceeded);
       await handler([1, 2], 0);
 
-      expect(onRateLimitExceeded).toHaveBeenCalledWith("minute");
+      expect(onRateLimitExceeded).toHaveBeenCalledWith({
+          limitFreq: "minute",
+          timeToResetMs: 1000
+        });
       expect(setStops).not.toHaveBeenCalled();
       expect(setShouldRecalculate).not.toHaveBeenCalled();
     });

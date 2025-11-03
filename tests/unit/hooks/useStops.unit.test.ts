@@ -172,7 +172,10 @@ describe("useStops", () => {
 
   // --- New API Rate Limit tests ---
   it("triggers rate limit when fetchGeocode returns rateLimited", async () => {
-    (fetchGeocode as jest.Mock).mockResolvedValue({ rateLimited: "minute" }); // simulate API rate limit
+    (fetchGeocode as jest.Mock).mockResolvedValue({ rateLimit: {
+      limitFreq: "minute",
+      timeToResetMs: 1000
+    } }); // simulate API rate limit
 
     const { result } = renderHook(() => useStops());
 
@@ -186,7 +189,10 @@ describe("useStops", () => {
       await Promise.resolve();
     });
 
-    expect(mockTriggerRateLimit).toHaveBeenCalledWith("minute");
+    expect(mockTriggerRateLimit).toHaveBeenCalledWith({
+      limitFreq: "minute",
+      timeToResetMs: 1000
+    });
   });
 
   it("clears rate limit when clearGeocodeRateLimit is called", () => {
