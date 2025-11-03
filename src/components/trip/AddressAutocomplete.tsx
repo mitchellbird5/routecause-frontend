@@ -27,8 +27,7 @@ export default function AddressAutocomplete({
   const [isHoveringDropdown, setIsHoveringDropdown] = useState(false);
 
   const {
-    rateLimitExceeded: geocodeMultiRateLimitExceeded,
-    rateLimitType: geocodeMultiRateLimitType,
+    rateLimit: geocodeMultiRateLimit,
     triggerRateLimit: triggerGeocodeMultiRateLimit,
     clearRateLimit: clearGeocodeMultiRateLimit,
   } = useApiRateLimit();
@@ -40,8 +39,8 @@ export default function AddressAutocomplete({
       try {
         const results = await fetchGeocodeMulti(address, 3);
 
-        if (results.length === 1 && results[0].rateLimited) {
-          triggerGeocodeMultiRateLimit(results[0].rateLimited);
+        if (results.length === 1 && results[0].rateLimit) {
+          triggerGeocodeMultiRateLimit(results[0].rateLimit);
           setSuggestions([]);
           return;
         }
@@ -159,8 +158,8 @@ export default function AddressAutocomplete({
       )}
 
       <ApiRateWarning
-        exceeded={geocodeMultiRateLimitExceeded}
-        freq={geocodeMultiRateLimitType}
+        limitFreq={geocodeMultiRateLimit?.limitFreq}
+        timeToResetMs={geocodeMultiRateLimit?.timeToResetMs}
         onClose={clearGeocodeMultiRateLimit}
       />
 

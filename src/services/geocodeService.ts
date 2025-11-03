@@ -42,14 +42,6 @@ export const fetchGeocodeMulti = async (
     `/api/geocode-multi?address=${encodeURIComponent(address)}&limit=${limit}`
   );
 
-  if (true) {
-    const rateLimit: OrsApiRateLimit = {
-      limitFreq: "minute",
-      timeToResetMs: 3000,
-    }
-    return [{ address: "", coordinates: [0, 0], rateLimit: rateLimit }];
-  }
-
   if (res.status === 429) {
     const data = await res.json();
     const rateLimit: OrsApiRateLimit = {

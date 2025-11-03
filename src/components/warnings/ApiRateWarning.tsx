@@ -19,7 +19,7 @@ export function ApiRateWarning({
 
     const updateCountdown = () => {
       const now = Date.now();
-      const diff = timeToResetMs * 1000 - now;
+      const diff = timeToResetMs - now;
 
       if (diff <= 0) {
         setTimeLeft("00:00:00");

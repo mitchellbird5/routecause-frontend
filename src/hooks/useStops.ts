@@ -57,8 +57,8 @@ export function useStops(initialStops: Stops = [
         try {
           const result = await fetchGeocode(address);
 
-          if (geocodeRateLimit) {
-            triggerGeocodeRateLimit(geocodeRateLimit);
+          if (result.rateLimit) {
+            triggerGeocodeRateLimit(result.rateLimit);
             return;
           }
 
