@@ -3,6 +3,7 @@ import { Coordinates } from "@/types/distance.types";
 import { Vehicle } from "@/types/vehicle.types";
 import { Stops } from "@/types/trip.types";
 import { fetchReverseGeocode } from "@/services/geocodeService";
+import { OrsApiRateLimit } from "@/types/api.type";
 
 export type SetStopsFn = (updater: (prev: Stops) => Stops) => void;
 export type SetShouldRecalculateFn = (v: boolean) => void;
@@ -32,11 +33,19 @@ export function createClearTrip(
 
 export function createHandleMarkerDragEnd(
   setStops: SetStopsFn,
-  setShouldRecalculate: SetShouldRecalculateFn
+  setShouldRecalculate: SetShouldRecalculateFn,
+  onRateLimitExceeded?: (limitType: OrsApiRateLimit) => void
 ) {
   return async (newPos: Coordinates, index: number): Promise<void> => {
     try {
-      const newAddress = await fetchReverseGeocode(newPos[0], newPos[1]);
+      const result = await fetchReverseGeocode(newPos[0], newPos[1]);
+
+      if (result.rateLimit) {
+        onRateLimitExceeded?.(result.rateLimit);
+        return;
+      }
+
+      const newAddress = result.address
       setStops(prev => {
         const newStops = [...prev];
         newStops[index] = { address: newAddress, coords: newPos };

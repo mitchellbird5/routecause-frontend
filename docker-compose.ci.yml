@@ -5,6 +5,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      target: development
     command: tail -f /dev/null
     volumes:
       - .:/app:delegated
