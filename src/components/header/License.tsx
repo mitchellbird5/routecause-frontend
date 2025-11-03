@@ -54,7 +54,7 @@ function LicenseTab({ buttonLabel = "License" }: { buttonLabel?: string }) {
           </li>
         </ul>
 
-        <h4 className="license-subheading">Map Data</h4>
+        {/* <h4 className="license-subheading">Map Data</h4>
         <p className="license-body-text">
           This service uses{" "}
           <a href="https://openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">
@@ -98,6 +98,55 @@ function LicenseTab({ buttonLabel = "License" }: { buttonLabel?: string }) {
           <a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.en.html#SEC4" target="_blank" rel="noopener noreferrer">
             GNU General Public License, version 2
           </a>.
+        </p> */}
+
+        <h4 className="license-subheading">Map Data</h4>
+        <p className="license-body-text">
+          This service uses{" "}
+          <a href="https://openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">
+            OpenStreetMap (OSM)
+          </a>{" "}
+          data licensed under the{" "}
+          <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener noreferrer">
+            Open Database License (ODbL)
+          </a>.
+        </p>
+
+        <h4 className="license-subheading">Routes Data</h4>
+        <p className="license-body-text">
+          This service uses {" "}
+          <a href="https://openrouteservice.org/" target="_blank" rel="noopener noreferrer">
+            Open Route Service (ORS)
+          </a> 
+          {" "} for routing, which is licensed under the{" "}
+          <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">
+            CC-BY 4.0
+          </a> 
+          {" "}license agreement. See ORS{" "}
+          <a href="https://openrouteservice.org/terms-of-service/#/attribution" target="_blank" rel="noopener noreferrer">
+            Terms of Service
+          </a>
+          {" "}for more information.
+        </p>
+
+        <h4 className="license-subheading">Geocode Data</h4>
+        <p className="license-body-text">
+          This service uses {" "}
+          <a href="https://openrouteservice.org/" target="_blank" rel="noopener noreferrer">
+            Open Route Service (ORS)
+          </a> 
+          {" "} for geocode results, which uses the open source{" "}
+          <a href="https://github.com/pelias/pelias" target="_blank" rel="noopener noreferrer">
+            Pelias geocoder
+          </a> and is licensed under the{" "}
+          <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">
+            CC-BY 4.0
+          </a> 
+          {" "}license agreement. See ORS{" "}
+          <a href="https://openrouteservice.org/terms-of-service/#/attribution" target="_blank" rel="noopener noreferrer">
+            Terms of Service
+          </a>
+          {" "}for more information.
         </p>
           
 
@@ -128,18 +177,17 @@ function LicenseTab({ buttonLabel = "License" }: { buttonLabel?: string }) {
           </a>.
         </p>
 
-        <h4 className="license-subsubheading">Appliance Data</h4>
+        {/* <h4 className="license-subsubheading">Appliance Data</h4>
         <p className="license-emission-body-text license-body-text">
-          Electrical appliance data was calculated by assuming an average CO2 emission per kilowatt of power from coal / gas power stations -{" "}
-          <em>
-            Weisser (2007), A guide to life-cycle greenhouse gas (GHG) emissions from electric supply technologies
-          </em>. 
-          and combining with power consumptions of common household appliances, taken from{" "}
+          Electrical appliance data was calculated by assuming an average CO2 emission per kilowatt of power from coal / gas power stations.
+          Weisser, Daniel. "A guide to life-cycle greenhouse gas (GHG) emissions from electric supply technologies." <em>Energy</em> 32.9 (2007) 1543-1559.
+          Power generation emissions - Weisser, Daniel. "A guide to life-cycle greenhouse gas (GHG) emissions from electric supply technologies." Energy 32.9 (2007) 1543-1559. Appliance power consumption -https://www.electricalsafetyfirst.org.uk/guidance/safety-around-the-home/home-appliances-ratings/
+          This was combined with power consumptions of common household appliances, taken from{" "}
           <a href="https://www.electricalsafetyfirst.org.uk/guidance/safety-around-the-home/home-appliances-ratings/" target="_blank" rel="noopener noreferrer">
             Electrical Safety First
           </a>.
           Values will vary depending on the actual CO2 emission from power generation method and appliance power rating.
-        </p>
+        </p> */}
 
         <h4 className="license-subheading">Icons</h4>
         <p className="license-body-text">

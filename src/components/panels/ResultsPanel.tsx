@@ -17,7 +17,11 @@ export default function ResultsPanel({
   setEmissionsLoaded,
   resultsRef,
 }: ResultsPanelProps) {
-  const emissionCategories = ["Food", "Travel", "Appliance"];
+  const emissionCategories = [
+    "Food", 
+    "Travel", 
+    // "Appliance"
+  ];
 
   if (!tripResult && !loading) return null;
 
