@@ -12,6 +12,7 @@ export function useTripPlanner() {
   const [tripVersion, setTripVersion] = useState(0);
   const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | undefined>(undefined);
   const [emissionsLoaded, setEmissionsLoaded] = useState<Record<string, boolean>>({});
+  const [outOfBoundsMessage, setOutOfBoundsMessage] = useState<string | null>(null);
 
   const {
       rateLimit: tripRateLimit,
@@ -32,8 +33,15 @@ export function useTripPlanner() {
         );
         if (data.rateLimit) {
           triggerTripRateLimit(data.rateLimit);
+          setOutOfBoundsMessage(null)
           return;
         }
+        if (data.snapError) {
+          setOutOfBoundsMessage(data.snapError);
+          setTripResult(null)
+          return;
+        }
+        setOutOfBoundsMessage(null)
         setTripResult(data);
         setTripVersion((v) => v + 1);
       } catch (err) {
@@ -60,5 +68,6 @@ export function useTripPlanner() {
     setEmissionsLoaded,
     tripRateLimit,
     clearTripRateLimit, 
+    outOfBoundsMessage
   };
 }

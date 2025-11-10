@@ -50,6 +50,7 @@ export default function Home() {
     setEmissionsLoaded,
     tripRateLimit,
     clearTripRateLimit, 
+    outOfBoundsMessage
   } = useTripPlanner();
 
   const {
@@ -127,6 +128,7 @@ export default function Home() {
             stops={stops}
             shouldShowRouteWarning={getRouteWarning({ stops, routeValid, loading })}
             shouldShowVehicleWarning={getVehicleWarning({ selectedVehicle, stops })}
+            outOfBoundsMessage={outOfBoundsMessage}
             setHoveredStopIndex={setHoveredStopIndex}
             setIsDraggingMarker={setIsDraggingMarker}
             onClearTrip={clearTrip}

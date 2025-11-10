@@ -16,6 +16,7 @@ interface MapComponentProps {
   width?: string;
   shouldShowRouteWarning?: boolean;
   shouldShowVehicleWarning?: boolean;
+  outOfBoundsMessage?: string | null;
   setHoveredStopIndex?: (i: number | null) => void;
   onClearTrip?: () => void;
   setIsDraggingMarker?: (dragging: boolean) => void;
@@ -100,6 +101,7 @@ export default function MapComponent({
   width = "100%",
   shouldShowRouteWarning,
   shouldShowVehicleWarning,
+  outOfBoundsMessage,
   setHoveredStopIndex,
   onMarkerDragEnd,
   onClearTrip,
@@ -223,6 +225,9 @@ export default function MapComponent({
             )}
             {shouldShowVehicleWarning && !loading && (
               <div className="route-warning">⚠ Cannot plot route: select a vehicle.</div>
+            )}
+            {outOfBoundsMessage && !loading && (
+              <div className="route-warning">⚠ {outOfBoundsMessage}.</div>
             )}
           </div>
           

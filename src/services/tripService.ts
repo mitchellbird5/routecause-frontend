@@ -30,8 +30,9 @@ export const fetchTripResults = async(
       return { route: [], rateLimit: rateLimit };
     }
 
-    if (res.status === 2020) { 
-      return { route: [], snapError: "" };
+    if (res.status === 520) { 
+      const data = await res.json();
+      return { route: [], snapError: data.error };
     }
 
     return res.json();
