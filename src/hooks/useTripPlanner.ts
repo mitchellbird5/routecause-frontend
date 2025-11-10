@@ -4,6 +4,7 @@ import { fetchTripResults } from "@/services/tripService";
 import { TripResult } from "@/types/trip.types";
 import { Vehicle } from "@/types/vehicle.types";
 import { Stops } from "@/types/trip.types";
+import { useApiRateLimit } from "./useApiRateLimit";
 
 export function useTripPlanner() {
   const [tripResult, setTripResult] = useState<TripResult | null>(null);
@@ -12,17 +13,27 @@ export function useTripPlanner() {
   const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | undefined>(undefined);
   const [emissionsLoaded, setEmissionsLoaded] = useState<Record<string, boolean>>({});
 
+  const {
+      rateLimit: tripRateLimit,
+      triggerRateLimit: triggerTripRateLimit,
+      clearRateLimit: clearTripRateLimit,
+    } = useApiRateLimit();
+
   const planTrip = useCallback(
     async (stops: Stops, vehicle: Vehicle) => {
       setLoading(true);
       try {
         const data = await fetchTripResults(
-          stops.map((s) => s.address),
+          stops.map((s) => s.coords),
           vehicle.make,
           vehicle.model,
           vehicle.model_year,
           vehicle.id
         );
+        if (data.rateLimit) {
+          triggerTripRateLimit(data.rateLimit);
+          return;
+        }
         setTripResult(data);
         setTripVersion((v) => v + 1);
       } catch (err) {
@@ -46,6 +57,8 @@ export function useTripPlanner() {
     selectedVehicle,
     setSelectedVehicle,
     emissionsLoaded,
-    setEmissionsLoaded 
+    setEmissionsLoaded,
+    tripRateLimit,
+    clearTripRateLimit, 
   };
 }

@@ -35,8 +35,8 @@ describe("useStops", () => {
   it("initializes with default stops", () => {
     const { result } = renderHook(() => useStops());
     expect(result.current.stops).toEqual([
-      { address: "", coords: [0, 0] },
-      { address: "", coords: [0, 0] },
+      { address: "", coords: {latitude:0, longitude:0} },
+      { address: "", coords: {latitude:0, longitude:0} },
     ]);
     expect(result.current.shouldRecalculate).toBe(false);
   });
@@ -45,15 +45,15 @@ describe("useStops", () => {
     const { result } = renderHook(() => useStops());
 
     act(() => {
-      result.current.updateStop(0, "Test Address", [1, 2]);
+      result.current.updateStop(0, "Test Address", {latitude:1, longitude:2});
     });
 
-    expect(result.current.stops[0]).toEqual({ address: "Test Address", coords: [1, 2] });
+    expect(result.current.stops[0]).toEqual({ address: "Test Address", coords: {latitude:1, longitude:2} });
     expect(result.current.shouldRecalculate).toBe(true);
   });
 
   it("updateStop without coordinates triggers debounce geocode", async () => {
-    (fetchGeocode as jest.Mock).mockResolvedValue({ coordinates: [3, 4] });
+    (fetchGeocode as jest.Mock).mockResolvedValue({ coordinates: {latitude:3, longitude:4} });
     const { result } = renderHook(() => useStops());
 
     act(() => {
@@ -67,7 +67,7 @@ describe("useStops", () => {
     });
 
     expect(fetchGeocode).toHaveBeenCalledWith("Geo Address");
-    expect(result.current.stops[0]).toEqual({ address: "Geo Address", coords: [3, 4] });
+    expect(result.current.stops[0]).toEqual({ address: "Geo Address", coords: {latitude:3, longitude:4} });
     expect(result.current.shouldRecalculate).toBe(true);
   });
 
@@ -80,7 +80,7 @@ describe("useStops", () => {
 
     jest.advanceTimersByTime(800);
 
-    expect(result.current.stops[0]).toEqual({ address: "", coords: [0, 0] });
+    expect(result.current.stops[0]).toEqual({ address: "", coords: {latitude:0, longitude:0} });
   });
 
   it("addStop inserts a new stop before the last one", () => {
@@ -91,14 +91,14 @@ describe("useStops", () => {
     });
 
     expect(result.current.stops.length).toBe(3);
-    expect(result.current.stops[1]).toEqual({ address: "", coords: [0, 0] });
+    expect(result.current.stops[1]).toEqual({ address: "", coords: {latitude:0, longitude:0} });
   });
 
   it("removeStop deletes a stop and sets shouldRecalculate", () => {
     const { result } = renderHook(() => useStops([
-      { address: "A", coords: [1, 1] },
-      { address: "B", coords: [2, 2] },
-      { address: "C", coords: [3, 3] },
+      { address: "A", coords: {latitude:1, longitude:1} },
+      { address: "B", coords: {latitude:2, longitude:2} },
+      { address: "C", coords: {latitude:3, longitude:3} },
     ]));
 
     act(() => {
@@ -106,8 +106,8 @@ describe("useStops", () => {
     });
 
     expect(result.current.stops).toEqual([
-      { address: "A", coords: [1, 1] },
-      { address: "C", coords: [3, 3] },
+      { address: "A", coords: {latitude:1, longitude:1} },
+      { address: "C", coords: {latitude:3, longitude:3} },
     ]);
     expect(result.current.shouldRecalculate).toBe(true);
   });
@@ -126,23 +126,23 @@ describe("useStops", () => {
 
   it("clearStop resets a stop and sets shouldRecalculate", () => {
     const { result } = renderHook(() => useStops([
-      { address: "A", coords: [1, 1] },
-      { address: "B", coords: [2, 2] },
+      { address: "A", coords: {latitude:1, longitude:1} },
+      { address: "B", coords: {latitude:2, longitude:2} },
     ]));
 
     act(() => {
       result.current.clearStop(0);
     });
 
-    expect(result.current.stops[0]).toEqual({ address: "", coords: [0, 0] });
+    expect(result.current.stops[0]).toEqual({ address: "", coords: {latitude:0, longitude:0} });
     expect(result.current.shouldRecalculate).toBe(true);
   });
 
   it("reorderStops moves stops and sets shouldRecalculate if all valid", () => {
     const { result } = renderHook(() => useStops([
-      { address: "A", coords: [1, 1] },
-      { address: "B", coords: [2, 2] },
-      { address: "C", coords: [3, 3] },
+      { address: "A", coords: {latitude:1, longitude:1} },
+      { address: "B", coords: {latitude:2, longitude:2} },
+      { address: "C", coords: {latitude:3, longitude:3} },
     ]));
 
     act(() => {
@@ -155,8 +155,8 @@ describe("useStops", () => {
 
   it("clearTripInputs resets stops and shouldRecalculate", () => {
     const { result } = renderHook(() => useStops([
-      { address: "A", coords: [1, 1] },
-      { address: "B", coords: [2, 2] },
+      { address: "A", coords: {latitude:1, longitude:1} },
+      { address: "B", coords: {latitude:2, longitude:2} },
     ]));
 
     act(() => {
@@ -164,8 +164,8 @@ describe("useStops", () => {
     });
 
     expect(result.current.stops).toEqual([
-      { address: "", coords: [0, 0] },
-      { address: "", coords: [0, 0] },
+      { address: "", coords: {latitude:0, longitude:0} },
+      { address: "", coords: {latitude:0, longitude:0} },
     ]);
     expect(result.current.shouldRecalculate).toBe(false);
   });

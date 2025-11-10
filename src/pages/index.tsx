@@ -47,7 +47,9 @@ export default function Home() {
     selectedVehicle,
     setSelectedVehicle,
     emissionsLoaded,
-    setEmissionsLoaded
+    setEmissionsLoaded,
+    tripRateLimit,
+    clearTripRateLimit, 
   } = useTripPlanner();
 
   const {
@@ -152,6 +154,12 @@ export default function Home() {
         limitFreq={geocodeRateLimit?.limitFreq}
         timeToResetMs={geocodeRateLimit?.timeToResetMs}
         onClose={clearGeocodeRateLimit}
+      />
+
+      <ApiRateWarning
+        limitFreq={tripRateLimit?.limitFreq}
+        timeToResetMs={tripRateLimit?.timeToResetMs}
+        onClose={clearTripRateLimit}
       />
             
     </div>

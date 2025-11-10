@@ -1,9 +1,12 @@
 import { ApiRateLimit } from "./api.type";
 
-type Latitude = number
-type Longitude = number
+export type Latitude = number
+export type Longitude = number
 
-export type Coordinates = [Latitude, Longitude];
+export type Coordinates = {
+  latitude: Latitude;
+  longitude: Longitude;
+};
 
 export interface AddressCoordinates {
   address: string;
@@ -17,6 +20,6 @@ export interface ReverseGeocodeResult {
 }
 
 export interface GeocodeResult {
-  coordinates: [number, number];
+  coordinates: Coordinates;
   rateLimit?: ApiRateLimit;
 }

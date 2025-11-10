@@ -9,6 +9,18 @@ jest.mock("@/services/tripService", () => ({
   fetchTripResults: jest.fn(),
 }));
 
+const mockTriggerRateLimit = jest.fn();
+const mockClearRateLimit = jest.fn();
+
+jest.mock("@/hooks/useApiRateLimit", () => ({
+  useApiRateLimit: jest.fn(() => ({
+    rateLimitExceeded: false,
+    rateLimitType: "minute", // or "daily" depending on your useApiRateLimit
+    triggerRateLimit: mockTriggerRateLimit,
+    clearRateLimit: mockClearRateLimit,
+  })),
+}));
+
 describe("useTripPlanner", () => {
   const mockVehicle: Vehicle = {
     id: 1,
@@ -27,8 +39,8 @@ describe("useTripPlanner", () => {
   };
 
   const mockStops: Stops = [
-    { address: "A", coords: [1, 1] },
-    { address: "B", coords: [2, 2] },
+    { address: "A", coords: {latitude:1, longitude:1} },
+    { address: "B", coords: {latitude:2, longitude:2} },
   ];
 
   beforeEach(() => {
@@ -53,7 +65,10 @@ describe("useTripPlanner", () => {
     });
 
     expect(fetchTripResults).toHaveBeenCalledWith(
-      ["A", "B"],
+      [
+        { latitude: 1, longitude: 1 }, 
+        { latitude: 2, longitude: 2 }
+      ],
       "Toyota",
       "Corolla",
       "2020",
@@ -136,4 +151,59 @@ describe("useTripPlanner", () => {
 
     consoleSpy.mockRestore();
   });
+
+   it("triggers rate limit when fetchTrip returns rateLimited", async () => {
+      (fetchTripResults as jest.Mock).mockResolvedValue({ rateLimit: {
+        limitFreq: "minute",
+        timeToResetMs: 1000
+      } }); // simulate API rate limit
+  
+      const { result } = renderHook(() => useTripPlanner());
+  
+      const stops = [
+        { address: "A", coords: {latitude:1, longitude:1} },
+        { address: "B", coords: {latitude:2, longitude:2} },
+      ]
+
+      const vehicle: Vehicle = { 
+        id: 1, 
+        make: "Toyota", 
+        model: "Corolla", 
+        model_year: "2020", 
+        fuel_type: "Gasoline", 
+        transmission: "Automatic", 
+        cylinders: 4, 
+        engine_size: 1.8, 
+        vehicle_class: "Sedan", 
+        fuel_consumption_city: 20, 
+        fuel_consumption_hwy: 30, 
+        fuel_consumption_comb: 25, 
+        co2_emissions: 40 
+      };
+
+      act(() => {
+        result.current.planTrip(stops, vehicle);
+      });
+  
+      jest.advanceTimersByTime(800);
+  
+      await act(async () => {
+        await Promise.resolve();
+      });
+  
+      expect(mockTriggerRateLimit).toHaveBeenCalledWith({
+        limitFreq: "minute",
+        timeToResetMs: 1000
+      });
+    });
+  
+    it("clears rate limit when clearGeocodeRateLimit is called", () => {
+      const { result } = renderHook(() => useTripPlanner());
+  
+      act(() => {
+        result.current.clearTripRateLimit();
+      });
+  
+      expect(mockClearRateLimit).toHaveBeenCalled();
+    });
 });
