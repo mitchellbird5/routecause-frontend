@@ -17,7 +17,7 @@ describe("HeaderBar", () => {
   it("renders header title and child buttons", () => {
     render(<HeaderBar autoScrollEnabled={true} setAutoScrollEnabled={setAutoScrollEnabled} />);
 
-    expect(screen.getByText("EcoTravel")).toBeInTheDocument();
+    expect(screen.getByText("RouteCause")).toBeInTheDocument();
     expect(screen.getAllByText("License")[0]).toBeInTheDocument(); // header License button
     expect(screen.getAllByText("Options")[0]).toBeInTheDocument(); // header Options button
     expect(screen.getByLabelText("Open menu")).toBeInTheDocument();
