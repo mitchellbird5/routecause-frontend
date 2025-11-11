@@ -15,7 +15,7 @@ export default function HeaderBar({ autoScrollEnabled, setAutoScrollEnabled }: H
   return (
     <>
       <header className="header-bar">
-        <div className="header-title"><h2>EcoTravel</h2></div>
+        <div className="header-title"><h2>RouteCause</h2></div>
         <div className="header-buttons">
           <License />
           <OptionsTab autoScrollEnabled={autoScrollEnabled} setAutoScrollEnabled={setAutoScrollEnabled} />

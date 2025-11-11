@@ -1,6 +1,6 @@
 services:
-  drivezero-frontend-ci:
-    container_name: drivezero-frontend-ci
+  routecause-frontend-ci:
+    container_name: routecause-frontend-ci
     working_dir: /app
     build:
       context: .

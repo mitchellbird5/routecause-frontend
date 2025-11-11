@@ -1,10 +1,10 @@
 services:
-  drivezero-frontend-dev:
+  routecause-frontend-dev:
     build:
       context: .
       target: development
-    container_name: drivezero-frontend-dev
-    image: drivezero/frontend-dev:latest
+    container_name: routecause-frontend-dev
+    image: routecause/frontend-dev:latest
     volumes:
       - .:/app:delegated
       - /app/node_modules
@@ -14,8 +14,8 @@ services:
     ports:
       - "3000:3000"
     networks:
-      - drivezero-network
+      - routecause-network
 
 networks:
-  drivezero-network:
+  routecause-network:
     external: true
