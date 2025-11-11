@@ -8,8 +8,8 @@ import { Stops } from "@/types/trip.types";
 import { useApiRateLimit } from "./useApiRateLimit";
 
 export function useStops(initialStops: Stops = [
-  { address: "", coords: [0, 0] },
-  { address: "", coords: [0, 0] },
+  { address: "", coords: {latitude:0, longitude:0} },
+  { address: "", coords: {latitude:0, longitude:0} },
 ]) {
   const [stops, setStops] = useState<Stops>(initialStops);
   const [shouldRecalculate, setShouldRecalculate] = useState(false);
@@ -48,7 +48,7 @@ export function useStops(initialStops: Stops = [
         if (!address) {
           setStops(prev => {
             const newStops = [...prev];
-            newStops[index] = { ...newStops[index], coords: [0, 0] };
+            newStops[index] = { ...newStops[index], coords: {latitude:0, longitude:0} as Coordinates };
             return newStops;
           });
           return;
@@ -81,7 +81,7 @@ export function useStops(initialStops: Stops = [
   const addStop = () => {
     const middleIndex = stops.length - 1;
     const newStops = [...stops];
-    newStops.splice(middleIndex, 0, { address: "", coords: [0, 0] });
+    newStops.splice(middleIndex, 0, { address: "", coords: {latitude:0, longitude:0} as Coordinates });
     setStops(newStops);
   };
 
@@ -99,7 +99,7 @@ export function useStops(initialStops: Stops = [
   const clearStop = (index: number) => {
     setStops(prev => {
       const newStops = [...prev];
-      newStops[index] = { address: "", coords: [0, 0] };
+      newStops[index] = { address: "", coords: {latitude:0, longitude:0} as Coordinates };
       return newStops;
     });
     setShouldRecalculate(true);
@@ -112,15 +112,15 @@ export function useStops(initialStops: Stops = [
     updated.splice(newIndex, 0, moved);
     setStops(updated);
 
-    const allValid = updated.every(stop => stop.coords[0] !== 0 && stop.coords[1] !== 0);
+    const allValid = updated.every(stop => stop.coords.latitude !== 0 && stop.coords.longitude !== 0);
     if (allValid) setShouldRecalculate(true);
   };
 
   // --- Reset all stops
   const clearTripInputs = () => {
     setStops([
-      { address: "", coords: [0, 0] },
-      { address: "", coords: [0, 0] },
+      { address: "", coords: {latitude:0, longitude:0} as Coordinates },
+      { address: "", coords: {latitude:0, longitude:0} as Coordinates},
     ]);
     setShouldRecalculate(false);
   };

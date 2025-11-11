@@ -20,10 +20,10 @@ export function getRouteWarning({
 
   const shouldShowRouteWarning =
     stops.length >= 2 &&
-    stops[0].coords[0] !== 0 &&
-    stops[0].coords[1] !== 0 &&
-    stops[stops.length - 1].coords[0] !== 0 &&
-    stops[stops.length - 1].coords[1] !== 0 &&
+    stops[0].coords.latitude !== 0 &&
+    stops[0].coords.longitude !== 0 &&
+    stops[stops.length - 1].coords.latitude !== 0 &&
+    stops[stops.length - 1].coords.longitude !== 0 &&
     !routeValid &&
     !loading;
 

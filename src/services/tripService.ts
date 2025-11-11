@@ -1,8 +1,9 @@
 import { TripResult } from "../types/trip.types";
-
+import { Coordinates } from "../types/distance.types";
+import { ApiRateLimit } from "@/types/api.type";
 
 export const fetchTripResults = async(
-    locations: string[],
+    locations: Coordinates[],
     make: string,
     model: string,
     model_year: string,
@@ -13,13 +14,26 @@ export const fetchTripResults = async(
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           locations,
-          overview: "full",
           make: make,
           model: model,
           model_year: model_year,
           vehicle_id: id,
         }),
     });
+
+    if (res.status === 429) {
+      const data = await res.json();
+      const rateLimit: ApiRateLimit = {
+        limitFreq: data.limitFreq,
+        timeToResetMs: data.timeToResetMs,
+      }
+      return { route: [], rateLimit: rateLimit };
+    }
+
+    if (res.status === 520) { 
+      const data = await res.json();
+      return { route: [], snapError: data.error };
+    }
 
     return res.json();
 };

@@ -1,10 +1,10 @@
 // __tests__/useApiRateLimit.test.ts
 import { renderHook, act } from "@testing-library/react";
 import { useApiRateLimit } from "@/hooks/useApiRateLimit";
-import { OrsApiRateLimit } from "@/types/api.type";
+import { ApiRateLimit } from "@/types/api.type";
 
 describe("useApiRateLimit", () => {
-  const mockLimit: OrsApiRateLimit = {
+  const mockLimit: ApiRateLimit = {
     limitFreq: "minute",
     timeToResetMs: 60000,
   };

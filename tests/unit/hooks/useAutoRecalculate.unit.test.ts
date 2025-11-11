@@ -14,8 +14,8 @@ describe("useAutoRecalculate", () => {
 
   beforeEach(() => {
     stops = [
-      { address: "Stop 1", coords: [1, 1] },
-      { address: "Stop 2", coords: [2, 2] },
+      { address: "Stop 1", coords: { latitude: 1, longitude: 1 } },
+      { address: "Stop 2", coords: { latitude: 2, longitude: 2 } },
     ];
     selectedVehicle = { 
       id: 1, 
@@ -80,7 +80,7 @@ describe("useAutoRecalculate", () => {
       useAutoRecalculate({
         shouldRecalculate: true,
         setShouldRecalculate,
-        stops: [{ address: "Only Stop", coords: [1, 1] }],
+        stops: [{ address: "Only Stop", coords: { latitude: 1, longitude: 1 } }],
         selectedVehicle,
         setRouteValid,
         setLoading,
@@ -94,8 +94,8 @@ describe("useAutoRecalculate", () => {
 
   it("marks route invalid if any stop has coords [0,0]", () => {
     const invalidStops = [
-      { address: "Stop 1", coords: [0, 0] },
-      { address: "Stop 2", coords: [2, 2] },
+      { address: "Stop 1", coords: { latitude: 0, longitude: 0 } },
+      { address: "Stop 2", coords: { latitude: 2, longitude: 2 } },
     ] as Stops;
 
     renderHook(() =>

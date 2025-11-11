@@ -47,7 +47,10 @@ export default function Home() {
     selectedVehicle,
     setSelectedVehicle,
     emissionsLoaded,
-    setEmissionsLoaded
+    setEmissionsLoaded,
+    tripRateLimit,
+    clearTripRateLimit, 
+    outOfBoundsMessage
   } = useTripPlanner();
 
   const {
@@ -125,6 +128,7 @@ export default function Home() {
             stops={stops}
             shouldShowRouteWarning={getRouteWarning({ stops, routeValid, loading })}
             shouldShowVehicleWarning={getVehicleWarning({ selectedVehicle, stops })}
+            outOfBoundsMessage={outOfBoundsMessage}
             setHoveredStopIndex={setHoveredStopIndex}
             setIsDraggingMarker={setIsDraggingMarker}
             onClearTrip={clearTrip}
@@ -152,6 +156,12 @@ export default function Home() {
         limitFreq={geocodeRateLimit?.limitFreq}
         timeToResetMs={geocodeRateLimit?.timeToResetMs}
         onClose={clearGeocodeRateLimit}
+      />
+
+      <ApiRateWarning
+        limitFreq={tripRateLimit?.limitFreq}
+        timeToResetMs={tripRateLimit?.timeToResetMs}
+        onClose={clearTripRateLimit}
       />
             
     </div>

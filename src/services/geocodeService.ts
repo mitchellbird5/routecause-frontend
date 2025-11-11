@@ -1,9 +1,10 @@
 import { 
   AddressCoordinates, 
   GeocodeResult,
-  ReverseGeocodeResult 
+  ReverseGeocodeResult,
+  Coordinates 
 } from "../types/distance.types";
-import { OrsApiRateLimit } from "@/types/api.type";
+import { ApiRateLimit } from "@/types/api.type";
 
 export const fetchGeocode = async (
   address: string
@@ -12,26 +13,27 @@ export const fetchGeocode = async (
 
   if (res.status === 429) {
     const data = await res.json();
-    const rateLimit: OrsApiRateLimit = {
+    const rateLimit: ApiRateLimit = {
       limitFreq: data.limitFreq,
       timeToResetMs: data.timeToResetMs,
     }
-    return { coordinates: [0, 0], rateLimit: rateLimit };
+    return { coordinates: {latitude:0, longitude:0} as Coordinates, rateLimit: rateLimit };
   }
 
   if (!res.ok) {
     console.error("Failed to fetch geocode for", address);
-    return { coordinates: [0, 0] };
+    return { coordinates: {latitude:0, longitude:0} as Coordinates };
   }
   const coords = await res.json();
   if (!coords || !coords.latitude || !coords.longitude) {
     console.error("Invalid geocode response for", address, coords);
-    return { coordinates: [0, 0] };
+    return { coordinates: {latitude:0, longitude:0} as Coordinates };
   }
-  return { coordinates: [
-    parseFloat(coords.latitude), 
-    parseFloat(coords.longitude)
-  ]};
+  return { coordinates: {
+      latitude: parseFloat(coords.latitude), 
+      longitude: parseFloat(coords.longitude)
+    }
+  }
 };
 
 export const fetchGeocodeMulti = async (
@@ -44,23 +46,23 @@ export const fetchGeocodeMulti = async (
 
   if (res.status === 429) {
     const data = await res.json();
-    const rateLimit: OrsApiRateLimit = {
+    const rateLimit: ApiRateLimit = {
       limitFreq: data.limitFreq,
       timeToResetMs: data.timeToResetMs,
     }
-    return [{ address: "", coordinates: [0, 0], rateLimit: rateLimit }];
+    return [{ address: "", coordinates: {latitude:0, longitude:0} as Coordinates, rateLimit: rateLimit }];
   }
 
   if (!res.ok) {
     console.error("Failed to fetch geocode for", address);
-    return [{ address: "", coordinates: [0, 0] }];
+    return [{ address: "", coordinates: {latitude:0, longitude:0} as Coordinates }];
   }
 
   const data = await res.json();
 
   if (!Array.isArray(data)) {
     console.error("Invalid geocode-multi response (not an array):", data);
-    return [{ address: "", coordinates: [0, 0] }];
+    return [{ address: "", coordinates: {latitude:0, longitude:0} as Coordinates }];
   }
 
   const formatted = data
@@ -73,12 +75,12 @@ export const fetchGeocodeMulti = async (
         typeof coordinates.longitude !== "number"
       ) {
         console.error("Invalid item in geocode-multi:", item);
-        return { address: "", coordinates: [0, 0] as [number, number] };
+        return { address: "", coordinates: {latitude:0, longitude:0} as Coordinates };
       }
 
       return {
         address,
-        coordinates: [coordinates.latitude, coordinates.longitude] as [number, number],
+        coordinates: coordinates as Coordinates,
       };
     });
 
@@ -95,7 +97,7 @@ export const fetchReverseGeocode = async (
 
   if (res.status === 429) {
     const data = await res.json();
-    const rateLimit: OrsApiRateLimit = {
+    const rateLimit: ApiRateLimit = {
       limitFreq: data.limitFreq,
       timeToResetMs: data.timeToResetMs,
     }

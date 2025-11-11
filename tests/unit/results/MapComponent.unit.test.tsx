@@ -18,6 +18,7 @@ jest.mock("react-leaflet", () => ({
     panBy: jest.fn(),
     mouseEventToContainerPoint: jest.fn(),
     containerPointToLatLng: jest.fn((point: any) => ({ lat: point.y, lng: point.x })),
+    whenReady: (fn: Function) => fn(),
   }),
 }));
 
@@ -35,12 +36,12 @@ jest.mock("@/components/results/MapMarker", () => ({
 
 describe("MapComponent", () => {
   const stops: Stop[] = [
-    { address: "A", coords: [10, 20] as Coordinates },
-    { address: "B", coords: [30, 40] as Coordinates },
+    { address: "A", coords: { latitude: 10, longitude: 20 } as Coordinates },
+    { address: "B", coords: { latitude: 30, longitude: 40 } as Coordinates },
   ];
   const routeCoords: Coordinates[] = [
-    [10, 20],
-    [30, 40],
+    { latitude: 10, longitude: 20 },
+    { latitude: 30, longitude: 40 },
   ];
 
   beforeEach(() => {
@@ -61,7 +62,7 @@ describe("MapComponent", () => {
 
   it("renders route as Polyline", () => {
     render(<MapComponent routeCoords={routeCoords} />);
-    expect(screen.getByTestId("polyline")).toHaveTextContent(JSON.stringify(routeCoords));
+    expect(screen.getByTestId("polyline")).toHaveTextContent(JSON.stringify([[10,20],[30,40]]));
   });
 
   it("displays loading overlay when loading=true", () => {
@@ -108,7 +109,7 @@ describe("MapComponent", () => {
 
   it("ignores invalid stop coordinates", () => {
     const invalidStops: Stop[] = [
-      { address: "Invalid", coords: [0, 0] as Coordinates },
+      { address: "Invalid", coords: { latitude: 0, longitude: 0 } as Coordinates },
     ];
     render(<MapComponent stops={invalidStops} />);
     expect(screen.queryByTestId("marker-0")).not.toBeInTheDocument();

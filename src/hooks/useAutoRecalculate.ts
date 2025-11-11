@@ -31,7 +31,7 @@ export function useAutoRecalculate({
       return;
     }
 
-    const allValid = stops.every(s => s.coords[0] !== 0 && s.coords[1] !== 0);
+    const allValid = stops.every(s => s.coords.latitude !== 0 && s.coords.longitude !== 0);
     setRouteValid(allValid);
 
     if (allValid) {

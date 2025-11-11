@@ -5,7 +5,7 @@ import { MapContainer, TileLayer, Polyline, useMap } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import { Stops, OsrmRoute } from "../../types/trip.types";
-import { Coordinates } from "../../types/distance.types";
+import { Coordinates, Latitude, Longitude } from "../../types/distance.types";
 import { RefreshCw, Trash2 } from "lucide-react";
 import { DraggableMarker } from "./MapMarker";
 
@@ -16,10 +16,11 @@ interface MapComponentProps {
   width?: string;
   shouldShowRouteWarning?: boolean;
   shouldShowVehicleWarning?: boolean;
+  outOfBoundsMessage?: string | null;
   setHoveredStopIndex?: (i: number | null) => void;
   onClearTrip?: () => void;
   setIsDraggingMarker?: (dragging: boolean) => void;
-  onMarkerDragEnd?: (newPos: Coordinates, index: number) => void;
+  onMarkerDragEnd?: (newPos: [Latitude, Longitude], index: number) => void;
   loading?: boolean;
   onRoutePlotComplete?: () => void; // <-- new
 }
@@ -41,7 +42,11 @@ function FitBounds({ coords, disabled, onComplete }: FitBoundsProps) {
     const sameCoords =
       prevCoordsRef.current &&
       prevCoordsRef.current.length === coords.length &&
-      prevCoordsRef.current.every((c, i) => c[0] === coords[i][0] && c[1] === coords[i][1]);
+      prevCoordsRef.current.every(
+        (c, i) =>
+          c.latitude === coords[i].latitude &&
+          c.longitude === coords[i].longitude
+      );
 
     if (sameCoords) {
       onComplete?.();
@@ -50,13 +55,37 @@ function FitBounds({ coords, disabled, onComplete }: FitBoundsProps) {
 
     prevCoordsRef.current = coords;
 
-    if (coords.length === 1) {
-      map.flyTo(coords[0], 12, { duration: 1.5 });
-      setTimeout(() => onComplete?.(), 1500);
-    } else {
-      map.flyToBounds(coords as any, { padding: [50, 50] });
-      setTimeout(() => onComplete?.(), 500);
-    }
+    const toTuple = (c: Coordinates): [Latitude, Longitude] => [c.latitude, c.longitude];
+
+    const fly = () => {
+      // Defensive: ensure array has at least 1 element
+      if (coords.length === 0) return;
+
+      // Single point
+      if (coords.length === 1) {
+        const point = toTuple(coords[0]);
+        map.flyTo(point, 12, { duration: 1.5 });
+        const timeout = setTimeout(() => onComplete?.(), 1500);
+        return () => clearTimeout(timeout);
+      }
+
+      // Multiple points: at least 2
+      if (coords.length >= 2) {
+        const start = toTuple(coords[0]);
+        const end = toTuple(coords[coords.length - 1]);
+
+        // Defensive: check for undefined coordinates
+        if (!start || !end || start.some((n) => n === undefined) || end.some((n) => n === undefined))
+          return;
+
+        const bounds = L.latLngBounds([start, end]);
+        map.flyToBounds(bounds, { padding: [50, 50] });
+        const timeout = setTimeout(() => onComplete?.(), 500);
+        return () => clearTimeout(timeout);
+      }
+    };
+
+    map.whenReady(fly);
   }, [coords, map, disabled, onComplete]);
 
   return null;
@@ -72,6 +101,7 @@ export default function MapComponent({
   width = "100%",
   shouldShowRouteWarning,
   shouldShowVehicleWarning,
+  outOfBoundsMessage,
   setHoveredStopIndex,
   onMarkerDragEnd,
   onClearTrip,
@@ -95,7 +125,7 @@ export default function MapComponent({
   );
 
   const validCoords = useMemo(
-    () => stops.map((s) => s.coords).filter((c) => c[0] !== 0 && c[1] !== 0),
+    () => stops.map((s) => s.coords).filter((c) => c.latitude !== 0 && c.longitude !== 0),
     [stops]
   );
 
@@ -113,10 +143,10 @@ export default function MapComponent({
 
   const fitAllBounds = () => {
     if (!mapRef.current) return;
-    const coords = [...validCoords, ...routeCoords].filter((c) => c[0] !== 0 && c[1] !== 0);
+    const coords = [...validCoords, ...routeCoords].filter((c) => c.latitude !== 0 && c.longitude !== 0);
     if (coords.length === 0) return;
 
-    if (coords.length === 1) mapRef.current.flyTo(coords[0], 12, { duration: 1.5 });
+    if (coords.length === 1) mapRef.current.flyTo([coords[0].latitude, coords[0].longitude], 12, { duration: 1.5 });
     else mapRef.current.flyToBounds(coords as any, { padding: [50, 50] });
   };
 
@@ -146,7 +176,10 @@ export default function MapComponent({
 
           {routeCoords.length > 0 && (
             <>
-              <Polyline positions={routeCoords} pathOptions={{ color: "#0070f3" }} />
+              <Polyline
+                positions={routeCoords.map(({ latitude, longitude }) => [latitude, longitude] as [number, number])}
+                pathOptions={{ color: "#0070f3" }}
+              />
               <FitBounds
                 coords={routeCoords}
                 disabled={isDraggingMarkerState || loading}
@@ -159,7 +192,7 @@ export default function MapComponent({
             <DraggableMarker
               key={i}
               keyProp={i}
-              position={coord}
+              position={[coord.latitude, coord.longitude]}
               icon={marker}
               extraEventHandlers={
                 !isMobile
@@ -192,6 +225,9 @@ export default function MapComponent({
             )}
             {shouldShowVehicleWarning && !loading && (
               <div className="route-warning">⚠ Cannot plot route: select a vehicle.</div>
+            )}
+            {outOfBoundsMessage && !loading && (
+              <div className="route-warning">⚠ {outOfBoundsMessage}.</div>
             )}
           </div>
           

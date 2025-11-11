@@ -1,14 +1,14 @@
-import { Coordinates } from "../../types/distance.types";
+import { Latitude, Longitude } from "../../types/distance.types";
 import { useEffect, useRef, useMemo } from "react";
 import { useMap, Marker } from "react-leaflet";
 import L from "leaflet";
 
 interface DraggableMarkerProps {
   keyProp: number;
-  position: Coordinates;
+  position: [Latitude, Longitude];
   icon: L.DivIcon;
   extraEventHandlers?: Record<string, (...args: any[]) => void>;
-  onMarkerDragEnd?: (newPos: Coordinates, index: number) => void;
+  onMarkerDragEnd?: (newPos: [Latitude, Longitude], index: number) => void;
   setHoveredStopIndex?: (i: number | null) => void;
   setIsDraggingMarker?: (dragging: boolean) => void;
   draggable?: boolean;
@@ -54,7 +54,7 @@ export const DraggableMarker: React.FC<DraggableMarkerProps> = ({
       const panMargin = 50;
       const panSpeed = 10;
       let animationId: number;
-      let currentLatLng: Coordinates = position;
+      let currentLatLng: [Latitude, Longitude] = position;
 
       const lastMousePos = { current: map.mouseEventToContainerPoint(e.originalEvent) };
 

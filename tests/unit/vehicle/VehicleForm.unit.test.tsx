@@ -1,10 +1,13 @@
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor, act } from "@testing-library/react";
 import VehicleForm from "@/components/vehicle/VehicleForm";
 import * as vehicleService from "@/services/vehicleService";
 import { Vehicle } from "@/types/vehicle.types";
+import { useApiRateLimit } from "@/hooks/useApiRateLimit";
 
 // Mock the vehicle service module
 jest.mock("@/services/vehicleService");
+jest.mock("@/hooks/useApiRateLimit");
+const mockUseApiRateLimit = useApiRateLimit as jest.Mock;
 
 const mockVehicles: Vehicle[] = [
   {
@@ -47,6 +50,12 @@ describe("VehicleForm", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     fetchVehiclesMock.mockReset();
+
+    mockUseApiRateLimit.mockReturnValue({
+      rateLimit: null,
+      triggerRateLimit: jest.fn(),
+      clearRateLimit: jest.fn(),
+    });
   });
 
   it("renders inputs and search button", () => {
@@ -122,5 +131,70 @@ describe("VehicleForm", () => {
     fireEvent.click(closeButton);
 
     expect(screen.queryByText("Select a Vehicle")).not.toBeInTheDocument();
+  });
+});
+
+describe("VehicleForm - ApiRateWarning", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it("renders minute warning message with formatted countdown", () => {
+    // Mock a rate limit for testing
+    const now = Date.now();
+    const oneHourOneMinuteOneSecondLater = now + 3661000; // 1h 1m 1s in ms
+
+    mockUseApiRateLimit.mockReturnValue({
+      rateLimit: { limitFreq: "minute", timeToResetMs: oneHourOneMinuteOneSecondLater },
+      triggerRateLimit: jest.fn(),
+      clearRateLimit: jest.fn(),
+    });
+
+    render(<VehicleForm />);
+
+    // Find the warning by static text + flexible countdown
+    const warning = screen.getByText((content) =>
+      content.startsWith("Minute API rate limit exceeded")
+    );
+    expect(warning).toBeInTheDocument();
+
+    // Optional: parse HH:MM:SS and verify numeric format
+    const timeMatch = warning.textContent?.match(/(\d{2}):(\d{2}):(\d{2})/);
+    expect(timeMatch).not.toBeNull();
+
+    const [hours, minutes, seconds] = timeMatch!.slice(1, 4).map(Number);
+    expect(hours).toBeGreaterThanOrEqual(0);
+    expect(minutes).toBeGreaterThanOrEqual(0);
+    expect(seconds).toBeGreaterThanOrEqual(0);
+  });
+
+  it("calls clearRateLimit when close button is clicked", () => {
+    const clearRateLimit = jest.fn();
+
+    mockUseApiRateLimit.mockReturnValue({
+      rateLimit: { limitFreq: "minute", timeToResetMs: Date.now() + 60000 },
+      triggerRateLimit: jest.fn(),
+      clearRateLimit,
+    });
+
+    render(<VehicleForm />);
+
+    const closeButton = screen.getByRole("button", { name: /close/i });
+    fireEvent.click(closeButton);
+
+    expect(clearRateLimit).toHaveBeenCalled();
+  });
+
+  it("does not render warning when rateLimit is null", () => {
+    mockUseApiRateLimit.mockReturnValue({
+      rateLimit: null,
+      triggerRateLimit: jest.fn(),
+      clearRateLimit: jest.fn(),
+    });
+
+    render(<VehicleForm />);
+
+    const warning = screen.queryByText(/rate limit exceeded/i);
+    expect(warning).not.toBeInTheDocument();
   });
 });
