@@ -12,3 +12,4 @@ services:
     environment:
       - CHOKIDAR_USEPOLLING=true
       - CHOKIDAR_INTERVAL=100
+      - NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
