@@ -25,7 +25,7 @@ jobs:
         run: npm ci
 
       - name: Run ESLint
-        run: npx eslint src
+        run: npx eslint src --ext .js,.ts,.jsx,.tsx
 
       - name: Build app
         run: npm run build || echo "No build step defined"
