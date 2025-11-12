@@ -2,7 +2,6 @@
    BUTTON STYLE
    ========================= */
 .button,
-.vehicle-search-button,
 .route-button,
 .license-button,
 .theme-toggle-button {
@@ -23,6 +22,18 @@
   transition: background 0.2s ease, transform 0.2s ease, color 0.2s ease;
   gap: var(--form-element-gap); /* ensures consistent spacing inside button content */
   vertical-align: center;
+}
+
+.vehicle-search-button {
+  width: 100%;
+}
+
+.route-button {
+  width: 100%;
+  /* border-radius: var(--radius-sm);
+  background: var(--color-surface-alt);
+  color: var(--color-muted);
+  border: 0.5px solid var(--color-border); */
 }
 
 .route-button,
