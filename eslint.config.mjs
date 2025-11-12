@@ -20,10 +20,7 @@ const eslintConfig = [
     ],
   },
   {
-    files: ["src/**/*.{ts,tsx}"], // Only lint source code
-    rules: {
-      // your project-specific rules
-    },
+    files: ["src/**/*.{ts,tsx}"],
   },
 ];
 
