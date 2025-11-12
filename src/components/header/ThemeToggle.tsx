@@ -26,8 +26,9 @@ export default function ThemeToggle() {
   };
 
   return (
-    <button onClick={toggleTheme} className="button theme-toggle-button">
-      {isLight ? "Dark Mode" : "Light Mode"}
-    </button>
+    <label className="switch">
+      <input type="checkbox" checked={!isLight} onChange={toggleTheme} />
+      <span className="slider round"></span>
+    </label>
   );
 }

@@ -3,6 +3,7 @@ import { Coordinates } from "@/types/distance.types";
 import VehicleForm from "@/components/vehicle/VehicleForm";
 import TripPlanner from "@/components/trip/TripPlanner";
 import { Vehicle } from "@/types/vehicle.types";
+import { FuelCost } from "../cost/FuelCostInput";
 
 interface VehicleTripPanelProps {
   stops: Stops;
@@ -48,6 +49,13 @@ export function VehicleTripPanel({
           removeStop={removeStop}
           clearStop={clearStop}
           reorderStops={reorderStops}
+        />
+      </div>
+
+      <div className="panel select-vehicle-panel">
+        <h2>Enter Fuel Costs...</h2>
+        <FuelCost 
+          cost=""
         />
       </div>
     </div>

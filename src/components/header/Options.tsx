@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { Settings } from "lucide-react";
+import ThemeToggle from "./ThemeToggle";
 
 interface OptionsProps {
   autoScrollEnabled: boolean;
@@ -11,29 +12,9 @@ interface OptionsProps {
 
 export default function OptionsTab({ autoScrollEnabled, setAutoScrollEnabled }: OptionsProps) {
   const [isVisible, setIsVisible] = useState(false);
-  const [isLight, setIsLight] = useState(false);
 
-  // Load theme on mount
   useEffect(() => {
-    const savedTheme = localStorage.getItem("theme");
-    if (savedTheme === "light") {
-      document.body.classList.add("theme-light");
-      setIsLight(true);
-    }
   }, []);
-
-  // Toggle dark/light mode
-  const toggleTheme = () => {
-    if (isLight) {
-      document.body.classList.remove("theme-light");
-      localStorage.setItem("theme", "dark");
-      setIsLight(false);
-    } else {
-      document.body.classList.add("theme-light");
-      localStorage.setItem("theme", "light");
-      setIsLight(true);
-    }
-  };
 
   const modal = (
     <div className="license-overlay" onClick={() => setIsVisible(false)}>
@@ -53,10 +34,7 @@ export default function OptionsTab({ autoScrollEnabled, setAutoScrollEnabled }: 
         <div className="options-menu">
           <div className="option-row">
             <span className="option-label">Dark Mode</span>
-            <label className="switch">
-              <input type="checkbox" checked={!isLight} onChange={toggleTheme} />
-              <span className="slider round"></span>
-            </label>
+              <ThemeToggle />
           </div>
 
           <div className="option-row">
