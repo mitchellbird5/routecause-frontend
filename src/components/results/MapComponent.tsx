@@ -19,6 +19,7 @@ interface MapComponentProps {
   outOfBoundsMessage?: string | null;
   setHoveredStopIndex?: (i: number | null) => void;
   onClearTrip?: () => void;
+  isDraggingMarker?: boolean;
   setIsDraggingMarker?: (dragging: boolean) => void;
   onMarkerDragEnd?: (newPos: [Latitude, Longitude], index: number) => void;
   loading?: boolean;
@@ -105,11 +106,11 @@ export default function MapComponent({
   setHoveredStopIndex,
   onMarkerDragEnd,
   onClearTrip,
+  isDraggingMarker,
   setIsDraggingMarker,
   loading = false,
   onRoutePlotComplete,
 }: MapComponentProps) {
-  const [isDraggingMarkerState, setIsDraggingMarkerState] = useState(false);
   const mapRef = useRef<L.Map | null>(null);
 
   const marker: L.DivIcon = useMemo(
@@ -133,7 +134,7 @@ export default function MapComponent({
 
   // track if route & stops are plotted
   const [routeComplete, setRouteComplete] = useState(false);
-  const [stopsComplete, setStopsComplete] = useState(false);
+  const [stopsComplete] = useState(false);
 
   useEffect(() => {
     if (routeComplete && stopsComplete) {
@@ -185,7 +186,7 @@ export default function MapComponent({
               />
               <FitBounds
                 coords={routeCoords}
-                disabled={isDraggingMarkerState || loading}
+                disabled={isDraggingMarker || loading}
                 onComplete={() => setRouteComplete(true)}
               />
             </>
@@ -202,13 +203,13 @@ export default function MapComponent({
                   ? {
                       mouseover: () => setHoveredStopIndex?.(i),
                       mouseout: () => {
-                        if (!isDraggingMarkerState) setHoveredStopIndex?.(null);
+                        if (!isDraggingMarker) setHoveredStopIndex?.(null);
                       },
                     }
                   : {}
               }
               setHoveredStopIndex={setHoveredStopIndex}
-              setIsDraggingMarker={setIsDraggingMarkerState}
+              setIsDraggingMarker={setIsDraggingMarker}
               onMarkerDragEnd={!isMobile ? onMarkerDragEnd : undefined}
               draggable={!isMobile}
             />

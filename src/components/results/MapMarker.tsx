@@ -7,7 +7,7 @@ interface DraggableMarkerProps {
   keyProp: number;
   position: [Latitude, Longitude];
   icon: L.DivIcon;
-  extraEventHandlers?: Record<string, (...args: any[]) => void>;
+  extraEventHandlers?: Record<string, (event: L.LeafletEvent) => void>;
   onMarkerDragEnd?: (newPos: [Latitude, Longitude], index: number) => void;
   setHoveredStopIndex?: (i: number | null) => void;
   setIsDraggingMarker?: (dragging: boolean) => void;
@@ -32,10 +32,6 @@ export const DraggableMarker: React.FC<DraggableMarkerProps> = ({
   useEffect(() => {
     if (markerRef.current) markerRef.current.setLatLng(position);
   }, [position]);
-
-  if (isMobile || !draggable) {
-    return <Marker key={keyProp} position={position} icon={icon} ref={markerRef} />;
-  }
 
   const startDrag = useMemo(
     () => (e: L.LeafletMouseEvent) => {
@@ -106,6 +102,10 @@ export const DraggableMarker: React.FC<DraggableMarkerProps> = ({
     () => ({ mousedown: startDrag, ...extraEventHandlers }),
     [startDrag, extraEventHandlers]
   );
+
+  if (isMobile || !draggable) {
+    return <Marker key={keyProp} position={position} icon={icon} ref={markerRef} />;
+  }
 
   return (
     <Marker
