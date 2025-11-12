@@ -1,5 +1,4 @@
 import type { NextConfig } from "next";
-import type { Configuration } from 'webpack';
 
 const nextConfig: NextConfig = {
   output: 'export',
@@ -7,7 +6,7 @@ const nextConfig: NextConfig = {
   productionBrowserSourceMaps: true, // Enable source maps in production temporarily for debugging
 
   // Preserve existing Webpack dev middleware settings
-  webpackDevMiddleware: (config: Configuration) => {
+  webpackDevMiddleware: (config: any) => {
     config.watchOptions = {
       poll: 1000,
       aggregateTimeout: 300,
