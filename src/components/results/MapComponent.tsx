@@ -214,14 +214,6 @@ export default function MapComponent({
             />
           ))}
 
-          {/* {validCoords.length > 0 && (
-            <FitBounds
-              coords={validCoords}
-              disabled={isDraggingMarkerState || loading}
-              onComplete={() => setStopsComplete(true)}
-            />
-          )} */}
-
           <div className="map-warnings">
             {shouldShowRouteWarning && !loading && (
               <div className="route-warning">⚠ Cannot plot route: missing or invalid stop.</div>
