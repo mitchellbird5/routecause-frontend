@@ -9,7 +9,7 @@ export const fetchTripResults = async(
     model_year: string,
     id: number
 ): Promise<TripResult> => {
-    const res = await fetch(`/api/trip`, {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/trip`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

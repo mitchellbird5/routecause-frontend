@@ -6,7 +6,7 @@ export const fetchVehicles = async (
   model: string, 
   year: string
 ): Promise<Vehicle[]> => {
-  const res = await fetch(`/api/vehicles?make=${make}&model=${model}&year=${year}`);
+  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/vehicles?make=${make}&model=${model}&year=${year}`);
 
   if (res.status === 429) {
     const data = await res.json();

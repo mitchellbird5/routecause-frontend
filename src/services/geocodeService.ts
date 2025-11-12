@@ -9,7 +9,7 @@ import { ApiRateLimit } from "@/types/api.type";
 export const fetchGeocode = async (
   address: string
 ): Promise<GeocodeResult> => {
-  const res = await fetch(`/api/geocode?address=${encodeURIComponent(address)}`);
+  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/geocode?address=${encodeURIComponent(address)}`);
 
   if (res.status === 429) {
     const data = await res.json();
@@ -41,7 +41,7 @@ export const fetchGeocodeMulti = async (
   limit: number
 ): Promise<AddressCoordinates[]> => {
   const res = await fetch(
-    `/api/geocode-multi?address=${encodeURIComponent(address)}&limit=${limit}`
+    `${process.env.NEXT_PUBLIC_API_URL}/api/geocode-multi?address=${encodeURIComponent(address)}&limit=${limit}`
   );
 
   if (res.status === 429) {
@@ -92,7 +92,7 @@ export const fetchReverseGeocode = async (
   lon: number
 ): Promise<ReverseGeocodeResult> => {
   const res = await fetch(
-    `/api/reverse-geocode?lat=${lat}&lon=${lon}`
+    `${process.env.NEXT_PUBLIC_API_URL}/api/reverse-geocode?lat=${lat}&lon=${lon}`
   );
 
   if (res.status === 429) {
