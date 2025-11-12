@@ -147,7 +147,10 @@ export default function MapComponent({
     if (coords.length === 0) return;
 
     if (coords.length === 1) mapRef.current.flyTo([coords[0].latitude, coords[0].longitude], 12, { duration: 1.5 });
-    else mapRef.current.flyToBounds(coords as any, { padding: [50, 50] });
+    else {
+      const boundsCoords: [number, number][] = coords.map(c => [c.latitude, c.longitude]);
+      mapRef.current.flyToBounds(boundsCoords as [number, number][], { padding: [50, 50] });
+    } 
   };
 
   return (
@@ -210,14 +213,6 @@ export default function MapComponent({
               draggable={!isMobile}
             />
           ))}
-
-          {validCoords.length > 0 && (
-            <FitBounds
-              coords={validCoords}
-              disabled={isDraggingMarkerState || loading}
-              onComplete={() => setStopsComplete(true)}
-            />
-          )}
 
           <div className="map-warnings">
             {shouldShowRouteWarning && !loading && (
