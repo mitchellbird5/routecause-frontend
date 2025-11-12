@@ -9,6 +9,7 @@ import HeaderBar from "../components/panels/HeaderBar";
 import ResultsPanel from "@/components/panels/ResultsPanel";
 import { useMapState } from "@/hooks/useMap";
 import { VehicleTripPanel } from "@/components/panels/VehicleTripPanel";
+import { useCurrency } from "@/hooks/useCurrencySelector";
 import { getRouteWarning, getVehicleWarning } from "@/lib/useWarnings";
 import {
   createClearStopResults,
@@ -64,6 +65,11 @@ export default function Home() {
     setRoutePlotted,
   } = useMapState();
 
+  const {
+    currency,
+    updateCurrency,
+  } = useCurrency();
+
   const clearStopResults = createClearStopResults(clearStop, clearTripResults, setEmissionsLoaded);
   const clearTrip = createClearTrip(clearTripInputs, clearTripResults);
 
@@ -106,6 +112,8 @@ export default function Home() {
       <HeaderBar
         autoScrollEnabled={autoScrollEnabled}
         setAutoScrollEnabled={setAutoScrollEnabled}
+        currency={currency}
+        updateCurrency={updateCurrency}
       />
 
       <div className="main-panel">
@@ -120,6 +128,7 @@ export default function Home() {
           clearStop={clearStopResults}
           reorderStops={reorderStops}
           setSelectedVehicle={setSelectedVehicle}
+          currency={currency}
         />
 
         <div className="panel map-panel">

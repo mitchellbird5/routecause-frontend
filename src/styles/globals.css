@@ -11,6 +11,8 @@
 @import './map.css';
 @import './autocomplete.css';
 @import './options.css';
+@import './fuel.css';
+@import './currency.css';
 
 /* GLOBAL STYLES */
 .lucide-icon {

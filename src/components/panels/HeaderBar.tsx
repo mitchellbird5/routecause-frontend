@@ -7,9 +7,16 @@ import OptionsTab from "../header/Options";
 interface HeaderBarProps {
   autoScrollEnabled: boolean;
   setAutoScrollEnabled: (value: boolean) => void;
+  currency: string;
+  updateCurrency: (symbol: string) => void;
 }
 
-export default function HeaderBar({ autoScrollEnabled, setAutoScrollEnabled }: HeaderBarProps) {
+export default function HeaderBar({ 
+  autoScrollEnabled, 
+  setAutoScrollEnabled,
+  currency,
+  updateCurrency 
+}: HeaderBarProps) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   return (
@@ -18,7 +25,12 @@ export default function HeaderBar({ autoScrollEnabled, setAutoScrollEnabled }: H
         <div className="header-title"><h2>RouteCause</h2></div>
         <div className="header-buttons">
           <License />
-          <OptionsTab autoScrollEnabled={autoScrollEnabled} setAutoScrollEnabled={setAutoScrollEnabled} />
+          <OptionsTab 
+            autoScrollEnabled={autoScrollEnabled} 
+            setAutoScrollEnabled={setAutoScrollEnabled} 
+            currency={currency}
+            updateCurrency={updateCurrency}
+          />
         </div>
         <button
           className="mobile-menu-button"
@@ -43,7 +55,12 @@ export default function HeaderBar({ autoScrollEnabled, setAutoScrollEnabled }: H
             </div>
             <div className="mobile-side-menu-buttons">
               <License />
-              <OptionsTab autoScrollEnabled={autoScrollEnabled} setAutoScrollEnabled={setAutoScrollEnabled} />
+              <OptionsTab 
+                autoScrollEnabled={autoScrollEnabled} 
+                setAutoScrollEnabled={setAutoScrollEnabled} 
+                currency={currency}
+                updateCurrency={updateCurrency}
+              />
             </div>
           </div>
         </div>

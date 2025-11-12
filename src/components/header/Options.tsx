@@ -4,13 +4,21 @@ import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { Settings } from "lucide-react";
 import ThemeToggle from "./ThemeToggle";
+import CurrencySelector from "./Currency";
 
 interface OptionsProps {
   autoScrollEnabled: boolean;
   setAutoScrollEnabled: (value: boolean) => void;
+  currency: string;
+  updateCurrency: (symbol: string) => void;
 }
 
-export default function OptionsTab({ autoScrollEnabled, setAutoScrollEnabled }: OptionsProps) {
+export default function OptionsTab({ 
+  autoScrollEnabled, 
+  setAutoScrollEnabled,
+  currency,
+  updateCurrency 
+}: OptionsProps) {
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
@@ -48,6 +56,16 @@ export default function OptionsTab({ autoScrollEnabled, setAutoScrollEnabled }: 
               <span className="slider round"></span>
             </label>
           </div>
+
+          <div className="option-row">
+            <span className="option-label">Currency</span>
+            <CurrencySelector
+              selectedCurrency={currency}
+              onCurrencyChange={updateCurrency}
+            />
+          </div>
+
+
         </div>
       </div>
     </div>

@@ -3,15 +3,19 @@
 import { useState } from "react";
 import { FuelCost } from "./FuelCostInput";
 
-function FuelCostForm() {
+interface FuelCostFormProps {
+  currency: string;
+}
+
+function FuelCostForm({currency}: FuelCostFormProps) {
   const [cost, setCost] = useState("");
-  const [unit, setUnit] = useState("");
 
   return (
     <div className="vehicle-form-section form-group">
       <FuelCost 
         cost={cost}
         setCost={setCost}
+        currency={currency}
       />
     </div>
   );
