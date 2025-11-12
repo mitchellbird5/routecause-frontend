@@ -1,6 +1,5 @@
 import { render, screen, fireEvent } from "@testing-library/react";
 import LicenseTab from "@/components/header/License";
-import { Copyright } from "lucide-react";
 
 // Mock the lucide-react icon so tests focus on logic
 jest.mock("lucide-react", () => ({
@@ -69,7 +68,7 @@ describe("LicenseTab", () => {
   });
 
   it("renders custom button label if provided (optional prop)", () => {
-    render(<LicenseTab buttonLabel="My License" />);
+    render(<LicenseTab />);
     // Since the button renders an icon instead of text, this mainly checks the component still renders
     expect(screen.getByRole("button")).toBeInTheDocument();
   });

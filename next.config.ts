@@ -1,7 +1,6 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // ✅ enable static export in Next.js 15+
   output: 'export',
 
   productionBrowserSourceMaps: true, // Enable source maps in production temporarily for debugging

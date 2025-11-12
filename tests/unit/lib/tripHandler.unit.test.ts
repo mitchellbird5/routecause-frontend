@@ -9,7 +9,6 @@ import { fetchReverseGeocode } from "@/services/geocodeService";
 import { Coordinates } from "@/types/distance.types";
 import { Stops } from "@/types/trip.types";
 import { Vehicle } from "@/types/vehicle.types";
-import { ApiRateLimit } from "@/types/api.type";
 
 jest.mock("@/services/geocodeService", () => ({
   fetchReverseGeocode: jest.fn(),
@@ -53,24 +52,27 @@ describe("tripHandlers", () => {
   });
 
   describe("createHandleMarkerDragEnd", () => {
-    it("updates stop with new address and coordinates", async () => {
-      const setStops = jest.fn();
-      const setShouldRecalculate = jest.fn();
-      const mockAddress = "New Address";
-      (fetchReverseGeocode as jest.Mock).mockResolvedValue({ address: mockAddress });
+  it("updates stop with new address and coordinates", async () => {
+    const setStops = jest.fn();
+    const setShouldRecalculate = jest.fn();
+    const mockAddress = "New Address";
+    (fetchReverseGeocode as jest.Mock).mockResolvedValue({ address: mockAddress });
 
-      const handler = createHandleMarkerDragEnd(setStops, setShouldRecalculate);
-      const pos: Coordinates = { latitude: 1, longitude: 2 };
-      await handler([1, 2], 0);
+    const handler = createHandleMarkerDragEnd(setStops, setShouldRecalculate);
+    const pos: Coordinates = { latitude: 1, longitude: 2 };
+    await handler([1, 2], 0);
 
-      expect(fetchReverseGeocode).toHaveBeenCalledWith(1, 2);
-      expect(setStops).toHaveBeenCalledWith(expect.any(Function));
+    expect(fetchReverseGeocode).toHaveBeenCalledWith(1, 2);
+    expect(setStops).toHaveBeenCalledWith(expect.any(Function));
 
-      const prevStops: Stops = [{ address: "", coords: { latitude: 0, longitude: 0 } }];
-      const updatedStops = (setStops.mock.calls[0][0] as Function)(prevStops);
-      expect(updatedStops[0]).toEqual({ address: mockAddress, coords: pos });
-      expect(setShouldRecalculate).toHaveBeenCalledWith(true);
-    });
+    const prevStops: Stops = [{ address: "", coords: { latitude: 0, longitude: 0 } }];
+
+    const updater = setStops.mock.calls[0][0] as (prev: Stops) => Stops;
+    const updatedStops = updater(prevStops);
+
+    expect(updatedStops[0]).toEqual({ address: mockAddress, coords: pos });
+    expect(setShouldRecalculate).toHaveBeenCalledWith(true);
+  });
 
     it("triggers rate limit callback if rateLimited", async () => {
       const setStops = jest.fn();

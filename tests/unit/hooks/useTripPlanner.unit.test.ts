@@ -3,7 +3,7 @@ import { renderHook, act } from "@testing-library/react";
 import { useTripPlanner } from "@/hooks/useTripPlanner";
 import { fetchTripResults } from "@/services/tripService";
 import { Vehicle } from "@/types/vehicle.types";
-import { Stops } from "@/types/trip.types";
+import { Stops, TripResult } from "@/types/trip.types";
 
 jest.mock("@/services/tripService", () => ({
   fetchTripResults: jest.fn(),
@@ -96,7 +96,7 @@ describe("useTripPlanner", () => {
   });
 
   it("loading state is true during fetch and false after", async () => {
-    let resolveFetch: (val: any) => void;
+    let resolveFetch: (val: TripResult) => void;
     const fetchPromise = new Promise((res) => (resolveFetch = res));
     (fetchTripResults as jest.Mock).mockReturnValue(fetchPromise);
 
@@ -111,7 +111,14 @@ describe("useTripPlanner", () => {
 
     // Resolve fetch
     await act(async () => {
-      resolveFetch!({ distance: 100 });
+      resolveFetch!({ 
+        hours: 1, 
+        minutes: 40, 
+        fuel_used_l: 10, 
+        co2_kg: 25,
+        distance_km: 100,
+        route: [] 
+      });
       await fetchPromise;
     });
 

@@ -10,7 +10,9 @@
 	"customizations": {
     "vscode": {
       "extensions": [
-        "Orta.vscode-jest"
+        "Orta.vscode-jest",
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode"
       ],
       "settings": {
         "terminal.integrated.shell.linux": "/bin/bash",

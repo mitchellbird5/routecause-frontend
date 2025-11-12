@@ -3,7 +3,7 @@ import { useState } from "react";
 import { createPortal } from "react-dom";
 import { Copyright } from "lucide-react";
 
-function LicenseTab({ buttonLabel = "License" }: { buttonLabel?: string }) {
+function LicenseTab() {
   const [isVisible, setIsVisible] = useState(false);
 
   const model = (
@@ -154,7 +154,7 @@ function LicenseTab({ buttonLabel = "License" }: { buttonLabel?: string }) {
 
         <h4 className="license-subsubheading">Food Data</h4>
         <p className="license-emission-body-text license-body-text">
-          Food emission data provided by Poore and Nemecek (2018): Reducing food's environmental impacts through producers and consumers. <em>Science</em> 360 987-992 (2018). DOI: 10.1126/science.aaq0216.
+          Food emission data provided by Poore and Nemecek (2018): Reducing food&apos;s environmental impacts through producers and consumers. <em>Science</em> 360 987-992 (2018). DOI: 10.1126/science.aaq0216.
           Original paper and data available{" "}
           <a href="https://www.science.org/doi/10.1126/science.aaq0216" target="_blank" rel="noopener noreferrer">
             here

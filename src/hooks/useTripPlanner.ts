@@ -50,7 +50,7 @@ export function useTripPlanner() {
         setLoading(false);
       }
     },
-    []
+    [triggerTripRateLimit]
   );
 
   const clearTripResults = () => setTripResult(null);

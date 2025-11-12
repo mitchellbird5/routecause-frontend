@@ -7,7 +7,7 @@ const customJestConfig = {
   testEnvironment: "jsdom",
   setupFilesAfterEnv: ["<rootDir>/jest.setup.ts"],
   testMatch: ["**/*.test.tsx", "**/*.test.ts"],
-  moduleNameMapper: { "^@/(.*)$": "<rootDir>/src/$1" }
+  moduleNameMapper: { "^@/(.*)$": "<rootDir>/src/$1" },
 };
 
 module.exports = createJestConfig(customJestConfig);

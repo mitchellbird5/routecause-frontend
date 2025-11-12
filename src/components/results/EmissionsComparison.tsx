@@ -6,7 +6,7 @@ import { fetchEmissionsComparison } from "@/services/emissionsService";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { emissionsIcons } from "@/styles/emissions_icons";
 
-interface EmissionsComparisonProps {
+export interface EmissionsComparisonProps {
   emissions: number;
   column: string;
   filter: string;
@@ -150,7 +150,7 @@ const EmissionCard = ({
         hasRendered.current = true;
       });
     }
-  }, []);
+  }, [onRender]);
 
   return (
     <div className="emissions-card" 

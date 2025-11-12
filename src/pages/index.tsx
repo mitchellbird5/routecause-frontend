@@ -130,6 +130,7 @@ export default function Home() {
             shouldShowVehicleWarning={getVehicleWarning({ selectedVehicle, stops })}
             outOfBoundsMessage={outOfBoundsMessage}
             setHoveredStopIndex={setHoveredStopIndex}
+            isDraggingMarker={isDraggingMarker}
             setIsDraggingMarker={setIsDraggingMarker}
             onClearTrip={clearTrip}
             onMarkerDragEnd={handleMarkerDragEnd}

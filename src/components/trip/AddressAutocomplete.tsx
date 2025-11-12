@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useMemo } from "react";
 import debounce from "lodash.debounce";
 import { fetchGeocodeMulti } from "../../services/geocodeService";
 import { AddressCoordinates, Coordinates } from "@/types/distance.types";
@@ -32,7 +32,7 @@ export default function AddressAutocomplete({
     clearRateLimit: clearGeocodeMultiRateLimit,
   } = useApiRateLimit();
 
-  const fetchSuggestions = useCallback(
+  const fetchSuggestions = useMemo(() => 
     debounce(async (address: string) => {
       if (!address.trim()) return setSuggestions([]);
       setIsFetching(true);
@@ -64,7 +64,7 @@ export default function AddressAutocomplete({
       setIsFocused(false);
       fetchSuggestions.cancel?.();
     }
-  }, [value]);
+  }, [value, fetchSuggestions]);
 
   useEffect(() => {
     if (input.trim()) fetchSuggestions(input);

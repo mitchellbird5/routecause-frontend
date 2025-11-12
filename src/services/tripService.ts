@@ -27,12 +27,28 @@ export const fetchTripResults = async(
         limitFreq: data.limitFreq,
         timeToResetMs: data.timeToResetMs,
       }
-      return { route: [], rateLimit: rateLimit };
+      return { 
+        hours: 0, 
+        minutes: 0, 
+        distance_km: 0, 
+        fuel_used_l: 0, 
+        co2_kg: 0,
+        route: [], 
+        rateLimit: rateLimit 
+      };
     }
 
     if (res.status === 520) { 
       const data = await res.json();
-      return { route: [], snapError: data.error };
+      return { 
+        hours: 0, 
+        minutes: 0, 
+        distance_km: 0, 
+        fuel_used_l: 0, 
+        co2_kg: 0,
+        route: [], 
+        snapError: data.error 
+      };
     }
 
     return res.json();

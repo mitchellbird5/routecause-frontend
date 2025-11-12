@@ -1,5 +1,5 @@
 // TripPlanner.test.tsx
-import { render, screen, fireEvent, waitFor, act } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import TripPlanner, { TripPlannerProps } from "@/components/trip/TripPlanner";
 import * as geocodeService from "@/services/geocodeService";
 
@@ -13,9 +13,9 @@ describe("TripPlanner Integration", () => {
   beforeEach(() => {
     props = {
       stops: [
-        { address: "Start Street", coords: [0, 0] },
-        { address: "Middle Ave", coords: [1, 1] },
-        { address: "End Road", coords: [2, 2] },
+        { address: "Start Street", coords: {latitude: 0, longitude: 0} },
+        { address: "Middle Ave", coords: {latitude: 1, longitude: 1} },
+        { address: "End Road", coords: {latitude: 2, longitude: 2} },
       ],
       hoveredStopIndex: null,
       isDraggingMarker: false,
@@ -28,8 +28,8 @@ describe("TripPlanner Integration", () => {
     };
 
     mockFetchGeocodeMulti.mockResolvedValue([
-      { address: "Mocked Address 1", coordinates: [10, 10] },
-      { address: "Mocked Address 2", coordinates: [20, 20] },
+      { address: "Mocked Address 1", coordinates: {latitude: 10, longitude: 10} },
+      { address: "Mocked Address 2", coordinates: {latitude: 20, longitude: 20} },
     ]);
   });
 
@@ -88,7 +88,7 @@ describe("TripPlanner Integration", () => {
     expect(props.onStopChange).toHaveBeenCalledWith(
       1,
       "Mocked Address 1",
-      [10, 10]
+      {"latitude": 10, "longitude": 10}
     );
   });
 
