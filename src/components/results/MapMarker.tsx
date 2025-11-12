@@ -3,7 +3,7 @@ import { useEffect, useRef, useMemo } from "react";
 import { useMap, Marker } from "react-leaflet";
 import L from "leaflet";
 
-interface DraggableMarkerProps {
+export interface DraggableMarkerProps {
   keyProp: number;
   position: [Latitude, Longitude];
   icon: L.DivIcon;

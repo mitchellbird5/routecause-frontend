@@ -2,7 +2,6 @@
 
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { ChangeEvent } from "react";
 import { Trash2, X, Menu } from 'lucide-react';
 import AddressAutocomplete from "./AddressAutocomplete";
 import { Coordinates } from "../../types/distance.types";
@@ -31,8 +30,7 @@ export function SortableItem({
     attributes, 
     listeners, 
     setNodeRef, 
-    transform, 
-    transition 
+    transform 
   } = useSortable({ id });
 
   const style = {

@@ -66,7 +66,7 @@ export const fetchGeocodeMulti = async (
   }
 
   const formatted = data
-    .map((item: any) => {
+    .map((item: AddressCoordinates) => {
       const { address, coordinates } = item;
 
       if (

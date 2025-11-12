@@ -30,6 +30,12 @@
   flex-direction: column;
 }
 
+.leaflet-control-attribution {
+  font-family: Arial, sans-serif !important;
+  font-weight: 300;
+  font-size: 12px; /* optional: adjust size */
+}
+
 /* =========================
    MAP LOADING OVERLAY
    ========================= */

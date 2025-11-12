@@ -3,7 +3,7 @@
 import { TripResult } from "@/types/trip.types";
 import { useEffect, useRef } from "react";
 
-interface ResultsTableProps {
+export interface ResultsTableProps {
   tripResult: TripResult | null;
   loading?: boolean;
   onLoaded?: () => void; // new prop

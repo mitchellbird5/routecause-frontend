@@ -74,7 +74,7 @@ export function useStops(initialStops: Stops = [
         }
       }, 800);
     },
-    []
+    [triggerGeocodeRateLimit]
   );
 
   // --- Add a stop before the last one

@@ -1,13 +1,13 @@
 import type { NextConfig } from "next";
+import type { Configuration } from 'webpack';
 
 const nextConfig: NextConfig = {
-  // ✅ enable static export in Next.js 15+
   output: 'export',
 
   productionBrowserSourceMaps: true, // Enable source maps in production temporarily for debugging
 
   // Preserve existing Webpack dev middleware settings
-  webpackDevMiddleware: (config: any) => {
+  webpackDevMiddleware: (config: Configuration) => {
     config.watchOptions = {
       poll: 1000,
       aggregateTimeout: 300,

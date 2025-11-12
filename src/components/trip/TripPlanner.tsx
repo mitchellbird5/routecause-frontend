@@ -6,7 +6,8 @@ import {
   useSensor,
   useSensors,
   PointerSensor,
-  TouchSensor
+  TouchSensor,
+  DragEndEvent
 } from "@dnd-kit/core";
 import {
   SortableContext,
@@ -45,12 +46,12 @@ export default function TripPlanner({
     useSensor(TouchSensor, { activationConstraint: { delay: 150, tolerance: 10 } })
   );
 
-  const handleDragEnd = (event: any) => {
+  const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
     if (!over || active.id === over.id) return;
 
-    const oldIndex = parseInt(active.id);
-    const newIndex = parseInt(over.id);
+    const oldIndex = parseInt(active.id as string, 10);
+    const newIndex = parseInt(over.id as string, 10);
     reorderStops(oldIndex, newIndex);
   };
 

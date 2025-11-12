@@ -14,7 +14,7 @@ jest.mock("@/components/results/ResultsTable", () => ({
 }));
 
 jest.mock("@/components/results/EmissionsComparison", () => ({
-  __esModule: true,
+    __esModule: true,
   default: ({ onLoaded, filter }: any) => (
     <div data-testid={`mock-emissions-${filter}`}>
       EmissionsComparison - {filter}
@@ -30,6 +30,7 @@ describe("ResultsPanel", () => {
     minutes: 15,
     fuel_used_l: 8,
     co2_kg: 50,
+    route: [],
   };
 
   let mockSetEmissionsLoaded: jest.Mock;

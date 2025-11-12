@@ -173,7 +173,7 @@ export default function MapComponent({
           scrollWheelZoom={!loading}
           zoomControl={false}
         >
-          <TileLayer
+          <TileLayer className=".leaflet-control-attribution"
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
             attribution='&copy; <a href="https://www.openrouteservice.org">OpenRouteService</a> by <a href="https://www.heigit.org/">HeiGIT</a> | &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           />

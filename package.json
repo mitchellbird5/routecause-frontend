@@ -27,7 +27,8 @@
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "react-hooks": "^1.0.1",
-    "react-leaflet": "^5.0.0"
+    "react-leaflet": "^5.0.0",
+    "webpack": "^5.102.1"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
