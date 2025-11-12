@@ -214,13 +214,13 @@ export default function MapComponent({
             />
           ))}
 
-          {validCoords.length > 0 && (
+          {/* {validCoords.length > 0 && (
             <FitBounds
               coords={validCoords}
               disabled={isDraggingMarkerState || loading}
               onComplete={() => setStopsComplete(true)}
             />
-          )}
+          )} */}
 
           <div className="map-warnings">
             {shouldShowRouteWarning && !loading && (
