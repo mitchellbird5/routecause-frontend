@@ -205,4 +205,67 @@ describe("useStops", () => {
     expect(mockClearRateLimit).toHaveBeenCalled();
   });
 
+  it("sets unexpectedError to true when geocode returns invalid (0,0) coordinates", async () => {
+    (fetchGeocode as jest.Mock).mockResolvedValue({
+      coordinates: { latitude: 0, longitude: 0 },
+    });
+
+    const { result } = renderHook(() => useStops());
+
+    await act(async () => {
+      result.current.updateStop(0, "Invalid Address");
+    });
+
+    jest.advanceTimersByTime(800);
+    await act(async () => Promise.resolve());
+
+    expect(result.current.unexpectedError).toBe(true);
+  });
+
+  it("sets unexpectedError to true when geocode throws an error", async () => {
+    (fetchGeocode as jest.Mock).mockRejectedValue(new Error("API failure"));
+
+    const { result } = renderHook(() => useStops());
+
+    await act(async () => {
+      result.current.updateStop(0, "Error Address");
+    });
+
+    jest.advanceTimersByTime(800);
+    await act(async () => Promise.resolve());
+
+    expect(result.current.unexpectedError).toBe(true);
+  });
+
+  it("resets unexpectedError to false after a valid geocode result", async () => {
+    // First simulate error
+    (fetchGeocode as jest.Mock).mockResolvedValueOnce({
+      coordinates: { latitude: 0, longitude: 0 },
+    });
+
+    const { result } = renderHook(() => useStops());
+
+    await act(async () => {
+      result.current.updateStop(0, "Invalid Address");
+    });
+
+    jest.advanceTimersByTime(800);
+    await act(async () => Promise.resolve());
+    expect(result.current.unexpectedError).toBe(true);
+
+    // Now return valid coordinates
+    (fetchGeocode as jest.Mock).mockResolvedValueOnce({
+      coordinates: { latitude: 5, longitude: 10 },
+    });
+
+    await act(async () => {
+      result.current.updateStop(0, "Valid Address");
+    });
+
+    jest.advanceTimersByTime(800);
+    await act(async () => Promise.resolve());
+    expect(result.current.unexpectedError).toBe(false);
+  });
+
+
 });

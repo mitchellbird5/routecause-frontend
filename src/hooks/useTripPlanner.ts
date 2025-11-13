@@ -5,6 +5,7 @@ import { TripResult } from "@/types/trip.types";
 import { Vehicle } from "@/types/vehicle.types";
 import { Stops } from "@/types/trip.types";
 import { useApiRateLimit } from "./useApiRateLimit";
+import { useUnexpectedError } from "./useUnexpectedError";
 
 export function useTripPlanner() {
   const [tripResult, setTripResult] = useState<TripResult | null>(null);
@@ -19,6 +20,12 @@ export function useTripPlanner() {
       triggerRateLimit: triggerTripRateLimit,
       clearRateLimit: clearTripRateLimit,
     } = useApiRateLimit();
+
+  const {
+    unexpectedError,
+    setUnexpectedError,
+  } = useUnexpectedError();
+
 
   const planTrip = useCallback(
     async (stops: Stops, vehicle: Vehicle) => {
@@ -41,16 +48,24 @@ export function useTripPlanner() {
           setTripResult(null)
           return;
         }
+        if (data.route.length === 0) {
+          setUnexpectedError(true);
+          setTripResult(null)
+          return;
+        }
         setOutOfBoundsMessage(null)
+        setUnexpectedError(false)
         setTripResult(data);
         setTripVersion((v) => v + 1);
       } catch (err) {
         console.error("Trip planning error:", err);
+        setUnexpectedError(true);
+        setTripResult(null)
       } finally {
         setLoading(false);
       }
     },
-    [triggerTripRateLimit]
+    [triggerTripRateLimit, setUnexpectedError]
   );
 
   const clearTripResults = () => setTripResult(null);
@@ -68,6 +83,8 @@ export function useTripPlanner() {
     setEmissionsLoaded,
     tripRateLimit,
     clearTripRateLimit, 
-    outOfBoundsMessage
+    outOfBoundsMessage,
+    unexpectedError,
+    setUnexpectedError,
   };
 }

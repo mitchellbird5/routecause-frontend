@@ -5,6 +5,8 @@ import { EmissionEquivalentRow } from "@/types/emissions.types";
 import { fetchEmissionsComparison } from "@/services/emissionsService";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { emissionsIcons } from "@/styles/emissions_icons";
+import { useUnexpectedError } from "@/hooks/useUnexpectedError";
+import { UnexpectedErrorWarning } from "../warnings/UnexpectedError";
 
 export interface EmissionsComparisonProps {
   emissions: number;
@@ -25,19 +27,33 @@ export default function EmissionsComparison({
   const hasReportedLoaded = useRef(false);
   const renderedCounterRef = useRef(0);
 
+  const {
+    unexpectedError,
+    setUnexpectedError,
+  } = useUnexpectedError();
+
   // Fetch data from API
   useEffect(() => {
     const fetchData = async () => {
       try {
         const res = await fetchEmissionsComparison(column, filter, emissions.toString());
+        
+        if (res.length === 1 && res[0].label === "") {
+          setData([]);
+          setUnexpectedError(true);
+          return;
+        }
+
         setData(res);
+        setUnexpectedError(false)
       } catch (err) {
         console.error("Error fetching emissions comparison:", err);
         setData([]);
+        setUnexpectedError(true);
       }
     };
     if (emissions && column && filter) fetchData();
-  }, [emissions, column, filter]);
+  }, [emissions, column, filter, setUnexpectedError]);
 
   // Called by each card when rendered
   const handleCardRender = () => {
@@ -61,7 +77,7 @@ export default function EmissionsComparison({
     });
   };
 
-  if (!data.length) return null;
+  if (!data.length && !unexpectedError) return null;
 
   return (
     <div className="emissions-comparison-container">
@@ -124,6 +140,12 @@ export default function EmissionsComparison({
             </div>
           </div>
         </div>
+      )}
+
+      {unexpectedError && (
+        <UnexpectedErrorWarning
+          onClose={() => setUnexpectedError(false)}
+        />
       )}
     </div>
   );

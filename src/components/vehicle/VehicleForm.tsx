@@ -8,6 +8,8 @@ import { fetchVehicles } from "../../services/vehicleService";
 import { Vehicle, VehicleFormProps } from "../../types/vehicle.types";
 import { useApiRateLimit } from "@/hooks/useApiRateLimit";
 import { ApiRateWarning } from "@/components/warnings/ApiRateWarning";
+import { useUnexpectedError } from "@/hooks/useUnexpectedError";
+import { UnexpectedErrorWarning } from "@/components/warnings/UnexpectedError";
 
 function VehicleForm({ onVehicleSelect }: VehicleFormProps) {
   const [make, setMake] = useState("");
@@ -23,14 +25,29 @@ function VehicleForm({ onVehicleSelect }: VehicleFormProps) {
     clearRateLimit: clearVehicleRateLimit,
   } = useApiRateLimit();
 
+  const {
+    unexpectedError,
+    setUnexpectedError,
+  } = useUnexpectedError();
+
   const searchVehicles = async () => {
-    const results = await fetchVehicles(make, model, year);
-    if (results.length === 1 && results[0].rateLimit) {
-      triggerVehicleRateLimit(results[0].rateLimit);
-      return;
+    try {
+      const results = await fetchVehicles(make, model, year);
+      if (results.length === 1 && results[0].rateLimit) {
+        triggerVehicleRateLimit(results[0].rateLimit);
+        return;
+      }
+      if (results.length === 1 && results[0].id === 0 && results[0].make === "") {
+        setUnexpectedError(true);
+        return;
+      }
+      setVehicles(results);
+      setShowModel(true);
+      setUnexpectedError(false)
+    } catch (error) {
+      console.error("Vehicle search error:", error);
+      setUnexpectedError(true);
     }
-    setVehicles(results);
-    setShowModel(true);
   };
 
   const handleSelectVehicle = (vehicle: Vehicle) => {
@@ -76,6 +93,12 @@ function VehicleForm({ onVehicleSelect }: VehicleFormProps) {
         timeToResetMs={vehicleRateLimit?.timeToResetMs}
         onClose={clearVehicleRateLimit}
       />
+
+      {unexpectedError && (
+        <UnexpectedErrorWarning
+          onClose={() => setUnexpectedError(false)}
+        />
+      )}
     </div>
   );
 }

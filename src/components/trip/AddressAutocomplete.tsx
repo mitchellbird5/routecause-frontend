@@ -6,6 +6,8 @@ import { fetchGeocodeMulti } from "../../services/geocodeService";
 import { AddressCoordinates, Coordinates } from "@/types/distance.types";
 import { useApiRateLimit } from "@/hooks/useApiRateLimit";
 import { ApiRateWarning } from "@/components/warnings/ApiRateWarning";
+import { useUnexpectedError } from "@/hooks/useUnexpectedError";
+import { UnexpectedErrorWarning } from "../warnings/UnexpectedError";
 
 interface AddressAutocompleteProps {
   value: string;
@@ -32,12 +34,23 @@ export default function AddressAutocomplete({
     clearRateLimit: clearGeocodeMultiRateLimit,
   } = useApiRateLimit();
 
+  const {
+    unexpectedError,
+    setUnexpectedError,
+  } = useUnexpectedError();
+
   const fetchSuggestions = useMemo(() => 
     debounce(async (address: string) => {
       if (!address.trim()) return setSuggestions([]);
       setIsFetching(true);
       try {
         const results = await fetchGeocodeMulti(address, 3);
+
+        if (results.length === 1 && results[0].address === "") {
+          setUnexpectedError(true);
+          setSuggestions([]);
+          return;
+        }
 
         if (results.length === 1 && results[0].rateLimit) {
           triggerGeocodeMultiRateLimit(results[0].rateLimit);
@@ -46,14 +59,16 @@ export default function AddressAutocomplete({
         }
         
         setSuggestions(results);
+        setUnexpectedError(false)
       } catch (err) {
         console.error(err);
         setSuggestions([]);
+        setUnexpectedError(true);
       } finally {
         setIsFetching(false);
       }
     }, 300),
-    [triggerGeocodeMultiRateLimit]
+    [triggerGeocodeMultiRateLimit, setUnexpectedError]
   );
 
   useEffect(() => {
@@ -162,6 +177,12 @@ export default function AddressAutocomplete({
         timeToResetMs={geocodeMultiRateLimit?.timeToResetMs}
         onClose={clearGeocodeMultiRateLimit}
       />
+
+      {unexpectedError && (
+        <UnexpectedErrorWarning
+          onClose={() => setUnexpectedError(false)}
+        />
+      )}
 
     </div>
   );
