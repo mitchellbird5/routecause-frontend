@@ -3,6 +3,7 @@ import { Coordinates } from "@/types/distance.types";
 import VehicleForm from "@/components/vehicle/VehicleForm";
 import TripPlanner from "@/components/trip/TripPlanner";
 import { Vehicle } from "@/types/vehicle.types";
+import FuelCostForm from "../cost/FuelCostForm";
 
 interface VehicleTripPanelProps {
   stops: Stops;
@@ -15,6 +16,9 @@ interface VehicleTripPanelProps {
   clearStop: (index: number) => void;
   reorderStops: (oldIndex: number, newIndex: number) => void;
   setSelectedVehicle: (vehicle: Vehicle | undefined) => void;
+  currency: string;
+  fuelCost: string;
+  setFuelCost: (v: string) => void;
 }
 
 export function VehicleTripPanel({
@@ -28,12 +32,24 @@ export function VehicleTripPanel({
   clearStop,
   reorderStops,
   setSelectedVehicle,
+  currency,
+  fuelCost,
+  setFuelCost
 }: VehicleTripPanelProps) {
   return (
     <div className="left-panel">
       <div className="panel select-vehicle-panel">
         <h2>Select Vehicle...</h2>
         <VehicleForm onVehicleSelect={setSelectedVehicle} />
+      </div>
+
+      <div className="panel fuel-cost-panel">
+        <h2>Enter Fuel Cost...</h2>
+        <FuelCostForm 
+          currency={currency} 
+          fuelCost={fuelCost} 
+          setFuelCost={setFuelCost}
+        />
       </div>
 
       <div className="panel choose-route-panel">

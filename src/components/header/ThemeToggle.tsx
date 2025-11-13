@@ -26,8 +26,15 @@ export default function ThemeToggle() {
   };
 
   return (
-    <button onClick={toggleTheme} className="button theme-toggle-button">
-      {isLight ? "Dark Mode" : "Light Mode"}
-    </button>
+    <label className="switch">
+      <input 
+        type="checkbox" 
+        role="switch"
+        checked={!isLight} 
+        onChange={toggleTheme} 
+        aria-label={isLight ? "Switch to dark mode" : "Switch to light mode"}
+      />
+      <span className="slider round"></span>
+    </label>
   );
 }

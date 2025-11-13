@@ -22,7 +22,7 @@ export function VehicleSearchInputs({
   onSearch,
 }: VehicleSearchInputsProps) {
   return (
-    <div className="vehicle-input-row form-row">
+    <div className="vehicle-input-row ">
       <input
         placeholder="Make"
         value={make}

@@ -159,6 +159,12 @@ function LicenseTab() {
           <a href="https://www.science.org/doi/10.1126/science.aaq0216" target="_blank" rel="noopener noreferrer">
             here
           </a>.
+          This data is provided for personal and educational use only. 
+          You may not use this data for commercial purposes, including but not limited to resale, redistribution,
+          {" "}or integration into a paid product or service. See <em>Science</em>{" "}
+          <a href="https://www.science.org/content/page/terms-service" target="_blank" rel="noopener noreferrer">
+            Terms of Service
+          </a> for more details.
         </p>
 
         <h4 className="license-subsubheading">Transport Data</h4>

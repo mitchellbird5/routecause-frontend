@@ -25,7 +25,7 @@ export function VehicleOverlay({ vehicles, onSelectVehicle, onClose }: VehicleOv
 
   return (
     <div className="vehicle-overlay">
-      <div className="vehicle-model-panel form-group">
+      <div className="vehicle-model-panel">
         <div className="vehicle-model-header">
           <h3 className="vehicle-model-title">Select a Vehicle</h3>
           <button className="close-btn vehicle-model-close-btn" onClick={onClose} aria-label="Close">

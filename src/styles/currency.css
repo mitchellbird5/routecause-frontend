@@ -1,0 +1,86 @@
+.custom-select {
+  position: relative;
+  width: 15%;
+  font-family: system-ui, sans-serif;
+  user-select: none;
+  display: inline-block;
+  background-color: var(--color-surface-alt);
+  width: var(--settings-button-width);
+  height: var(--settings-button-height);
+  align-self: center;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+}
+
+.selected-option {
+  display: flex;
+  justify-content: space-between;
+  align-self: center;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  background-color: var(--color-surface-alt);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  padding: 6px 10px;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.selected-option:hover {
+  border-color: var(--color-muted);
+}
+
+.selected-option.open {
+  border-color: var(--color-muted);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+}
+
+.arrow {
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  display: inline-block;
+  padding: 3px;
+  margin-left: 6px;
+  transform: rotate(45deg);
+  transition: transform 0.2s ease;
+}
+
+.arrow.up {
+  transform: rotate(-135deg);
+}
+
+.options-list {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  width: 100%;
+  background-color: var(--color-surface-alt);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+  list-style: none;
+  margin: 0;
+  margin-top: 7.5px;
+  padding: 0;
+  max-height: 200px;
+  overflow-y: auto;
+  z-index: 999;
+}
+
+.options-list li {
+  padding: 6px 10px;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.options-list li:hover {
+  background-color: var(--color-muted-hover);
+}
+
+.options-list li.active {
+  background-color: var(--color-muted);
+}
