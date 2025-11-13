@@ -9,6 +9,8 @@ interface ResultsPanelProps {
   loading: boolean;
   setEmissionsLoaded: React.Dispatch<React.SetStateAction<Record<string, boolean>>>;
   resultsRef: React.RefObject<HTMLDivElement | null>;
+  fuelCost?: number;
+  currency?: string;
 }
 
 export default function ResultsPanel({
@@ -16,6 +18,8 @@ export default function ResultsPanel({
   loading,
   setEmissionsLoaded,
   resultsRef,
+  fuelCost,
+  currency,
 }: ResultsPanelProps) {
   const emissionCategories = [
     "Food", 
@@ -27,7 +31,13 @@ export default function ResultsPanel({
 
   return (
     <div ref={resultsRef}>
-      <ResultsTable tripResult={tripResult} loading={loading} onLoaded={() => {}} />
+      <ResultsTable 
+        tripResult={tripResult} 
+        fuelCost={fuelCost}
+        currency={currency}
+        loading={loading} 
+        onLoaded={() => {}} 
+      />
 
       <section className="emissions-comparison-section">
         <h2>Emissions Comparison</h2>

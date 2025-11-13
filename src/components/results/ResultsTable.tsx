@@ -13,8 +13,8 @@ export interface ResultsTableProps {
 
 export default function ResultsTable({ 
   tripResult, 
-  fuelCost = 0, 
-  currency = "$",
+  fuelCost, 
+  currency,
   loading = false, 
   onLoaded 
 }: ResultsTableProps) {

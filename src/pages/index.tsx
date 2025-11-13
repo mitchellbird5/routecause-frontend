@@ -159,6 +159,8 @@ export default function Home() {
         loading={loading}
         setEmissionsLoaded={setEmissionsLoaded}
         resultsRef={resultsRef}
+        fuelCost={parseInt(fuelCost, 10)}
+        currency={currency}
       />
 
       <ApiRateWarning

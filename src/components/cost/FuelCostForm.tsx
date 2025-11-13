@@ -12,7 +12,7 @@ function FuelCostForm({
   setFuelCost
 }: FuelCostFormProps) {
   return (
-    <div className="vehicle-form-section form-group">
+    <div className="vehicle-form-section">
       <div className="fuel-input-row">
         <div className="fuel-input">
           <input

@@ -45,7 +45,7 @@ function VehicleForm({ onVehicleSelect }: VehicleFormProps) {
   };
 
   return (
-    <div className="vehicle-form-section form-group">
+    <div className="vehicle-form-section">
       <VehicleSearchInputs
         make={make}
         setMake={setMake}
