@@ -41,8 +41,8 @@
 .switch {
   position: relative;
   display: inline-block;
-  width: 50px;
-  height: 24px;
+  width: var(--settings-button-width);
+  height: var(--settings-button-height);
 }
 
 .switch input {

@@ -32,6 +32,9 @@
   --map-panel-width: 60%;
   --header-height: 5vh;
 
+  --settings-button-width: 50px;
+  --settings-button-height: 24px;
+
   /* FONT */
   --font-base: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
 
