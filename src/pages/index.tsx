@@ -9,7 +9,7 @@ import HeaderBar from "../components/panels/HeaderBar";
 import ResultsPanel from "@/components/panels/ResultsPanel";
 import { useMapState } from "@/hooks/useMap";
 import { VehicleTripPanel } from "@/components/panels/VehicleTripPanel";
-import { useCurrency } from "@/hooks/useCurrencySelector";
+import { useCurrency } from "@/hooks/useCurrency";
 import { useFuelCost } from "@/hooks/useFuelCost";
 import { getRouteWarning, getVehicleWarning } from "@/lib/useWarnings";
 import {

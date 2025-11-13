@@ -27,7 +27,13 @@ export default function ThemeToggle() {
 
   return (
     <label className="switch">
-      <input type="checkbox" checked={!isLight} onChange={toggleTheme} />
+      <input 
+        type="checkbox" 
+        role="switch"
+        checked={!isLight} 
+        onChange={toggleTheme} 
+        aria-label={isLight ? "Switch to dark mode" : "Switch to light mode"}
+      />
       <span className="slider round"></span>
     </label>
   );

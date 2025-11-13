@@ -61,6 +61,8 @@ export default function CurrencySelector({ selectedCurrency, onCurrencyChange }:
             {currencySymbols.map((sym) => (
               <li
                 key={sym}
+                role="option"
+                aria-selected={sym === selectedCurrency}
                 className={sym === selectedCurrency ? "active" : ""}
                 onMouseDown={() => {
                   onCurrencyChange(sym);

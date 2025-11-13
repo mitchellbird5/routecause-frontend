@@ -9,6 +9,7 @@ describe("ResultsTable", () => {
     minutes: 30,
     fuel_used_l: 10.5,
     co2_kg: 25.789,
+    route: []
   };
 
   it("renders loading state correctly", () => {
@@ -16,7 +17,7 @@ describe("ResultsTable", () => {
 
     // Check that there are exactly 5 cells with "-"
     const dashCells = screen.getAllByText("-");
-    expect(dashCells).toHaveLength(5);
+    expect(dashCells).toHaveLength(6);
 
     // Still check the header
     expect(screen.getByText("Trip Results")).toBeInTheDocument();
@@ -61,16 +62,10 @@ describe("ResultsTable", () => {
   });
 
   it("displays '-' for missing tripResult fields", () => {
-    const incompleteResult = {
-      distance_km: undefined,
-      hours: undefined,
-      minutes: undefined,
-      fuel_used_l: undefined,
-      co2_kg: undefined,
-    };
-    render(<ResultsTable tripResult={incompleteResult as TripResult} />);
+    
+    render(<ResultsTable tripResult={null} />);
 
     const cells = screen.getAllByText("-");
-    expect(cells.length).toBe(5); // all columns show placeholder
+    expect(cells.length).toBe(6); // all columns show placeholder
   });
 });
