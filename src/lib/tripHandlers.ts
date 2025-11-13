@@ -34,7 +34,8 @@ export function createClearTrip(
 export function createHandleMarkerDragEnd(
   setStops: SetStopsFn,
   setShouldRecalculate: SetShouldRecalculateFn,
-  onRateLimitExceeded?: (limitType: ApiRateLimit) => void
+  onRateLimitExceeded?: (limitType: ApiRateLimit) => void,
+  setUnexpectedError?: (v: boolean) => void
 ) {
   return async (newPos: [Latitude, Longitude], index: number): Promise<void> => {
     try {
@@ -42,6 +43,11 @@ export function createHandleMarkerDragEnd(
 
       if (result.rateLimit) {
         onRateLimitExceeded?.(result.rateLimit);
+        return;
+      }
+
+      if (result.address === "") {
+        setUnexpectedError?.(true);
         return;
       }
 

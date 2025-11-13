@@ -51,6 +51,17 @@ export const fetchTripResults = async(
       };
     }
 
+    if (!res.ok) {
+      return { 
+        hours: 0, 
+        minutes: 0, 
+        distance_km: 0, 
+        fuel_used_l: 0, 
+        co2_kg: 0,
+        route: [] 
+      };
+    }
+
     return res.json();
 };
 

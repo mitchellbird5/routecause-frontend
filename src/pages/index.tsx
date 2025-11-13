@@ -20,6 +20,8 @@ import {
 import { useAutoRecalculate } from "@/hooks/useAutoRecalculate";
 import { useApiRateLimit } from "@/hooks/useApiRateLimit";
 import { ApiRateWarning } from "@/components/warnings/ApiRateWarning";
+import { useUnexpectedError } from "@/hooks/useUnexpectedError";
+import { UnexpectedErrorWarning } from "@/components/warnings/UnexpectedError";
 
 const DynamicMap = dynamic(() => import("../components/results/MapComponent"), { ssr: false });
 
@@ -37,6 +39,8 @@ export default function Home() {
     clearTripInputs,
     geocodeRateLimit,
     clearGeocodeRateLimit,
+    unexpectedError : geocodeUnexpectedError,
+    setUnexpectedError : setGeocodeUnexpectedError,
   } = useStops();
 
   const {
@@ -52,7 +56,9 @@ export default function Home() {
     setEmissionsLoaded,
     tripRateLimit,
     clearTripRateLimit, 
-    outOfBoundsMessage
+    outOfBoundsMessage,
+    unexpectedError : tripUnexpectedError,
+    setUnexpectedError : setTripUnexpectedError,
   } = useTripPlanner();
 
   const {
@@ -82,14 +88,25 @@ export default function Home() {
     clearRateLimit: clearReverseGeocodeRateLimit,
   } = useApiRateLimit();
 
+  const {
+    unexpectedError: reverseGeocodeUnexpectedError,
+    setUnexpectedError: setReverseGeocodeUnexpectedError,
+  } = useUnexpectedError();
+
   const handleMarkerDragEnd = useMemo(
     () =>
       createHandleMarkerDragEnd(
         setStops,
         setShouldRecalculate,
-        triggerReverseGeocodeRateLimit
+        triggerReverseGeocodeRateLimit,
+        setReverseGeocodeUnexpectedError
       ),
-    [setStops, setShouldRecalculate, triggerReverseGeocodeRateLimit]
+    [
+      setStops, 
+      setShouldRecalculate, 
+      triggerReverseGeocodeRateLimit, 
+      setReverseGeocodeUnexpectedError
+    ]
   );
 
   useAutoRecalculate({
@@ -180,6 +197,16 @@ export default function Home() {
         timeToResetMs={tripRateLimit?.timeToResetMs}
         onClose={clearTripRateLimit}
       />
+
+      {(geocodeUnexpectedError || tripUnexpectedError || reverseGeocodeUnexpectedError) && (
+        <UnexpectedErrorWarning
+          onClose={() => {
+            if (geocodeUnexpectedError) setGeocodeUnexpectedError(false);
+            if (tripUnexpectedError) setTripUnexpectedError(false);
+            if (reverseGeocodeUnexpectedError) setReverseGeocodeUnexpectedError(false);
+          }}
+        />
+      )}
             
     </div>
   );

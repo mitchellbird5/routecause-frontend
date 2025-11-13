@@ -6,6 +6,7 @@ import { fetchGeocode } from "@/services/geocodeService";
 import { Coordinates } from "@/types/distance.types";
 import { Stops } from "@/types/trip.types";
 import { useApiRateLimit } from "./useApiRateLimit";
+import { useUnexpectedError } from "./useUnexpectedError";
 
 export function useStops(initialStops: Stops = [
   { address: "", coords: {latitude:0, longitude:0} },
@@ -20,6 +21,11 @@ export function useStops(initialStops: Stops = [
     triggerRateLimit: triggerGeocodeRateLimit,
     clearRateLimit: clearGeocodeRateLimit,
   } = useApiRateLimit();
+
+  const {
+    unexpectedError,
+    setUnexpectedError,
+  } = useUnexpectedError();
 
   // --- Update a stop (address or coordinates)
   const updateStop = useCallback(
@@ -62,6 +68,11 @@ export function useStops(initialStops: Stops = [
             return;
           }
 
+          if (result.coordinates.latitude === 0 && result.coordinates.longitude === 0) {
+            setUnexpectedError(true);
+            return;
+          }
+
           const coords = result.coordinates;
           setStops(prev => {
             const newStops = [...prev];
@@ -74,7 +85,7 @@ export function useStops(initialStops: Stops = [
         }
       }, 800);
     },
-    [triggerGeocodeRateLimit]
+    [triggerGeocodeRateLimit, setUnexpectedError]
   );
 
   // --- Add a stop before the last one
@@ -138,5 +149,7 @@ export function useStops(initialStops: Stops = [
     clearTripInputs,
     geocodeRateLimit,
     clearGeocodeRateLimit,
+    unexpectedError,
+    setUnexpectedError,
   };
 }
