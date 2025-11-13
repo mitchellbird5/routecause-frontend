@@ -11,25 +11,9 @@ interface CurrencySelectorProps {
 const currencySymbols = ["$", "€", "£", "¥", "₩", "₿", "₦", "₹", "₽", "₺", "₫", "₴", "₲", "₡", "₱", "₭", "₪", "₨", "₸", "₼", "₾"];
 
 export default function CurrencySelector({ selectedCurrency, onCurrencyChange }: CurrencySelectorProps) {
-  const [symbol, setSymbol] = useState(selectedCurrency || "$");
   const [open, setOpen] = useState(false);
   const [menuPos, setMenuPos] = useState<{ top: number; left: number; width: number }>({ top: 0, left: 0, width: 0 });
   const wrapperRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const saved = localStorage.getItem("currencySymbol");
-    if (saved) {
-      setSymbol(saved);
-      onCurrencyChange(saved);
-    }
-  }, [onCurrencyChange]);
-
-  const handleSelect = (sym: string) => {
-    setSymbol(sym);
-    localStorage.setItem("currencySymbol", sym);
-    onCurrencyChange(sym);
-    setOpen(false);
-  };
 
   const toggleOpen = () => {
     if (!open && wrapperRef.current) {
@@ -57,7 +41,7 @@ export default function CurrencySelector({ selectedCurrency, onCurrencyChange }:
           className={`selected-option ${open ? "open" : ""}`}
           onClick={toggleOpen}
         >
-          {symbol}
+          {selectedCurrency}
           <span className={`arrow ${open ? "up" : "down"}`} />
         </div>
       </div>
@@ -77,8 +61,11 @@ export default function CurrencySelector({ selectedCurrency, onCurrencyChange }:
             {currencySymbols.map((sym) => (
               <li
                 key={sym}
-                className={sym === symbol ? "active" : ""}
-                onClick={() => handleSelect(sym)}
+                className={sym === selectedCurrency ? "active" : ""}
+                onMouseDown={() => {
+                  onCurrencyChange(sym);
+                  setOpen(false);
+                }}
               >
                 {sym}
               </li>
