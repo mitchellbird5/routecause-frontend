@@ -43,6 +43,7 @@ function VehicleForm({ onVehicleSelect }: VehicleFormProps) {
       }
       setVehicles(results);
       setShowModel(true);
+      setUnexpectedError(false)
     } catch (error) {
       console.error("Vehicle search error:", error);
       setUnexpectedError(true);

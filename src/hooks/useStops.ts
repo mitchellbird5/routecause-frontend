@@ -80,8 +80,10 @@ export function useStops(initialStops: Stops = [
             return newStops;
           });
           setShouldRecalculate(true);
+          setUnexpectedError(false)
         } catch (err) {
           console.error("Geocode failed", err);
+          setUnexpectedError(true)
         }
       }, 800);
     },

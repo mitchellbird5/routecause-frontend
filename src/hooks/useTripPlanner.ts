@@ -54,6 +54,7 @@ export function useTripPlanner() {
           return;
         }
         setOutOfBoundsMessage(null)
+        setUnexpectedError(false)
         setTripResult(data);
         setTripVersion((v) => v + 1);
       } catch (err) {

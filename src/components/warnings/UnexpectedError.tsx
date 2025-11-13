@@ -22,7 +22,7 @@ export function UnexpectedErrorWarning({
           </button>
         </div>
         <div className="emission-popup-body">
-          <p className="emission-popup-description">An unexpected error has occured.</p>
+          <p className="emission-popup-description">An unexpected error has occurred.</p>
         </div>
       </div>
     </div>

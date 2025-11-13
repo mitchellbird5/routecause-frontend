@@ -197,4 +197,93 @@ describe("VehicleForm - ApiRateWarning", () => {
     const warning = screen.queryByText(/rate limit exceeded/i);
     expect(warning).not.toBeInTheDocument();
   });
+  
+});
+
+describe("VehicleForm - UnexpectedError handling", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    (useApiRateLimit as jest.Mock).mockReturnValue({
+      rateLimit: null,
+      triggerRateLimit: jest.fn(),
+      clearRateLimit: jest.fn(),
+    });
+  });
+
+  it("sets unexpectedError to true when fetchVehicles throws", async () => {
+    jest.spyOn(vehicleService, "fetchVehicles").mockRejectedValueOnce(new Error("Network error"));
+
+    render(<VehicleForm />);
+    fireEvent.click(screen.getByRole("button", { name: /search/i }));
+
+    await waitFor(() =>
+      expect(screen.getByText(/An unexpected error has occurred./i)).toBeInTheDocument()
+    );
+  });
+
+  it("sets unexpectedError to true when API returns invalid sentinel result", async () => {
+    jest.spyOn(vehicleService, "fetchVehicles").mockResolvedValueOnce([
+      { id: 0, make: "", model: "", model_year: "", fuel_type: "", transmission: "", cylinders: 0, engine_size: 0, vehicle_class: "", fuel_consumption_city: 0, fuel_consumption_hwy: 0, fuel_consumption_comb: 0, co2_emissions: 0 },
+    ]);
+
+    render(<VehicleForm />);
+    fireEvent.click(screen.getByRole("button", { name: /search/i }));
+
+    await waitFor(() =>
+      expect(screen.getByText(/An unexpected error has occurred./i)).toBeInTheDocument()
+    );
+  });
+
+  it("resets unexpectedError to false after valid search", async () => {
+    // First: trigger unexpectedError
+    jest.spyOn(vehicleService, "fetchVehicles").mockResolvedValueOnce([
+      { id: 0, make: "", model: "", model_year: "", fuel_type: "", transmission: "", cylinders: 0, engine_size: 0, vehicle_class: "", fuel_consumption_city: 0, fuel_consumption_hwy: 0, fuel_consumption_comb: 0, co2_emissions: 0 },
+    ]);
+
+    render(<VehicleForm />);
+    fireEvent.click(screen.getByRole("button", { name: /search/i }));
+    await waitFor(() => screen.getByText(/An unexpected error has occurred./i));
+    expect(screen.getByText(/An unexpected error has occurred./i)).toBeInTheDocument();
+
+    // Then: return valid data on next search
+    jest.spyOn(vehicleService, "fetchVehicles").mockResolvedValueOnce([
+      {
+        id: 1,
+        make: "Toyota",
+        model: "Corolla",
+        model_year: "2020",
+        fuel_type: "Gasoline",
+        transmission: "Automatic",
+        cylinders: 4,
+        engine_size: 1.8,
+        vehicle_class: "Sedan",
+        fuel_consumption_city: 20,
+        fuel_consumption_hwy: 30,
+        fuel_consumption_comb: 25,
+        co2_emissions: 40,
+      },
+    ]);
+
+    fireEvent.click(screen.getByRole("button", { name: /search/i }));
+    await waitFor(() => screen.getByText(/select a vehicle/i));
+
+    expect(screen.queryByText(/An unexpected error has occurred./i)).not.toBeInTheDocument();
+  });
+
+  it("hides UnexpectedErrorWarning when close button clicked", async () => {
+    jest.spyOn(vehicleService, "fetchVehicles").mockRejectedValueOnce(new Error("Network error"));
+
+    render(<VehicleForm />);
+    fireEvent.click(screen.getByRole("button", { name: /search/i }));
+
+    const warning = await screen.findByText(/An unexpected error has occurred./i);
+    expect(warning).toBeInTheDocument();
+
+    const closeButton = screen.getByRole("button", { name: /close/i });
+    fireEvent.click(closeButton);
+
+    await waitFor(() =>
+      expect(screen.queryByText(/An unexpected error has occurred./i)).not.toBeInTheDocument()
+    );
+  });
 });

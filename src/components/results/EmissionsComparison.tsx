@@ -45,6 +45,7 @@ export default function EmissionsComparison({
         }
 
         setData(res);
+        setUnexpectedError(false)
       } catch (err) {
         console.error("Error fetching emissions comparison:", err);
         setData([]);
@@ -76,7 +77,7 @@ export default function EmissionsComparison({
     });
   };
 
-  if (!data.length) return null;
+  if (!data.length && !unexpectedError) return null;
 
   return (
     <div className="emissions-comparison-container">

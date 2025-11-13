@@ -59,6 +59,7 @@ export default function AddressAutocomplete({
         }
         
         setSuggestions(results);
+        setUnexpectedError(false)
       } catch (err) {
         console.error(err);
         setSuggestions([]);
