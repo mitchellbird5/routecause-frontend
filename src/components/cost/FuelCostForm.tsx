@@ -1,22 +1,35 @@
 "use client";
 
-import { useState } from "react";
-import { FuelCost } from "./FuelCostInput";
-
 interface FuelCostFormProps {
   currency: string;
+  fuelCost: string;
+  setFuelCost: (v: string) => void;
 }
 
-function FuelCostForm({currency}: FuelCostFormProps) {
-  const [cost, setCost] = useState("");
-
+function FuelCostForm({
+  currency,
+  fuelCost,
+  setFuelCost
+}: FuelCostFormProps) {
   return (
     <div className="vehicle-form-section form-group">
-      <FuelCost 
-        cost={cost}
-        setCost={setCost}
-        currency={currency}
-      />
+      <div className="fuel-input-row">
+        <div className="fuel-input">
+          <input
+            placeholder="Fuel Cost"
+            value={fuelCost}
+            onChange={(e) => setFuelCost(e.target.value)}
+            className="standard-input"
+          />
+        </div>
+        <button
+          className="fuel-consumption-label"
+          aria-label="Fuel Consumption label"
+          type="button"
+        >
+          {currency} / L
+        </button>
+      </div>
     </div>
   );
 }

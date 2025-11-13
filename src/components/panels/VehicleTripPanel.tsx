@@ -17,6 +17,8 @@ interface VehicleTripPanelProps {
   reorderStops: (oldIndex: number, newIndex: number) => void;
   setSelectedVehicle: (vehicle: Vehicle | undefined) => void;
   currency: string;
+  fuelCost: string;
+  setFuelCost: (v: string) => void;
 }
 
 export function VehicleTripPanel({
@@ -30,7 +32,9 @@ export function VehicleTripPanel({
   clearStop,
   reorderStops,
   setSelectedVehicle,
-  currency
+  currency,
+  fuelCost,
+  setFuelCost
 }: VehicleTripPanelProps) {
   return (
     <div className="left-panel">
@@ -41,7 +45,11 @@ export function VehicleTripPanel({
 
       <div className="panel fuel-cost-panel">
         <h2>Enter Fuel Cost...</h2>
-        <FuelCostForm currency={currency} />
+        <FuelCostForm 
+          currency={currency} 
+          fuelCost={fuelCost} 
+          setFuelCost={setFuelCost}
+        />
       </div>
 
       <div className="panel choose-route-panel">

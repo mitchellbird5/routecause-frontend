@@ -10,6 +10,7 @@ import ResultsPanel from "@/components/panels/ResultsPanel";
 import { useMapState } from "@/hooks/useMap";
 import { VehicleTripPanel } from "@/components/panels/VehicleTripPanel";
 import { useCurrency } from "@/hooks/useCurrencySelector";
+import { useFuelCost } from "@/hooks/useFuelCost";
 import { getRouteWarning, getVehicleWarning } from "@/lib/useWarnings";
 import {
   createClearStopResults,
@@ -70,6 +71,8 @@ export default function Home() {
     updateCurrency,
   } = useCurrency();
 
+  const { fuelCost, setFuelCost } = useFuelCost();
+
   const clearStopResults = createClearStopResults(clearStop, clearTripResults, setEmissionsLoaded);
   const clearTrip = createClearTrip(clearTripInputs, clearTripResults);
 
@@ -129,6 +132,8 @@ export default function Home() {
           reorderStops={reorderStops}
           setSelectedVehicle={setSelectedVehicle}
           currency={currency}
+          fuelCost={fuelCost}
+          setFuelCost={setFuelCost}
         />
 
         <div className="panel map-panel">
