@@ -48,6 +48,9 @@ export default function ResultsPanel({
               aria-label = "Results Section Spinner"
             >
             </div>
+            <p className="text-white text-center">
+              This can sometimes take several minutes...
+            </p>
           </div>
         ) : (
           <>

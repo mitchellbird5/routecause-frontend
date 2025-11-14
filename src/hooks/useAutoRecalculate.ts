@@ -11,7 +11,7 @@ interface UseAutoRecalculateProps {
   stops: Stops;
   selectedVehicle?: Vehicle;
   setRouteValid: (v: boolean) => void;
-  setLoading: (v: boolean) => void;
+  setTripLoading: (v: boolean) => void;
   planTrip: (stops: Stops, vehicle: Vehicle) => Promise<void> | void;
 }
 
@@ -21,7 +21,7 @@ export function useAutoRecalculate({
   stops,
   selectedVehicle,
   setRouteValid,
-  setLoading,
+  setTripLoading,
   planTrip,
 }: UseAutoRecalculateProps) {
   useEffect(() => {
@@ -35,10 +35,10 @@ export function useAutoRecalculate({
     setRouteValid(allValid);
 
     if (allValid) {
-      setLoading(true);
+      setTripLoading(true);
       void planTrip(stops, selectedVehicle);
     }
 
     setShouldRecalculate(false);
-  }, [shouldRecalculate, stops, selectedVehicle, planTrip, setRouteValid, setLoading, setShouldRecalculate]);
+  }, [shouldRecalculate, stops, selectedVehicle, planTrip, setRouteValid, setTripLoading, setShouldRecalculate]);
 }

@@ -93,7 +93,7 @@ describe("TripPlanner Integration", () => {
   });
 
   it("disables interactions when loading", () => {
-    render(<TripPlanner {...props} loading={true} />);
+    render(<TripPlanner {...props} tripLoading={true} />);
     const input = screen.getByPlaceholderText("Start Address") as HTMLInputElement;
     const addButton = screen.getByTestId("add-stop-button");
     expect(input).toBeDisabled();

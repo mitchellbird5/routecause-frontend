@@ -22,10 +22,16 @@ import { useApiRateLimit } from "@/hooks/useApiRateLimit";
 import { ApiRateWarning } from "@/components/warnings/ApiRateWarning";
 import { useUnexpectedError } from "@/hooks/useUnexpectedError";
 import { UnexpectedErrorWarning } from "@/components/warnings/UnexpectedError";
+import { useVehicleLoading } from "@/hooks/useVehicleLoading";
 
-const DynamicMap = dynamic(() => import("../components/results/MapComponent"), { ssr: false });
+const DynamicMap = dynamic(() => import("../components/panels/MapPanel"), { ssr: false });
 
 export default function Home() {
+  const {
+    vehicleLoading,
+    setVehicleLoading
+  } = useVehicleLoading();
+
   const {
     stops,
     setStops,
@@ -45,11 +51,11 @@ export default function Home() {
 
   const {
     tripResult,
-    loading,
+    tripLoading,
     tripVersion,
     planTrip,
     clearTripResults,
-    setLoading,
+    setTripLoading,
     selectedVehicle,
     setSelectedVehicle,
     emissionsLoaded,
@@ -115,7 +121,7 @@ export default function Home() {
     stops,
     selectedVehicle,
     setRouteValid,
-    setLoading,
+    setTripLoading,
     planTrip,
   });
 
@@ -141,7 +147,9 @@ export default function Home() {
           stops={stops}
           hoveredStopIndex={hoveredStopIndex}
           isDraggingMarker={isDraggingMarker}
-          loading={loading}
+          tripLoading={tripLoading}
+          vehicleLoading={vehicleLoading}
+          setVehicleLoading={setVehicleLoading}
           updateStop={updateStop}
           addStop={addStop}
           removeStop={removeStop}
@@ -157,7 +165,7 @@ export default function Home() {
           <DynamicMap
             routeCoords={tripResult?.route || []}
             stops={stops}
-            shouldShowRouteWarning={getRouteWarning({ stops, routeValid, loading })}
+            shouldShowRouteWarning={getRouteWarning({ stops, routeValid, tripLoading })}
             shouldShowVehicleWarning={getVehicleWarning({ selectedVehicle, stops })}
             outOfBoundsMessage={outOfBoundsMessage}
             setHoveredStopIndex={setHoveredStopIndex}
@@ -165,7 +173,7 @@ export default function Home() {
             setIsDraggingMarker={setIsDraggingMarker}
             onClearTrip={clearTrip}
             onMarkerDragEnd={handleMarkerDragEnd}
-            loading={loading}
+            tripLoading={tripLoading}
             onRoutePlotComplete={() => setRoutePlotted(true)}
           />
         </div>
@@ -173,7 +181,7 @@ export default function Home() {
 
       <ResultsPanel
         tripResult={tripResult}
-        loading={loading}
+        loading={tripLoading}
         setEmissionsLoaded={setEmissionsLoaded}
         resultsRef={resultsRef}
         fuelCost={parseInt(fuelCost, 10)}

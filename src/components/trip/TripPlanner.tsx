@@ -22,7 +22,7 @@ export interface TripPlannerProps {
   stops: Stops;
   hoveredStopIndex?: number | null;
   isDraggingMarker?: boolean;
-  loading?: boolean;
+  tripLoading?: boolean;
   onStopChange: (index: number, address: string, coords?: Coordinates) => void;
   addStop: () => void;
   removeStop: (index: number) => void;
@@ -34,7 +34,7 @@ export default function TripPlanner({
   stops,
   hoveredStopIndex,
   isDraggingMarker = false,
-  loading = false,
+  tripLoading = false,
   onStopChange,
   addStop,
   removeStop,
@@ -57,7 +57,7 @@ export default function TripPlanner({
 
   return (
     <>
-      <div className="input-column" style={{ opacity: loading ? 0.5 : 1, pointerEvents: loading ? "none" : "all" }}>
+      <div className="input-column" style={{ opacity: tripLoading ? 0.5 : 1, pointerEvents: tripLoading ? "none" : "all" }}>
         <DndContext
           sensors={sensors}
           collisionDetection={closestCenter}
@@ -87,7 +87,7 @@ export default function TripPlanner({
                   onChange={(val, coords) => onStopChange(i, val, coords)}
                   onRemove={() => removeStop(i)}
                   onClear={() => clearStop(i)}
-                  isDimmed={shouldDim || loading}
+                  isDimmed={shouldDim || tripLoading}
                 />
               );
             })}
@@ -95,7 +95,7 @@ export default function TripPlanner({
         </DndContext>
       </div>
 
-      <div className="planner-actions" style={{ opacity: loading ? 0.5 : 1, pointerEvents: loading ? "none" : "all" }}>
+      <div className="planner-actions" style={{ opacity: tripLoading ? 0.5 : 1, pointerEvents: tripLoading ? "none" : "all" }}>
         <button 
           onClick={addStop} 
           className="route-button button"

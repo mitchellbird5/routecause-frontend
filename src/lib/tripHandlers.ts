@@ -46,7 +46,7 @@ export function createHandleMarkerDragEnd(
         return;
       }
 
-      if (result.address === "") {
+      if (result.address === "" && !result.rateLimit) {
         setUnexpectedError?.(true);
         return;
       }

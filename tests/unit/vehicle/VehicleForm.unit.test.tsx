@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, waitFor, act } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import VehicleForm from "@/components/vehicle/VehicleForm";
 import * as vehicleService from "@/services/vehicleService";
 import { Vehicle } from "@/types/vehicle.types";
@@ -47,9 +47,15 @@ describe("VehicleForm", () => {
     typeof vehicleService.fetchVehicles
   >;
 
+  let setVehicleLoading: jest.Mock;
+  let onVehicleSelect: jest.Mock;
+
   beforeEach(() => {
     jest.clearAllMocks();
     fetchVehiclesMock.mockReset();
+
+    setVehicleLoading = jest.fn();
+    onVehicleSelect = jest.fn();
 
     mockUseApiRateLimit.mockReturnValue({
       rateLimit: null,
@@ -58,8 +64,17 @@ describe("VehicleForm", () => {
     });
   });
 
+  const renderForm = () =>
+  render(
+    <VehicleForm
+      onVehicleSelect={onVehicleSelect}
+      vehicleLoading={false}
+      setVehicleLoading={setVehicleLoading}
+    />
+  );
+
   it("renders inputs and search button", () => {
-    render(<VehicleForm />);
+    renderForm();
     expect(screen.getByPlaceholderText("Make")).toBeInTheDocument();
     expect(screen.getByPlaceholderText("Model")).toBeInTheDocument();
     expect(screen.getByPlaceholderText("Year")).toBeInTheDocument();
@@ -69,7 +84,7 @@ describe("VehicleForm", () => {
   it("fetches vehicles and shows overlay on search", async () => {
     fetchVehiclesMock.mockResolvedValue(mockVehicles);
 
-    render(<VehicleForm />);
+    renderForm();
 
     fireEvent.click(screen.getByRole("button", { name: /search button/i }));
 
@@ -84,7 +99,13 @@ describe("VehicleForm", () => {
     fetchVehiclesMock.mockResolvedValue(mockVehicles);
     const onVehicleSelectMock = jest.fn();
 
-    render(<VehicleForm onVehicleSelect={onVehicleSelectMock} />);
+    render(
+      <VehicleForm
+        onVehicleSelect={onVehicleSelectMock}
+        vehicleLoading={false}
+        setVehicleLoading={setVehicleLoading}
+      />
+    );
 
     fireEvent.click(screen.getByRole("button", { name: /search/i }));
     await waitFor(() => screen.getByText(/Toyota Corolla \(2020\)/));
@@ -104,7 +125,13 @@ describe("VehicleForm", () => {
     fetchVehiclesMock.mockResolvedValue(mockVehicles);
     const onVehicleSelectMock = jest.fn();
 
-    render(<VehicleForm onVehicleSelect={onVehicleSelectMock} />);
+    render(
+      <VehicleForm
+        onVehicleSelect={onVehicleSelectMock}
+        vehicleLoading={false}
+        setVehicleLoading={setVehicleLoading}
+      />
+    );
 
     fireEvent.click(screen.getByRole("button", { name: /search/i }));
     await waitFor(() => screen.getByText(/Toyota Corolla \(2020\)/));
@@ -122,7 +149,7 @@ describe("VehicleForm", () => {
   it("closes overlay without selecting vehicle", async () => {
     fetchVehiclesMock.mockResolvedValue(mockVehicles);
 
-    render(<VehicleForm />);
+    renderForm();
 
     fireEvent.click(screen.getByRole("button", { name: /search/i }));
     await waitFor(() => screen.getByText("Select a Vehicle"));
@@ -135,9 +162,24 @@ describe("VehicleForm", () => {
 });
 
 describe("VehicleForm - ApiRateWarning", () => {
+  let setVehicleLoading: jest.Mock;
+  let onVehicleSelect: jest.Mock;
+
   beforeEach(() => {
     jest.clearAllMocks();
+
+    setVehicleLoading = jest.fn();
+    onVehicleSelect = jest.fn();
   });
+
+  const renderForm = () =>
+  render(
+    <VehicleForm
+      onVehicleSelect={onVehicleSelect}
+      vehicleLoading={false}
+      setVehicleLoading={setVehicleLoading}
+    />
+  );
 
   it("renders minute warning message with formatted countdown", () => {
     // Mock a rate limit for testing
@@ -150,7 +192,7 @@ describe("VehicleForm - ApiRateWarning", () => {
       clearRateLimit: jest.fn(),
     });
 
-    render(<VehicleForm />);
+    renderForm();
 
     // Find the warning by static text + flexible countdown
     const warning = screen.getByText((content) =>
@@ -177,7 +219,7 @@ describe("VehicleForm - ApiRateWarning", () => {
       clearRateLimit,
     });
 
-    render(<VehicleForm />);
+    renderForm();
 
     const closeButton = screen.getByRole("button", { name: /close/i });
     fireEvent.click(closeButton);
@@ -192,7 +234,7 @@ describe("VehicleForm - ApiRateWarning", () => {
       clearRateLimit: jest.fn(),
     });
 
-    render(<VehicleForm />);
+    renderForm();
 
     const warning = screen.queryByText(/rate limit exceeded/i);
     expect(warning).not.toBeInTheDocument();
@@ -201,6 +243,9 @@ describe("VehicleForm - ApiRateWarning", () => {
 });
 
 describe("VehicleForm - UnexpectedError handling", () => {
+  let setVehicleLoading: jest.Mock;
+  let onVehicleSelect: jest.Mock;
+
   beforeEach(() => {
     jest.clearAllMocks();
     (useApiRateLimit as jest.Mock).mockReturnValue({
@@ -208,12 +253,24 @@ describe("VehicleForm - UnexpectedError handling", () => {
       triggerRateLimit: jest.fn(),
       clearRateLimit: jest.fn(),
     });
+    
+    setVehicleLoading = jest.fn();
+    onVehicleSelect = jest.fn();
   });
+
+  const renderForm = () =>
+  render(
+    <VehicleForm
+      onVehicleSelect={onVehicleSelect}
+      vehicleLoading={false}
+      setVehicleLoading={setVehicleLoading}
+    />
+  );
 
   it("sets unexpectedError to true when fetchVehicles throws", async () => {
     jest.spyOn(vehicleService, "fetchVehicles").mockRejectedValueOnce(new Error("Network error"));
 
-    render(<VehicleForm />);
+    renderForm();
     fireEvent.click(screen.getByRole("button", { name: /search/i }));
 
     await waitFor(() =>
@@ -226,7 +283,7 @@ describe("VehicleForm - UnexpectedError handling", () => {
       { id: 0, make: "", model: "", model_year: "", fuel_type: "", transmission: "", cylinders: 0, engine_size: 0, vehicle_class: "", fuel_consumption_city: 0, fuel_consumption_hwy: 0, fuel_consumption_comb: 0, co2_emissions: 0 },
     ]);
 
-    render(<VehicleForm />);
+    renderForm();
     fireEvent.click(screen.getByRole("button", { name: /search/i }));
 
     await waitFor(() =>
@@ -240,7 +297,7 @@ describe("VehicleForm - UnexpectedError handling", () => {
       { id: 0, make: "", model: "", model_year: "", fuel_type: "", transmission: "", cylinders: 0, engine_size: 0, vehicle_class: "", fuel_consumption_city: 0, fuel_consumption_hwy: 0, fuel_consumption_comb: 0, co2_emissions: 0 },
     ]);
 
-    render(<VehicleForm />);
+    renderForm();
     fireEvent.click(screen.getByRole("button", { name: /search/i }));
     await waitFor(() => screen.getByText(/An unexpected error has occurred./i));
     expect(screen.getByText(/An unexpected error has occurred./i)).toBeInTheDocument();
@@ -273,13 +330,14 @@ describe("VehicleForm - UnexpectedError handling", () => {
   it("hides UnexpectedErrorWarning when close button clicked", async () => {
     jest.spyOn(vehicleService, "fetchVehicles").mockRejectedValueOnce(new Error("Network error"));
 
-    render(<VehicleForm />);
+    renderForm();
     fireEvent.click(screen.getByRole("button", { name: /search/i }));
 
     const warning = await screen.findByText(/An unexpected error has occurred./i);
     expect(warning).toBeInTheDocument();
 
-    const closeButton = screen.getByRole("button", { name: /close/i });
+    const popup = warning.closest(".emission-popup-overlay")! as HTMLElement;
+    const closeButton = within(popup).getByRole("button", { name: /close/i });
     fireEvent.click(closeButton);
 
     await waitFor(() =>

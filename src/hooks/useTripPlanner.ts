@@ -9,7 +9,7 @@ import { useUnexpectedError } from "./useUnexpectedError";
 
 export function useTripPlanner() {
   const [tripResult, setTripResult] = useState<TripResult | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [tripLoading, setTripLoading] = useState(false);
   const [tripVersion, setTripVersion] = useState(0);
   const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | undefined>(undefined);
   const [emissionsLoaded, setEmissionsLoaded] = useState<Record<string, boolean>>({});
@@ -29,7 +29,7 @@ export function useTripPlanner() {
 
   const planTrip = useCallback(
     async (stops: Stops, vehicle: Vehicle) => {
-      setLoading(true);
+      setTripLoading(true);
       try {
         const data = await fetchTripResults(
           stops.map((s) => s.coords),
@@ -62,7 +62,7 @@ export function useTripPlanner() {
         setUnexpectedError(true);
         setTripResult(null)
       } finally {
-        setLoading(false);
+        setTripLoading(false);
       }
     },
     [triggerTripRateLimit, setUnexpectedError]
@@ -72,11 +72,11 @@ export function useTripPlanner() {
 
   return { 
     tripResult, 
-    loading, 
+    tripLoading, 
     tripVersion, 
     planTrip, 
     clearTripResults, 
-    setLoading,
+    setTripLoading,
     selectedVehicle,
     setSelectedVehicle,
     emissionsLoaded,
