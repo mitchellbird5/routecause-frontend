@@ -9,7 +9,9 @@ interface VehicleTripPanelProps {
   stops: Stops;
   hoveredStopIndex: number | null;
   isDraggingMarker: boolean;
-  loading: boolean;
+  tripLoading: boolean;
+  vehicleLoading: boolean;
+  setVehicleLoading: (loading: boolean) => void;
   updateStop: (index: number, address: string, coords?: Coordinates) => void;
   addStop: () => void;
   removeStop: (index: number) => void;
@@ -25,7 +27,9 @@ export function VehicleTripPanel({
   stops,
   hoveredStopIndex,
   isDraggingMarker,
-  loading,
+  tripLoading,
+  vehicleLoading,
+  setVehicleLoading,
   updateStop,
   addStop,
   removeStop,
@@ -40,7 +44,11 @@ export function VehicleTripPanel({
     <div className="left-panel">
       <div className="panel select-vehicle-panel">
         <h2>Select Vehicle...</h2>
-        <VehicleForm onVehicleSelect={setSelectedVehicle} />
+        <VehicleForm 
+          onVehicleSelect={setSelectedVehicle} 
+          vehicleLoading={vehicleLoading}
+          setVehicleLoading={setVehicleLoading}
+        />
       </div>
 
       <div className="panel fuel-cost-panel">
@@ -58,7 +66,7 @@ export function VehicleTripPanel({
           stops={stops}
           hoveredStopIndex={hoveredStopIndex}
           isDraggingMarker={isDraggingMarker}
-          loading={loading}
+          tripLoading={tripLoading}
           onStopChange={updateStop}
           addStop={addStop}
           removeStop={removeStop}

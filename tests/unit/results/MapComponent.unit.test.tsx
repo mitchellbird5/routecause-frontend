@@ -1,7 +1,7 @@
 // tests/unit/results/MapComponent.unit.test.tsx
 import React from "react";
 import { render, fireEvent, screen } from "@testing-library/react";
-import MapComponent from "@/components/results/MapComponent";
+import MapComponent from "@/components/panels/MapPanel";
 import { Coordinates } from "@/types/distance.types";
 import { Stop } from "@/types/trip.types";
 
@@ -23,7 +23,7 @@ jest.mock("react-leaflet", () => ({
 }));
 
 // --- Mock DraggableMarker ---
-jest.mock("@/components/results/MapMarker", () => ({
+jest.mock("@/components/map/MapMarker", () => ({
   DraggableMarker: ({ position, extraEventHandlers, keyProp }: any) => (
     <div
       data-testid={`marker-${keyProp}`}
@@ -66,13 +66,13 @@ describe("MapComponent", () => {
   });
 
   it("displays loading overlay when loading=true", () => {
-    render(<MapComponent loading />);
+    render(<MapComponent tripLoading />);
     expect(document.querySelector(".map-loading-overlay")).toBeInTheDocument();
   });
 
   it("blocks map button interaction when loading", () => {
     const onClearTrip = jest.fn();
-    render(<MapComponent loading onClearTrip={onClearTrip} />);
+    render(<MapComponent tripLoading onClearTrip={onClearTrip} />);
 
     const resetBtn = document.querySelector(".reset-map-button") as HTMLButtonElement;
     const clearBtn = document.querySelector(".clear-trip-button") as HTMLButtonElement;

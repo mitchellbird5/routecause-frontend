@@ -40,13 +40,27 @@ const mockVehicles: Vehicle[] = [
 ];
 
 describe("VehicleForm Integration", () => {
+  let setVehicleLoading: jest.Mock;
+  let onVehicleSelect: jest.Mock;
+
   beforeEach(() => {
     (fetchVehicles as jest.Mock).mockResolvedValue(mockVehicles);
+    setVehicleLoading = jest.fn();
+    onVehicleSelect = jest.fn();
   });
+
+  const renderForm = () =>
+    render(
+      <VehicleForm
+        onVehicleSelect={onVehicleSelect}
+        vehicleLoading={false}
+        setVehicleLoading={setVehicleLoading}
+      />
+    );
 
   it("handles search input and displays overlay", async () => {
     const onVehicleSelect = jest.fn();
-    render(<VehicleForm onVehicleSelect={onVehicleSelect} />);
+    renderForm();
 
     // Fill inputs
     const makeInput = screen.getByPlaceholderText("Make");
@@ -76,7 +90,7 @@ describe("VehicleForm Integration", () => {
   });
 
   it("filters overlay vehicles by search input", async () => {
-    render(<VehicleForm onVehicleSelect={jest.fn()} />);
+    renderForm();
     fireEvent.click(screen.getByRole("button", { name: /search button/i }));
 
     await waitFor(() => screen.getByText("Select a Vehicle"));
@@ -89,8 +103,7 @@ describe("VehicleForm Integration", () => {
   });
 
   it("selects a vehicle and displays SelectedVehicleCard", async () => {
-    const onVehicleSelect = jest.fn();
-    render(<VehicleForm onVehicleSelect={onVehicleSelect} />);
+    renderForm();
 
     fireEvent.click(screen.getByRole("button", { name: /search button/i }));
 
@@ -114,8 +127,7 @@ describe("VehicleForm Integration", () => {
   });
 
   it("clears selected vehicle", async () => {
-    const onVehicleSelect = jest.fn();
-    render(<VehicleForm onVehicleSelect={onVehicleSelect} />);
+    renderForm();
 
     fireEvent.click(screen.getByRole("button", { name: /search button/i }));
 
@@ -133,7 +145,7 @@ describe("VehicleForm Integration", () => {
   });
 
   it("closes overlay without selection", async () => {
-    render(<VehicleForm onVehicleSelect={jest.fn()} />);
+    renderForm();
     fireEvent.click(screen.getByRole("button", { name: /search button/i }));
 
     await waitFor(() => screen.getByText("Select a Vehicle"));

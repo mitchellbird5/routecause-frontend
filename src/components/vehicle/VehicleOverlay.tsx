@@ -8,9 +8,15 @@ interface VehicleOverlayProps {
   vehicles: Vehicle[];
   onSelectVehicle: (vehicle: Vehicle) => void;
   onClose: () => void;
+  vehicleLoading: boolean;
 }
 
-export function VehicleOverlay({ vehicles, onSelectVehicle, onClose }: VehicleOverlayProps) {
+export function VehicleOverlay({ 
+  vehicles, 
+  onSelectVehicle, 
+  onClose,
+  vehicleLoading 
+}: VehicleOverlayProps) {
   const [filterText, setFilterText] = useState("");
   const [selectedVehicleId, setSelectedVehicleId] = useState<number | null>(null);
 
@@ -40,34 +46,48 @@ export function VehicleOverlay({ vehicles, onSelectVehicle, onClose }: VehicleOv
           className="vehicle-input model-search-input"
         />
 
-        <div className="vehicle-list">
-          {filteredVehicles.length > 0 ? (
-            filteredVehicles.map((v) => (
-              <div
-                key={v.id}
-                className="vehicle-list-item"
-                onClick={() => setSelectedVehicleId(v.id)}
-              >
-                <input
-                  type="radio"
-                  name="vehicle"
-                  value={v.id}
-                  checked={selectedVehicleId === v.id}
-                  onChange={() => setSelectedVehicleId(v.id)}
-                />
-                <div className="vehicle-details">
-                  <strong>{v.make} {v.model} ({v.model_year})</strong>
-                  <p>Fuel: {v.fuel_type}</p>
-                  <p>Transmission: {v.transmission}</p>
-                  <p>Cylinders: {v.cylinders}</p>
-                  <p>Engine Size: {v.engine_size}</p>
+        {vehicleLoading ? (
+          <div className="emissions-comparison-loading">
+            <div 
+              className="spinner"
+              aria-label = "Vehicle Section Spinner"
+            >
+            </div>
+            <p className="text-white text-center">
+              This can sometimes take several minutes...
+            </p>
+          </div>
+        ) : (
+
+          <div className="vehicle-list">
+            {filteredVehicles.length > 0 ? (
+              filteredVehicles.map((v) => (
+                <div
+                  key={v.id}
+                  className="vehicle-list-item"
+                  onClick={() => setSelectedVehicleId(v.id)}
+                >
+                  <input
+                    type="radio"
+                    name="vehicle"
+                    value={v.id}
+                    checked={selectedVehicleId === v.id}
+                    onChange={() => setSelectedVehicleId(v.id)}
+                  />
+                  <div className="vehicle-details">
+                    <strong>{v.make} {v.model} ({v.model_year})</strong>
+                    <p>Fuel: {v.fuel_type}</p>
+                    <p>Transmission: {v.transmission}</p>
+                    <p>Cylinders: {v.cylinders}</p>
+                    <p>Engine Size: {v.engine_size}</p>
+                  </div>
                 </div>
-              </div>
-            ))
-          ) : (
-            <p>No vehicles found.</p>
-          )}
-        </div>
+              ))
+            ) : (
+              <p>No vehicles found.</p>
+            )}
+          </div>
+        )}
 
         {filteredVehicles.length > 0 && (
           <div className="vehicle-confirm-button" >

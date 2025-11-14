@@ -1,7 +1,7 @@
 // tests/unit/results/MapMarker.unit.test.tsx
 import React from "react";
 import { render, fireEvent, act } from "@testing-library/react";
-import { DraggableMarker } from "../../../src/components/results/MapMarker";
+import { DraggableMarker } from "../../../src/components/map/MapMarker";
 import L from "leaflet";
 
 // --- Mock Leaflet map ---

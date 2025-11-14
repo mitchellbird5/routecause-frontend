@@ -50,11 +50,11 @@ describe("useTripPlanner", () => {
   it("initial state is correct", () => {
     const { result } = renderHook(() => useTripPlanner());
     expect(result.current.tripResult).toBeNull();
-    expect(result.current.loading).toBe(false);
+    expect(result.current.tripLoading).toBe(false);
     expect(result.current.tripVersion).toBe(0);
   });
 
-  it("planTrip sets loading, fetches results, updates tripResult and tripVersion", async () => {
+  it("planTrip sets tripLoading, fetches results, updates tripResult and tripVersion", async () => {
     const mockResult = { 
       distance_km: 100, 
       hours: 1, 
@@ -83,7 +83,7 @@ describe("useTripPlanner", () => {
     );
     expect(result.current.tripResult).toEqual(mockResult);
     expect(result.current.tripVersion).toBe(1);
-    expect(result.current.loading).toBe(false);
+    expect(result.current.tripLoading).toBe(false);
   });
 
   it("planTrip increments tripVersion each call", async () => {
@@ -110,7 +110,7 @@ describe("useTripPlanner", () => {
     expect(result.current.tripVersion).toBe(2);
   });
 
-  it("loading state is true during fetch and false after", async () => {
+  it("tripLoading state is true during fetch and false after", async () => {
     let resolveFetch: (val: TripResult) => void;
     const fetchPromise = new Promise((res) => (resolveFetch = res));
     (fetchTripResults as jest.Mock).mockReturnValue(fetchPromise);
@@ -122,7 +122,7 @@ describe("useTripPlanner", () => {
       result.current.planTrip(mockStops, mockVehicle);
     });
 
-    expect(result.current.loading).toBe(true);
+    expect(result.current.tripLoading).toBe(true);
 
     // Resolve fetch
     await act(async () => {
@@ -137,7 +137,7 @@ describe("useTripPlanner", () => {
       await fetchPromise;
     });
 
-    expect(result.current.loading).toBe(false);
+    expect(result.current.tripLoading).toBe(false);
   });
 
   it("clearTripResults resets tripResult", async () => {
@@ -176,7 +176,7 @@ describe("useTripPlanner", () => {
     });
 
     expect(result.current.tripResult).toBeNull();
-    expect(result.current.loading).toBe(false);
+    expect(result.current.tripLoading).toBe(false);
     expect(consoleSpy).toHaveBeenCalledWith("Trip planning error:", expect.any(Error));
 
     consoleSpy.mockRestore();

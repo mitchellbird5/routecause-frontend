@@ -5,13 +5,23 @@ import { VehicleSearchInputs } from "./VehicleSearchInputs";
 import { VehicleOverlay } from "./VehicleOverlay";
 import { SelectedVehicleCard } from "./SelectedVehicleCard";
 import { fetchVehicles } from "../../services/vehicleService";
-import { Vehicle, VehicleFormProps } from "../../types/vehicle.types";
+import { Vehicle } from "../../types/vehicle.types";
 import { useApiRateLimit } from "@/hooks/useApiRateLimit";
 import { ApiRateWarning } from "@/components/warnings/ApiRateWarning";
 import { useUnexpectedError } from "@/hooks/useUnexpectedError";
 import { UnexpectedErrorWarning } from "@/components/warnings/UnexpectedError";
 
-function VehicleForm({ onVehicleSelect }: VehicleFormProps) {
+interface VehicleFormProps {
+  onVehicleSelect?: (vehicle: Vehicle | undefined) => void;
+  vehicleLoading: boolean;
+  setVehicleLoading: (loading: boolean) => void;
+}
+
+function VehicleForm({ 
+  onVehicleSelect,
+  vehicleLoading,
+  setVehicleLoading, 
+}: VehicleFormProps) {
   const [make, setMake] = useState("");
   const [model, setModel] = useState("");
   const [year, setYear] = useState("");
@@ -32,6 +42,8 @@ function VehicleForm({ onVehicleSelect }: VehicleFormProps) {
 
   const searchVehicles = async () => {
     try {
+      setVehicleLoading(true);
+      setShowModel(true);
       const results = await fetchVehicles(make, model, year);
       if (results.length === 1 && results[0].rateLimit) {
         triggerVehicleRateLimit(results[0].rateLimit);
@@ -42,11 +54,12 @@ function VehicleForm({ onVehicleSelect }: VehicleFormProps) {
         return;
       }
       setVehicles(results);
-      setShowModel(true);
       setUnexpectedError(false)
     } catch (error) {
       console.error("Vehicle search error:", error);
       setUnexpectedError(true);
+    } finally {
+      setVehicleLoading(false);
     }
   };
 
@@ -62,7 +75,7 @@ function VehicleForm({ onVehicleSelect }: VehicleFormProps) {
   };
 
   return (
-    <div className="vehicle-form-section">
+    <div className="vehicle-form-section relative">
       <VehicleSearchInputs
         make={make}
         setMake={setMake}
@@ -85,6 +98,7 @@ function VehicleForm({ onVehicleSelect }: VehicleFormProps) {
           vehicles={vehicles}
           onSelectVehicle={handleSelectVehicle}
           onClose={() => setShowModel(false)}
+          vehicleLoading={vehicleLoading}
         />
       )}
 
@@ -99,6 +113,7 @@ function VehicleForm({ onVehicleSelect }: VehicleFormProps) {
           onClose={() => setUnexpectedError(false)}
         />
       )}
+
     </div>
   );
 }

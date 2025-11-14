@@ -7,7 +7,7 @@ import L from "leaflet";
 import { Stops, OsrmRoute } from "../../types/trip.types";
 import { Coordinates, Latitude, Longitude } from "../../types/distance.types";
 import { RefreshCw, Trash2 } from "lucide-react";
-import { DraggableMarker } from "./MapMarker";
+import { DraggableMarker } from "../map/MapMarker";
 
 interface MapComponentProps {
   routeCoords?: OsrmRoute;
@@ -22,7 +22,7 @@ interface MapComponentProps {
   isDraggingMarker?: boolean;
   setIsDraggingMarker?: (dragging: boolean) => void;
   onMarkerDragEnd?: (newPos: [Latitude, Longitude], index: number) => void;
-  loading?: boolean;
+  tripLoading?: boolean;
   onRoutePlotComplete?: () => void; // <-- new
 }
 
@@ -108,7 +108,7 @@ export default function MapComponent({
   onClearTrip,
   isDraggingMarker,
   setIsDraggingMarker,
-  loading = false,
+  tripLoading = false,
   onRoutePlotComplete,
 }: MapComponentProps) {
   const mapRef = useRef<L.Map | null>(null);
@@ -157,9 +157,16 @@ export default function MapComponent({
   return (
     <div className="map-section">
       <div style={{ position: "relative", height, width }}>
-        {loading && (
+        {tripLoading && (
           <div className="map-loading-overlay">
-            <div className="spinner"></div>
+            <div 
+            className="map-spinner"
+            aria-label = "Map Section Spinner"
+            >
+            </div>
+            <p className="text-black !important text-center">
+              This can sometimes take several minutes...
+            </p>
           </div>
         )}
 
@@ -168,9 +175,9 @@ export default function MapComponent({
           style={{ height: "100%", width: "100%" }}
           center={[0, 0]}
           zoom={2}
-          dragging={!loading}
-          touchZoom={!loading}
-          scrollWheelZoom={!loading}
+          dragging={!tripLoading}
+          touchZoom={!tripLoading}
+          scrollWheelZoom={!tripLoading}
           zoomControl={false}
         >
           <TileLayer className=".leaflet-control-attribution"
@@ -186,7 +193,7 @@ export default function MapComponent({
               />
               <FitBounds
                 coords={routeCoords}
-                disabled={isDraggingMarker || loading}
+                disabled={isDraggingMarker || tripLoading}
                 onComplete={() => setRouteComplete(true)}
               />
             </>
@@ -216,13 +223,13 @@ export default function MapComponent({
           ))}
 
           <div className="map-warnings">
-            {shouldShowRouteWarning && !loading && (
+            {shouldShowRouteWarning && !tripLoading && (
               <div className="route-warning">⚠ Cannot plot route: missing or invalid stop.</div>
             )}
-            {shouldShowVehicleWarning && !loading && (
+            {shouldShowVehicleWarning && !tripLoading && (
               <div className="route-warning">⚠ Cannot plot route: select a vehicle.</div>
             )}
-            {outOfBoundsMessage && !loading && (
+            {outOfBoundsMessage && !tripLoading && (
               <div className="route-warning">⚠ {outOfBoundsMessage}.</div>
             )}
           </div>
@@ -230,7 +237,7 @@ export default function MapComponent({
         </MapContainer>
 
         {/* Reset View Button OVERLAYED on top-right of map */}
-        <div className="map-button-overlay" style={{ pointerEvents: loading ? "none" : "auto" }}>
+        <div className="map-button-overlay" style={{ pointerEvents: tripLoading ? "none" : "auto" }}>
           <button className="map-button reset-map-button" onClick={fitAllBounds}>
             <RefreshCw size={20} strokeWidth={2} />
           </button>

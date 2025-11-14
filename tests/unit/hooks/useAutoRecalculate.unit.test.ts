@@ -9,7 +9,7 @@ describe("useAutoRecalculate", () => {
   let selectedVehicle: Vehicle;
   let setShouldRecalculate: jest.Mock;
   let setRouteValid: jest.Mock;
-  let setLoading: jest.Mock;
+  let setTripLoading: jest.Mock;
   let planTrip: jest.Mock;
 
   beforeEach(() => {
@@ -34,7 +34,7 @@ describe("useAutoRecalculate", () => {
     };
     setShouldRecalculate = jest.fn();
     setRouteValid = jest.fn();
-    setLoading = jest.fn();
+    setTripLoading = jest.fn();
     planTrip = jest.fn();
   });
 
@@ -46,14 +46,14 @@ describe("useAutoRecalculate", () => {
         stops,
         selectedVehicle,
         setRouteValid,
-        setLoading,
+        setTripLoading,
         planTrip,
       })
     );
 
     expect(setShouldRecalculate).not.toHaveBeenCalled();
     expect(setRouteValid).not.toHaveBeenCalled();
-    expect(setLoading).not.toHaveBeenCalled();
+    expect(setTripLoading).not.toHaveBeenCalled();
     expect(planTrip).not.toHaveBeenCalled();
   });
 
@@ -65,7 +65,7 @@ describe("useAutoRecalculate", () => {
         stops,
         selectedVehicle: undefined,
         setRouteValid,
-        setLoading,
+        setTripLoading,
         planTrip,
       })
     );
@@ -83,7 +83,7 @@ describe("useAutoRecalculate", () => {
         stops: [{ address: "Only Stop", coords: { latitude: 1, longitude: 1 } }],
         selectedVehicle,
         setRouteValid,
-        setLoading,
+        setTripLoading,
         planTrip,
       })
     );
@@ -105,13 +105,13 @@ describe("useAutoRecalculate", () => {
         stops: invalidStops,
         selectedVehicle,
         setRouteValid,
-        setLoading,
+        setTripLoading,
         planTrip,
       })
     );
 
     expect(setRouteValid).toHaveBeenCalledWith(false);
-    expect(setLoading).not.toHaveBeenCalled();
+    expect(setTripLoading).not.toHaveBeenCalled();
     expect(planTrip).not.toHaveBeenCalled();
     expect(setShouldRecalculate).toHaveBeenCalledWith(false);
   });
@@ -124,13 +124,13 @@ describe("useAutoRecalculate", () => {
         stops,
         selectedVehicle,
         setRouteValid,
-        setLoading,
+        setTripLoading,
         planTrip,
       })
     );
 
     expect(setRouteValid).toHaveBeenCalledWith(true);
-    expect(setLoading).toHaveBeenCalledWith(true);
+    expect(setTripLoading).toHaveBeenCalledWith(true);
     expect(planTrip).toHaveBeenCalledWith(stops, selectedVehicle);
     expect(setShouldRecalculate).toHaveBeenCalledWith(false);
   });

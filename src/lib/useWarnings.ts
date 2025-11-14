@@ -4,7 +4,7 @@ import { Vehicle } from "@/types/vehicle.types";
 interface getRouteWarningProps {
   stops: Stops;
   routeValid: boolean;
-  loading: boolean;
+  tripLoading: boolean;
 }
 
 interface getVehicleWarningProps {
@@ -15,7 +15,7 @@ interface getVehicleWarningProps {
 export function getRouteWarning({
   stops,
   routeValid,
-  loading,
+  tripLoading,
 }: getRouteWarningProps) {
 
   const shouldShowRouteWarning =
@@ -25,7 +25,7 @@ export function getRouteWarning({
     stops[stops.length - 1].coords.latitude !== 0 &&
     stops[stops.length - 1].coords.longitude !== 0 &&
     !routeValid &&
-    !loading;
+    !tripLoading;
 
   return shouldShowRouteWarning
 
