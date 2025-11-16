@@ -7,5 +7,9 @@ export function useFuelCost() {
     if (fuelCost) localStorage.setItem("fuelCost", fuelCost);
   }, [fuelCost]);
 
-  return { fuelCost, setFuelCost };
+  const onClearFuelCost = () => {
+    setFuelCost("");
+  }
+
+  return { fuelCost, setFuelCost, onClearFuelCost };
 }
