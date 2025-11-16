@@ -83,7 +83,7 @@ export default function Home() {
     updateCurrency,
   } = useCurrency();
 
-  const { fuelCost, setFuelCost } = useFuelCost();
+  const { fuelCost, setFuelCost, onClearFuelCost } = useFuelCost();
 
   const clearStopResults = createClearStopResults(clearStop, clearTripResults, setEmissionsLoaded);
   const clearTrip = createClearTrip(clearTripInputs, clearTripResults);
@@ -159,6 +159,7 @@ export default function Home() {
           currency={currency}
           fuelCost={fuelCost}
           setFuelCost={setFuelCost}
+          onClearFuelCost={onClearFuelCost}
         />
 
         <div className="panel map-panel">

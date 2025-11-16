@@ -21,6 +21,7 @@ interface VehicleTripPanelProps {
   currency: string;
   fuelCost: string;
   setFuelCost: (v: string) => void;
+  onClearFuelCost: () => void;
 }
 
 export function VehicleTripPanel({
@@ -38,7 +39,8 @@ export function VehicleTripPanel({
   setSelectedVehicle,
   currency,
   fuelCost,
-  setFuelCost
+  setFuelCost,
+  onClearFuelCost
 }: VehicleTripPanelProps) {
   return (
     <div className="left-panel">
@@ -57,6 +59,7 @@ export function VehicleTripPanel({
           currency={currency} 
           fuelCost={fuelCost} 
           setFuelCost={setFuelCost}
+          onClear={onClearFuelCost}
         />
       </div>
 
