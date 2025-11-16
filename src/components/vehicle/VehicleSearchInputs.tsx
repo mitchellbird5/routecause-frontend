@@ -1,6 +1,6 @@
 "use client";
 
-import { Search } from "lucide-react";
+import { Search, X } from "lucide-react";
 
 interface VehicleSearchInputsProps {
   make: string;
@@ -10,6 +10,7 @@ interface VehicleSearchInputsProps {
   year: string;
   setYear: (v: string) => void;
   onSearch: () => void;
+  onClear: (v: string) => void;
 }
 
 export function VehicleSearchInputs({
@@ -20,27 +21,61 @@ export function VehicleSearchInputs({
   year,
   setYear,
   onSearch,
+  onClear
 }: VehicleSearchInputsProps) {
   return (
     <div className="vehicle-input-row ">
-      <input
-        placeholder="Make"
-        value={make}
-        onChange={(e) => setMake(e.target.value)}
-        className="vehicle-input standard-input"
-      />
-      <input
-        placeholder="Model"
-        value={model}
-        onChange={(e) => setModel(e.target.value)}
-        className="vehicle-input standard-input"
-      />
-      <input
-        placeholder="Year"
-        value={year}
-        onChange={(e) => setYear(e.target.value)}
-        className="vehicle-input standard-input"
-      />
+
+      <div className="autocomplete-with-clear">
+        <input
+          placeholder="Make"
+          value={make}
+          onChange={(e) => setMake(e.target.value)}
+          className="vehicle-input standard-input"
+        />
+        <button
+          onClick={() => onClear("make")}
+          className="close-btn clear-icon"
+          tabIndex={-1}
+          aria-label="Clear input"
+        >
+          <X className="sortable-clear-btn"/>
+        </button>
+      </div>
+
+      <div className="autocomplete-with-clear">
+        <input
+          placeholder="Model"
+          value={model}
+          onChange={(e) => setModel(e.target.value)}
+          className="vehicle-input standard-input"
+        />
+        <button
+          onClick={() => onClear("model")}
+          className="close-btn clear-icon"
+          tabIndex={-1}
+          aria-label="Clear input"
+        >
+          <X className="sortable-clear-btn"/>
+        </button>
+      </div>
+
+      <div className="autocomplete-with-clear">
+        <input
+          placeholder="Year"
+          value={year}
+          onChange={(e) => setYear(e.target.value)}
+          className="vehicle-input standard-input"
+        />
+        <button
+          onClick={() => onClear("year")}
+          className="close-btn clear-icon"
+          tabIndex={-1}
+          aria-label="Clear input"
+        >
+          <X className="sortable-clear-btn"/>
+        </button>
+      </div>
 
       <div>
         <button 

@@ -74,6 +74,18 @@ function VehicleForm({
     onVehicleSelect?.(undefined);
   };
 
+  const clearInput = (key: string) => {
+    if (key === 'make') {
+      setMake("");
+    }
+    if (key === 'model') {
+      setModel("");
+    }
+    if (key === 'year') {
+      setYear("");
+    }
+  }
+
   return (
     <div className="vehicle-form-section relative">
       <VehicleSearchInputs
@@ -84,6 +96,7 @@ function VehicleForm({
         year={year}
         setYear={setYear}
         onSearch={searchVehicles}
+        onClear={clearInput}
       />
 
       {selectedVehicle && (
