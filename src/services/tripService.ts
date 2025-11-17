@@ -4,20 +4,12 @@ import { ApiRateLimit } from "@/types/api.type";
 
 export const fetchTripResults = async(
     locations: Coordinates[],
-    make: string,
-    model: string,
-    model_year: string,
-    id: number
 ): Promise<TripResult> => {
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/trip`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          locations,
-          make: make,
-          model: model,
-          model_year: model_year,
-          vehicle_id: id,
+          locations
         }),
     });
 
@@ -31,8 +23,6 @@ export const fetchTripResults = async(
         hours: 0, 
         minutes: 0, 
         distance_km: 0, 
-        fuel_used_l: 0, 
-        co2_kg: 0,
         route: [], 
         rateLimit: rateLimit 
       };
@@ -44,8 +34,6 @@ export const fetchTripResults = async(
         hours: 0, 
         minutes: 0, 
         distance_km: 0, 
-        fuel_used_l: 0, 
-        co2_kg: 0,
         route: [], 
         snapError: data.error 
       };
@@ -56,8 +44,6 @@ export const fetchTripResults = async(
         hours: 0, 
         minutes: 0, 
         distance_km: 0, 
-        fuel_used_l: 0, 
-        co2_kg: 0,
         route: [] 
       };
     }

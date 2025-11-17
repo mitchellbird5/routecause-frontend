@@ -21,15 +21,15 @@ describe("useAutoRecalculate", () => {
       id: 1, 
       make: "Toyota",
       model: "Camry", 
-      model_year: "2015",
+      modelYear: "2015",
       transmission: "Automatic",
-      vehicle_class: "Sedan",
-      fuel_type: "Petrol",
+      vehicleClass: "Sedan",
+      fuelType: "Petrol",
       cylinders: 4,
-      engine_size: 1.5,
-      fuel_consumption_city: 10,
-      fuel_consumption_comb: 20,
-      fuel_consumption_hwy: 30,
+      engineSize: 1.5,
+      fuelConsumptionCity: 10,
+      fuelConsumptionComb: 20,
+      fuelConsumptionHwy: 30,
       co2_emissions: 50
     };
     setShouldRecalculate = jest.fn();

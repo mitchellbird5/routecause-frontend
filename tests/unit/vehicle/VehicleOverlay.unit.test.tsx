@@ -1,11 +1,11 @@
 import { render, screen, fireEvent } from "@testing-library/react";
-import { VehicleOverlay } from "@/components/vehicle/VehicleOverlay";
+import { VehicleOverlay } from "@/components/vehicle/SearchVehicleOverlay";
 import { Vehicle } from "@/types/vehicle.types";
 
 describe("VehicleOverlay", () => {
   const vehicles: Vehicle[] = [
-    { id: 1, make: "Toyota", model: "Corolla", model_year: "2020", fuel_type: "Gasoline", transmission: "Automatic", cylinders: 4, engine_size: 1.8, vehicle_class: "Sedan", fuel_consumption_city: 20, fuel_consumption_hwy: 30, fuel_consumption_comb: 25, co2_emissions: 40 },
-    { id: 2, make: "Honda", model: "Civic", model_year: "2019", fuel_type: "Gasoline", transmission: "Manual", cylinders: 4, engine_size: 2.0, vehicle_class: "Hatchback", fuel_consumption_city: 10, fuel_consumption_hwy: 20, fuel_consumption_comb: 15, co2_emissions: 30 },
+    { id: 1, make: "Toyota", model: "Corolla", modelYear: "2020", fuelType: "Gasoline", transmission: "Automatic", cylinders: 4, engineSize: 1.8, vehicleClass: "Sedan", fuelConsumptionCity: 20, fuelConsumptionHwy: 30, fuelConsumptionComb: 25, co2_emissions: 40 },
+    { id: 2, make: "Honda", model: "Civic", modelYear: "2019", fuelType: "Gasoline", transmission: "Manual", cylinders: 4, engineSize: 2.0, vehicleClass: "Hatchback", fuelConsumptionCity: 10, fuelConsumptionHwy: 20, fuelConsumptionComb: 15, co2_emissions: 30 },
   ];
 
   it("renders vehicle list and close button", () => {

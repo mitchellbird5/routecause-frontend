@@ -10,6 +10,10 @@ interface VehicleTripPanelProps {
   hoveredStopIndex: number | null;
   isDraggingMarker: boolean;
   tripLoading: boolean;
+  addVehicle: (vehicle: Vehicle) => void;
+  removeVehicle: (id: number) => void;
+  clearVehicles: () => void;
+  selectedVehicles: Vehicle[];
   vehicleLoading: boolean;
   setVehicleLoading: (loading: boolean) => void;
   updateStop: (index: number, address: string, coords?: Coordinates) => void;
@@ -17,7 +21,6 @@ interface VehicleTripPanelProps {
   removeStop: (index: number) => void;
   clearStop: (index: number) => void;
   reorderStops: (oldIndex: number, newIndex: number) => void;
-  setSelectedVehicle: (vehicle: Vehicle | undefined) => void;
   currency: string;
   fuelCost: string;
   setFuelCost: (v: string) => void;
@@ -29,6 +32,10 @@ export function VehicleTripPanel({
   hoveredStopIndex,
   isDraggingMarker,
   tripLoading,
+  addVehicle,
+  removeVehicle,
+  clearVehicles,
+  selectedVehicles,
   vehicleLoading,
   setVehicleLoading,
   updateStop,
@@ -36,7 +43,6 @@ export function VehicleTripPanel({
   removeStop,
   clearStop,
   reorderStops,
-  setSelectedVehicle,
   currency,
   fuelCost,
   setFuelCost,
@@ -47,7 +53,10 @@ export function VehicleTripPanel({
       <div className="panel select-vehicle-panel">
         <h2>Select Vehicle...</h2>
         <VehicleForm 
-          onVehicleSelect={setSelectedVehicle} 
+          addVehicle={addVehicle}
+          removeVehicle={removeVehicle}
+          clearVehicles={clearVehicles}
+          selectedVehicles={selectedVehicles}
           vehicleLoading={vehicleLoading}
           setVehicleLoading={setVehicleLoading}
         />

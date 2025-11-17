@@ -7,16 +7,17 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { emissionsIcons } from "@/styles/emissions_icons";
 import { useUnexpectedError } from "@/hooks/useUnexpectedError";
 import { UnexpectedErrorWarning } from "../warnings/UnexpectedError";
+import { Result } from "@/types/result.type";
 
 export interface EmissionsComparisonProps {
-  emissions: number;
+  results: Result[];
   column: string;
   filter: string;
   onLoaded?: () => void;
 }
 
 export default function EmissionsComparison({
-  emissions,
+  results,
   column,
   filter,
   onLoaded,
@@ -34,9 +35,9 @@ export default function EmissionsComparison({
 
   // Fetch data from API
   useEffect(() => {
-    const fetchData = async () => {
+    const fetchData = async (emissions: number[]) => {
       try {
-        const res = await fetchEmissionsComparison(column, filter, emissions.toString());
+        const res = await fetchEmissionsComparison(column, filter, emissions);
         
         if (res.length === 1 && res[0].label === "") {
           setData([]);
@@ -52,8 +53,8 @@ export default function EmissionsComparison({
         setUnexpectedError(true);
       }
     };
-    if (emissions && column && filter) fetchData();
-  }, [emissions, column, filter, setUnexpectedError]);
+    if (column && filter) fetchData(results.map((v) => v.co2_kg));
+  }, [column, filter, setUnexpectedError, results]);
 
   // Called by each card when rendered
   const handleCardRender = () => {
@@ -158,7 +159,7 @@ const EmissionCard = ({
   onClick,
   onRender,
 }: {
-  row: EmissionEquivalentRow;
+  row: EmissionEquivalentRow,
   Icon: React.ElementType;
   onClick: () => void;
   onRender: () => void;
@@ -175,9 +176,10 @@ const EmissionCard = ({
   }, [onRender]);
 
   return (
-    <div className="emissions-card" 
-      onClick={onClick} 
-      role="button" 
+    <div
+      className="emissions-card"
+      onClick={onClick}
+      role="button"
       tabIndex={0}
       data-testid={`emissions-card-${row.label}`}
     >
@@ -185,9 +187,13 @@ const EmissionCard = ({
         {Icon && <Icon size={55} strokeWidth={1.5} color="currentColor" />}
       </div>
       <h4 className="emissions-card-title">{row.label}</h4>
-      <p className="emissions-card-value">
-        {row.emission_equivalent_value.toFixed(2)} {row.emission_equivalent_unit}
-      </p>
+      <ul className="emissions-card-values-list">
+        {row.emission_equivalent_value.map((v, index) => (
+          <li key={index}>
+            {index + 1}. {v.toFixed(2)} {row.emission_equivalent_unit}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 };

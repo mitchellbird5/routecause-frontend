@@ -14,30 +14,30 @@ const mockVehicles: Vehicle[] = [
     id: 1,
     make: "Toyota",
     model: "Corolla",
-    model_year: "2020",
-    fuel_type: "Gasoline",
+    modelYear: "2020",
+    fuelType: "Gasoline",
     transmission: "Automatic",
     cylinders: 4,
-    engine_size: 1.8,
-    vehicle_class: "Sedan",
-    fuel_consumption_city: 20,
-    fuel_consumption_hwy: 30,
-    fuel_consumption_comb: 25,
+    engineSize: 1.8,
+    vehicleClass: "Sedan",
+    fuelConsumptionCity: 20,
+    fuelConsumptionHwy: 30,
+    fuelConsumptionComb: 25,
     co2_emissions: 40
   },
   {
     id: 2,
     make: "Honda",
     model: "Civic",
-    model_year: "2019",
-    fuel_type: "Gasoline",
+    modelYear: "2019",
+    fuelType: "Gasoline",
     transmission: "Manual",
     cylinders: 4,
-    engine_size: 2.0,
-    vehicle_class: "Hatchback",
-    fuel_consumption_city: 10,
-    fuel_consumption_hwy: 20,
-    fuel_consumption_comb: 15,
+    engineSize: 2.0,
+    vehicleClass: "Hatchback",
+    fuelConsumptionCity: 10,
+    fuelConsumptionHwy: 20,
+    fuelConsumptionComb: 15,
     co2_emissions: 30
   },
 ];
@@ -280,7 +280,7 @@ describe("VehicleForm - UnexpectedError handling", () => {
 
   it("sets unexpectedError to true when API returns invalid sentinel result", async () => {
     jest.spyOn(vehicleService, "fetchVehicles").mockResolvedValueOnce([
-      { id: 0, make: "", model: "", model_year: "", fuel_type: "", transmission: "", cylinders: 0, engine_size: 0, vehicle_class: "", fuel_consumption_city: 0, fuel_consumption_hwy: 0, fuel_consumption_comb: 0, co2_emissions: 0 },
+      { id: 0, make: "", model: "", modelYear: "", fuelType: "", transmission: "", cylinders: 0, engineSize: 0, vehicleClass: "", fuelConsumptionCity: 0, fuelConsumptionHwy: 0, fuelConsumptionComb: 0, co2_emissions: 0 },
     ]);
 
     renderForm();
@@ -294,7 +294,7 @@ describe("VehicleForm - UnexpectedError handling", () => {
   it("resets unexpectedError to false after valid search", async () => {
     // First: trigger unexpectedError
     jest.spyOn(vehicleService, "fetchVehicles").mockResolvedValueOnce([
-      { id: 0, make: "", model: "", model_year: "", fuel_type: "", transmission: "", cylinders: 0, engine_size: 0, vehicle_class: "", fuel_consumption_city: 0, fuel_consumption_hwy: 0, fuel_consumption_comb: 0, co2_emissions: 0 },
+      { id: 0, make: "", model: "", modelYear: "", fuelType: "", transmission: "", cylinders: 0, engineSize: 0, vehicleClass: "", fuelConsumptionCity: 0, fuelConsumptionHwy: 0, fuelConsumptionComb: 0, co2_emissions: 0 },
     ]);
 
     renderForm();
@@ -308,15 +308,15 @@ describe("VehicleForm - UnexpectedError handling", () => {
         id: 1,
         make: "Toyota",
         model: "Corolla",
-        model_year: "2020",
-        fuel_type: "Gasoline",
+        modelYear: "2020",
+        fuelType: "Gasoline",
         transmission: "Automatic",
         cylinders: 4,
-        engine_size: 1.8,
-        vehicle_class: "Sedan",
-        fuel_consumption_city: 20,
-        fuel_consumption_hwy: 30,
-        fuel_consumption_comb: 25,
+        engineSize: 1.8,
+        vehicleClass: "Sedan",
+        fuelConsumptionCity: 20,
+        fuelConsumptionHwy: 30,
+        fuelConsumptionComb: 25,
         co2_emissions: 40,
       },
     ]);

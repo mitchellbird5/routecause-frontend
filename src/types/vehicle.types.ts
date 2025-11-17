@@ -4,15 +4,15 @@ export interface Vehicle {
   id: number,
   make: string,
   model: string,
-  model_year: string,
+  modelYear: string,
   transmission: string,
-  vehicle_class: string,
-  fuel_type: string;
+  vehicleClass: string,
+  fuelType: string;
   cylinders: number;
-  engine_size: number;
-  fuel_consumption_city: number;
-  fuel_consumption_hwy: number;
-  fuel_consumption_comb: number;
+  engineSize: number;
+  fuelConsumptionCity: number;
+  fuelConsumptionHwy: number;
+  fuelConsumptionComb: number;
   co2_emissions: number;
   rateLimit?: ApiRateLimit
 }

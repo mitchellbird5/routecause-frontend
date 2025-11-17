@@ -2,7 +2,6 @@
 import { useState, useCallback } from "react";
 import { fetchTripResults } from "@/services/tripService";
 import { TripResult } from "@/types/trip.types";
-import { Vehicle } from "@/types/vehicle.types";
 import { Stops } from "@/types/trip.types";
 import { useApiRateLimit } from "./useApiRateLimit";
 import { useUnexpectedError } from "./useUnexpectedError";
@@ -11,7 +10,6 @@ export function useTripPlanner() {
   const [tripResult, setTripResult] = useState<TripResult | null>(null);
   const [tripLoading, setTripLoading] = useState(false);
   const [tripVersion, setTripVersion] = useState(0);
-  const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | undefined>(undefined);
   const [emissionsLoaded, setEmissionsLoaded] = useState<Record<string, boolean>>({});
   const [outOfBoundsMessage, setOutOfBoundsMessage] = useState<string | null>(null);
 
@@ -28,15 +26,11 @@ export function useTripPlanner() {
 
 
   const planTrip = useCallback(
-    async (stops: Stops, vehicle: Vehicle) => {
+    async (stops: Stops) => {
       setTripLoading(true);
       try {
         const data = await fetchTripResults(
           stops.map((s) => s.coords),
-          vehicle.make,
-          vehicle.model,
-          vehicle.model_year,
-          vehicle.id
         );
         if (data.rateLimit) {
           triggerTripRateLimit(data.rateLimit);
@@ -77,8 +71,6 @@ export function useTripPlanner() {
     planTrip, 
     clearTripResults, 
     setTripLoading,
-    selectedVehicle,
-    setSelectedVehicle,
     emissionsLoaded,
     setEmissionsLoaded,
     tripRateLimit,

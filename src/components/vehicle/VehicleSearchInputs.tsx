@@ -1,6 +1,6 @@
 "use client";
 
-import { Search, X } from "lucide-react";
+import { X } from "lucide-react";
 
 interface VehicleSearchInputsProps {
   make: string;
@@ -9,7 +9,6 @@ interface VehicleSearchInputsProps {
   setModel: (v: string) => void;
   year: string;
   setYear: (v: string) => void;
-  onSearch: () => void;
   onClear: (v: string) => void;
 }
 
@@ -20,8 +19,7 @@ export function VehicleSearchInputs({
   setModel,
   year,
   setYear,
-  onSearch,
-  onClear
+  onClear,
 }: VehicleSearchInputsProps) {
   return (
     <div className="vehicle-input-row ">
@@ -77,15 +75,6 @@ export function VehicleSearchInputs({
         </button>
       </div>
 
-      <div>
-        <button 
-          className="vehicle-search-button button" 
-          onClick={onSearch}
-          aria-label="Search button"
-        >
-          <Search size={20} className="lucide-icon" />
-        </button>
-      </div>
     </div>
   );
 }
