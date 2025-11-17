@@ -6,7 +6,7 @@ import { Vehicle } from "@/types/vehicle.types";
 // Mock the vehicle service
 jest.mock("@/services/vehicleService");
 
-const mockVehicles: Vehicle[] = [
+const mockFetchedVehicles: Vehicle[] = [
   {
     id: 1,
     make: "Toyota",
@@ -15,12 +15,12 @@ const mockVehicles: Vehicle[] = [
     fuelType: "Gasoline",
     transmission: "Automatic",
     cylinders: 4,
-    engineSize: 1.8,
+    engineSize_L: 1.8,
     vehicleClass: "Sedan",
-    fuelConsumptionCity: 20,
-    fuelConsumptionHwy: 30,
-    fuelConsumptionComb: 25,
-    co2_emissions: 40
+    fuelConsumptionCity_L100km: 20,
+    fuelConsumptionHwy_L100km: 30,
+    fuelConsumptionComb_L100km: 25,
+    CO2Emissions_gKm: 40
   },
   {
     id: 2,
@@ -30,36 +30,77 @@ const mockVehicles: Vehicle[] = [
     fuelType: "Gasoline",
     transmission: "Manual",
     cylinders: 4,
-    engineSize: 2.0,
+    engineSize_L: 2.0,
     vehicleClass: "Hatchback",
-    fuelConsumptionCity: 10,
-    fuelConsumptionHwy: 20,
-    fuelConsumptionComb: 15,
-    co2_emissions: 30
+    fuelConsumptionCity_L100km: 10,
+    fuelConsumptionHwy_L100km: 20,
+    fuelConsumptionComb_L100km: 15,
+    CO2Emissions_gKm: 30
+  },
+];
+
+const mockCurrentVehicles: Vehicle[] = [
+  {
+    id: 1,
+    make: "Toyota",
+    model: "Camry",
+    modelYear: "2015",
+    fuelType: "Gasoline",
+    transmission: "Automatic",
+    cylinders: 4,
+    engineSize_L: 2.2,
+    vehicleClass: "Sedan",
+    fuelConsumptionCity_L100km: 11,
+    fuelConsumptionHwy_L100km: 17,
+    fuelConsumptionComb_L100km: 23,
+    CO2Emissions_gKm: 54
+  },
+  {
+    id: 2,
+    make: "Honda",
+    model: "Jazz",
+    modelYear: "2019",
+    fuelType: "Gasoline",
+    transmission: "Manual",
+    cylinders: 4,
+    engineSize_L: 1.0,
+    vehicleClass: "Hatchback",
+    fuelConsumptionCity_L100km: 16,
+    fuelConsumptionHwy_L100km: 22,
+    fuelConsumptionComb_L100km: 37,
+    CO2Emissions_gKm: 42
   },
 ];
 
 describe("VehicleForm Integration", () => {
+  let addVehicle: jest.Mock;
+  let removeVehicle: jest.Mock;
+  let clearVehicles: jest.Mock;
   let setVehicleLoading: jest.Mock;
-  let onVehicleSelect: jest.Mock;
+
 
   beforeEach(() => {
-    (fetchVehicles as jest.Mock).mockResolvedValue(mockVehicles);
+    (fetchVehicles as jest.Mock).mockResolvedValue(mockFetchedVehicles);
+    
+    addVehicle = jest.fn();
+    removeVehicle = jest.fn();
+    clearVehicles = jest.fn();
     setVehicleLoading = jest.fn();
-    onVehicleSelect = jest.fn();
   });
 
   const renderForm = () =>
-    render(
-      <VehicleForm
-        onVehicleSelect={onVehicleSelect}
-        vehicleLoading={false}
-        setVehicleLoading={setVehicleLoading}
-      />
-    );
+  render(
+    <VehicleForm
+      addVehicle={addVehicle}
+      removeVehicle={removeVehicle}
+      clearVehicles={clearVehicles}
+      selectedVehicles={mockCurrentVehicles}
+      vehicleLoading={false}
+      setVehicleLoading={setVehicleLoading}
+    />
+  );
 
   it("handles search input and displays overlay", async () => {
-    const onVehicleSelect = jest.fn();
     renderForm();
 
     // Fill inputs
@@ -102,46 +143,47 @@ describe("VehicleForm Integration", () => {
     expect(screen.getByText(/Honda Civic/)).toBeInTheDocument();
   });
 
-  it("selects a vehicle and displays SelectedVehicleCard", async () => {
+  it("selects a vehicle via the overlay and closes correctly", async () => {
     renderForm();
 
+    // Open the search overlay
     fireEvent.click(screen.getByRole("button", { name: /search button/i }));
 
     await waitFor(() => screen.getByText("Select a Vehicle"));
 
-    // Select the first vehicle
+    // Select the first vehicle radio input
     const firstRadio = screen.getAllByRole("radio")[0];
     fireEvent.click(firstRadio);
 
-    // Confirm selection
+    // Click the confirm button
     const confirmButton = screen.getByRole("button", { name: /confirm vehicle/i });
     fireEvent.click(confirmButton);
 
-    // Check that SelectedVehicleCard is rendered
-    await waitFor(() => {
-      expect(screen.getByText(/Toyota Corolla \(2020\)/)).toBeInTheDocument();
-    });
+    // Overlay should close
+    await waitFor(() =>
+      expect(screen.queryByText("Select a Vehicle")).not.toBeInTheDocument()
+    );
 
-    // Ensure onVehicleSelect is called
-    expect(onVehicleSelect).toHaveBeenCalledWith(mockVehicles[0]);
+    // addVehicle should be called with first vehicle
+    expect(addVehicle).toHaveBeenCalledWith(mockFetchedVehicles[0]);
+
+    // Inputs should be cleared
+    expect(screen.getByPlaceholderText("Make")).toHaveValue("");
+    expect(screen.getByPlaceholderText("Model")).toHaveValue("");
+    expect(screen.getByPlaceholderText("Year")).toHaveValue("");
   });
 
-  it("clears selected vehicle", async () => {
+  it("opens edit vehicles overlay when Edit button is clicked", async () => {
     renderForm();
 
-    fireEvent.click(screen.getByRole("button", { name: /search button/i }));
+    // Edit button should appear because selectedVehicles exist
+    const editButton = screen.getByRole("button", { name: /edit vehicles/i });
+    fireEvent.click(editButton);
 
-    await waitFor(() => screen.getByText("Select a Vehicle"));
-
-    // Select and confirm
-    fireEvent.click(screen.getAllByRole("radio")[0]);
-    fireEvent.click(screen.getByRole("button", { name: /confirm vehicle/i }));
-
-    const clearButton = screen.getByRole("button", { name: /clear selected vehicle/i });
-    fireEvent.click(clearButton);
-
-    expect(screen.queryByText(/Toyota Corolla/)).not.toBeInTheDocument();
-    expect(onVehicleSelect).toHaveBeenCalledWith(undefined);
+    await waitFor(() => {
+      expect(screen.getByText(/Camry/)).toBeInTheDocument();
+      expect(screen.getByText(/Jazz/)).toBeInTheDocument();
+    });
   });
 
   it("closes overlay without selection", async () => {

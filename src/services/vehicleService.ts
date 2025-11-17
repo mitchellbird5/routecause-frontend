@@ -23,11 +23,11 @@ export const fetchVehicles = async (
       vehicleClass: "",
       fuelType: "",
       cylinders: 0,
-      engineSize: 0,
-      fuelConsumptionCity: 0,
-      fuelConsumptionHwy: 0,
-      fuelConsumptionComb: 0,
-      co2_emissions: 0,
+      engineSize_L: 0,
+      fuelConsumptionCity_L100km: 0,
+      fuelConsumptionHwy_L100km: 0,
+      fuelConsumptionComb_L100km: 0,
+      CO2Emissions_gKm: 0,
       rateLimit: rateLimit
     }];
   }
@@ -42,11 +42,11 @@ export const fetchVehicles = async (
       vehicleClass: "",
       fuelType: "",
       cylinders: 0,
-      engineSize: 0,
-      fuelConsumptionCity: 0,
-      fuelConsumptionHwy: 0,
-      fuelConsumptionComb: 0,
-      co2_emissions: 0,
+      engineSize_L: 0,
+      fuelConsumptionCity_L100km: 0,
+      fuelConsumptionHwy_L100km: 0,
+      fuelConsumptionComb_L100km: 0,
+      CO2Emissions_gKm: 0,
     }];
   }
 

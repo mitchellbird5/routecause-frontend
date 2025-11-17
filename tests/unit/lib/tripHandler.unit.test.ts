@@ -134,11 +134,11 @@ describe("tripHandlers", () => {
         vehicleClass: "Compact",
         fuelType: "Petrol",
         cylinders: 4,
-        engineSize: 1.8,
-        fuelConsumptionCity: 8,
-        fuelConsumptionHwy: 6,
-        fuelConsumptionComb: 7,
-        co2_emissions: 150,
+        engineSize_L: 1.8,
+        fuelConsumptionCity_L100km: 8,
+        fuelConsumptionHwy_L100km: 6,
+        fuelConsumptionComb_L100km: 7,
+        CO2Emissions_gKm: 150,
       };
 
       await invoker(stops, vehicle);
@@ -168,11 +168,11 @@ describe("tripHandlers", () => {
         vehicleClass: "Compact",
         fuelType: "Petrol",
         cylinders: 4,
-        engineSize: 2.0,
-        fuelConsumptionCity: 7,
-        fuelConsumptionHwy: 5,
-        fuelConsumptionComb: 6,
-        co2_emissions: 140,
+        engineSize_L: 2.0,
+        fuelConsumptionCity_L100km: 7,
+        fuelConsumptionHwy_L100km: 5,
+        fuelConsumptionComb_L100km: 6,
+        CO2Emissions_gKm: 140,
       };
 
       await expect(invoker(stops, vehicle)).rejects.toThrow("fail");

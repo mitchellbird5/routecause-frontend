@@ -17,9 +17,9 @@ export function useResults(
     vehicleClass: v.vehicleClass,
     fuelType: v.fuelType,
     cylinders: v.cylinders,
-    engineSize: v.engineSize,
-    co2_kg: v.co2_emissions * tripResult?.distance_km,
-    fuelUsedL: v.fuelConsumptionComb * tripResult.distance_km,
-    fuelCost: v.fuelConsumptionComb * tripResult.distance_km * fuelCost
+    engineSize_L: v.engineSize_L,
+    co2_kg: v.CO2Emissions_gKm * tripResult?.distance_km / 1000,
+    fuelUsedL: v.fuelConsumptionComb_L100km * tripResult.distance_km / 100,
+    fuelCost: v.fuelConsumptionComb_L100km * tripResult.distance_km * fuelCost / 100
   }));
 };

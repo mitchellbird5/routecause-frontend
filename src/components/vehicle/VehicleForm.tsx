@@ -70,11 +70,6 @@ function VehicleForm({
     }
   };
 
-  const handleSelectVehicle = (vehicle: Vehicle) => {
-    addVehicle(vehicle);
-    setShowSearchResults(false);
-  };
-
   const clearInput = (key: string) => {
     if (key === 'make') {
       setMake("");
@@ -87,7 +82,15 @@ function VehicleForm({
     }
   }
 
-  const editFlag = selectedVehicles.length>=1;
+  const handleSelectVehicle = (vehicle: Vehicle) => {
+    addVehicle(vehicle);
+    setShowSearchResults(false);
+    clearInput("make");
+    clearInput("model");
+    clearInput("year");
+  };
+
+  const vehiclesFlag = selectedVehicles.length>=1;
 
   return (
     <div className="vehicle-form-section relative">
@@ -102,26 +105,24 @@ function VehicleForm({
       />
 
       <div className = "vehicle-input-buttons"> 
-        <div>
-          <button 
-            className="vehicle-search-button button" 
-            onClick={searchVehicles}
-            aria-label="Search button"
-          >
-            <Search size={20} className="lucide-icon" />
-          </button>
-        </div>
-        {editFlag && 
-          <div>
+        <button 
+          className="vehicle-search-button button" 
+          onClick={searchVehicles}
+          aria-label="Search button"
+        >
+          <Search size={20} className="lucide-icon" />
+        </button>
+        {vehiclesFlag && (
+          <>
             <button 
-              className="vehicle-search-button button" 
+              className="vehicle-search-button button"
               onClick={() => setEditVehicles(true)}
-              aria-label="Search button"
+              aria-label="Edit vehicles"
             >
               <Pencil size={20} className="lucide-icon" />
             </button>
-          </div>
-        }
+          </>
+        )}
       </div>
 
       {showSearchResults && (

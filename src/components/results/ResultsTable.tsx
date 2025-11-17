@@ -34,7 +34,10 @@ export default function ResultsTable({
       <h2 className="results-title">Trip Results</h2>
 
       {/* Existing table */}
-      <table className="results-table">
+      <table 
+        className="results-table"
+        aria-label="Trip Results"
+      >
         <thead>
           <tr>
             <th>Distance (km)</th>
@@ -55,7 +58,10 @@ export default function ResultsTable({
       <div className="vehicle-results-section">
         <h3 className="results-title">Vehicle Calculations</h3>
 
-        <table className="results-table">
+        <table 
+          className="results-table"
+          aria-label="Vehicle Calculations"
+        >
           <thead>
             <tr>
               <th>ID</th>

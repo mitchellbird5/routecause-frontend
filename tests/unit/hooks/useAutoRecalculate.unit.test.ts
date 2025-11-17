@@ -6,7 +6,6 @@ import { Vehicle } from "@/types/vehicle.types";
 
 describe("useAutoRecalculate", () => {
   let stops: Stops;
-  let selectedVehicle: Vehicle;
   let setShouldRecalculate: jest.Mock;
   let setRouteValid: jest.Mock;
   let setTripLoading: jest.Mock;
@@ -17,21 +16,6 @@ describe("useAutoRecalculate", () => {
       { address: "Stop 1", coords: { latitude: 1, longitude: 1 } },
       { address: "Stop 2", coords: { latitude: 2, longitude: 2 } },
     ];
-    selectedVehicle = { 
-      id: 1, 
-      make: "Toyota",
-      model: "Camry", 
-      modelYear: "2015",
-      transmission: "Automatic",
-      vehicleClass: "Sedan",
-      fuelType: "Petrol",
-      cylinders: 4,
-      engineSize: 1.5,
-      fuelConsumptionCity: 10,
-      fuelConsumptionComb: 20,
-      fuelConsumptionHwy: 30,
-      co2_emissions: 50
-    };
     setShouldRecalculate = jest.fn();
     setRouteValid = jest.fn();
     setTripLoading = jest.fn();
@@ -44,7 +28,6 @@ describe("useAutoRecalculate", () => {
         shouldRecalculate: false,
         setShouldRecalculate,
         stops,
-        selectedVehicle,
         setRouteValid,
         setTripLoading,
         planTrip,
@@ -57,31 +40,12 @@ describe("useAutoRecalculate", () => {
     expect(planTrip).not.toHaveBeenCalled();
   });
 
-  it("sets shouldRecalculate to false if no vehicle is selected", () => {
-    renderHook(() =>
-      useAutoRecalculate({
-        shouldRecalculate: true,
-        setShouldRecalculate,
-        stops,
-        selectedVehicle: undefined,
-        setRouteValid,
-        setTripLoading,
-        planTrip,
-      })
-    );
-
-    expect(setShouldRecalculate).toHaveBeenCalledWith(false);
-    expect(setRouteValid).not.toHaveBeenCalled();
-    expect(planTrip).not.toHaveBeenCalled();
-  });
-
   it("sets shouldRecalculate to false if there are less than 2 stops", () => {
     renderHook(() =>
       useAutoRecalculate({
         shouldRecalculate: true,
         setShouldRecalculate,
         stops: [{ address: "Only Stop", coords: { latitude: 1, longitude: 1 } }],
-        selectedVehicle,
         setRouteValid,
         setTripLoading,
         planTrip,
@@ -103,7 +67,6 @@ describe("useAutoRecalculate", () => {
         shouldRecalculate: true,
         setShouldRecalculate,
         stops: invalidStops,
-        selectedVehicle,
         setRouteValid,
         setTripLoading,
         planTrip,
@@ -122,7 +85,6 @@ describe("useAutoRecalculate", () => {
         shouldRecalculate: true,
         setShouldRecalculate,
         stops,
-        selectedVehicle,
         setRouteValid,
         setTripLoading,
         planTrip,
@@ -131,7 +93,7 @@ describe("useAutoRecalculate", () => {
 
     expect(setRouteValid).toHaveBeenCalledWith(true);
     expect(setTripLoading).toHaveBeenCalledWith(true);
-    expect(planTrip).toHaveBeenCalledWith(stops, selectedVehicle);
+    expect(planTrip).toHaveBeenCalledWith(stops);
     expect(setShouldRecalculate).toHaveBeenCalledWith(false);
   });
 });

@@ -65,7 +65,7 @@ export function SelectedVehiclesOverlay({
                   <p>Fuel: {v.fuelType}</p>
                   <p>Transmission: {v.transmission}</p>
                   <p>Cylinders: {v.cylinders}</p>
-                  <p>Engine Size: {v.engineSize}</p>
+                  <p>Engine Size: {v.engineSize_L}</p>
                 </div>
 
                 <button

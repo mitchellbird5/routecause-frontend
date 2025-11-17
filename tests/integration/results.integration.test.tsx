@@ -1,36 +1,26 @@
-// __tests__/ResultsSection.integration.test.tsx
+// __tests__/ResultsPanel.integration.test.tsx
 import React from "react";
-import { render, screen, waitFor, fireEvent } from "@testing-library/react";
-import ResultsSection from "@/components/panels/ResultsPanel";
+import { render, screen, waitFor, fireEvent, within } from "@testing-library/react";
+import ResultsPanel from "@/components/panels/ResultsPanel";
 import { TripResult } from "@/types/trip.types";
+import { Result } from "@/types/result.type";
 
-// Mock EmissionsComparison
-jest.mock("@/components/results/EmissionsComparison", () => {
-  return ({ emissions, filter, onLoaded }: any) => {
-    onLoaded?.(); // Call onLoaded immediately for testing
-    return (
-      <div data-testid={`emissions-${filter}`}>
-        {filter} - {emissions.toFixed(2)}
-        <button onClick={() => onLoaded?.()}>Reload</button>
-      </div>
-    );
-  };
-});
+// Mock API call only
+jest.mock("@/services/emissionsService", () => ({
+  fetchEmissionsComparison: jest.fn(async (column: string, filter: string, values: number[]) => {
+    return values.map((v, i) => ({
+      label: `${filter}-Card${i + 1}`,
+      emission_equivalent_value: [v],
+      emission_equivalent_unit: "kg",
+      equivalent_description: `Desc ${v}`,
+      source: `Source ${v}`
+    }));
+  }),
+}));
 
-// Mock ResultsTable
-jest.mock("@/components/results/ResultsTable", () => {
-  return ({ tripResult, loading, onLoaded }: any) => {
-    if (!loading && tripResult) onLoaded?.();
-    return (
-      <div data-testid="results-table">
-        {loading ? "Loading..." : `Distance: ${tripResult?.distance_km}`}
-      </div>
-    );
-  };
-});
-
-describe("ResultsSection Integration", () => {
+describe("ResultsPanel Integration", () => {
   let tripResult: TripResult;
+  let results: Result[];
   let emissionsLoaded: Record<string, boolean>;
   let setEmissionsLoaded: jest.Mock;
   let resultsRef: React.RefObject<HTMLDivElement | null>;
@@ -40,9 +30,38 @@ describe("ResultsSection Integration", () => {
       distance_km: 123.45,
       hours: 2,
       minutes: 30,
-      fuel_used_l: 10,
-      co2_kg: 50,
     } as TripResult;
+
+    results = [
+      {
+        id: 1,
+        make: "Toyota",
+        model: "Camry",
+        modelYear: "2015",
+        transmission: "Automatic",
+        vehicleClass: "Sedan",
+        fuelType: "Petrol",
+        cylinders: 4,
+        engineSize_L: 1.5,
+        co2_kg: 50,
+        fuelUsedL: 10,
+        fuelCost: 100
+      },
+      {
+        id: 2,
+        make: "Honda",
+        model: "Civic",
+        modelYear: "2018",
+        transmission: "Manual",
+        vehicleClass: "Hatchback",
+        fuelType: "Hybrid",
+        cylinders: 4,
+        engineSize_L: 2.0,
+        co2_kg: 30,
+        fuelUsedL: 8,
+        fuelCost: 80
+      }
+    ] as Result[]
 
     emissionsLoaded = { Food: false, Travel: false, Appliance: false };
     setEmissionsLoaded = jest.fn((val) => (emissionsLoaded = val));
@@ -50,98 +69,111 @@ describe("ResultsSection Integration", () => {
     resultsRef = React.createRef<HTMLDivElement | null>();
   });
 
-  it("renders ResultsTable with trip data and fires onLoaded", async () => {
+  it("renders ResultsTable and vehicle data", async () => {
     render(
-      <ResultsSection
-        tripResult={tripResult}
-        loading={false}
-        setEmissionsLoaded={setEmissionsLoaded}
-        resultsRef={resultsRef}
+      <ResultsPanel 
+        tripResult={tripResult} 
+        results={results} 
+        loading={false} 
+        setEmissionsLoaded={setEmissionsLoaded} 
+        resultsRef={resultsRef} 
       />
     );
 
-    expect(screen.getByTestId("results-table")).toHaveTextContent("Distance: 123.45");
+    // Trip results table
+    const tripTable = screen.getByRole("table", { name: /Trip Results/i });
+    const tripWithin = within(tripTable);
+
+    expect(await tripWithin.findByText("123.45")).toBeInTheDocument();
+    expect(tripWithin.getByText("2")).toBeInTheDocument(); // Hours
+    expect(tripWithin.getByText("30")).toBeInTheDocument(); // Minutes
+
+    // Vehicle table
+    const vehicleTable = screen.getByRole("table", { name: /Vehicle Calculations/i });
+    const vehicleWithin = within(vehicleTable);
+
+    expect(vehicleWithin.getByText("Toyota Camry (2015)")).toBeInTheDocument();
+    expect(vehicleWithin.getByText("Honda Civic (2018)")).toBeInTheDocument();
   });
+
 
   it("renders loading states for table and emissions", () => {
     render(
-      <ResultsSection
+      <ResultsPanel
         tripResult={null}
+        results={results}
         loading={true}
         setEmissionsLoaded={setEmissionsLoaded}
         resultsRef={resultsRef}
       />
     );
 
-    expect(screen.getByText("Loading...")).toBeInTheDocument();
+    const tripTable = screen.getByLabelText("Trip Results");
+    const tripWithin = within(tripTable);
+
+    const loadingCells = tripWithin.getAllByText("-");
+    expect(loadingCells.length).toBe(3); // Distance, Hours, Minutes
+
+    // Spinner
     expect(screen.getByLabelText("Results Section Spinner")).toBeInTheDocument();
   });
 
-  it("renders emissions cards and calls onLoaded for each category", async () => {
+  it("renders emissions cards and calls setEmissionsLoaded", async () => {
     render(
-      <ResultsSection
-        tripResult={tripResult}
-        loading={false}
-        setEmissionsLoaded={setEmissionsLoaded}
-        resultsRef={resultsRef}
+      <ResultsPanel 
+        tripResult={tripResult} 
+        results={results} 
+        loading={false} 
+        setEmissionsLoaded={setEmissionsLoaded} 
+        resultsRef={resultsRef} 
       />
     );
 
-    const categories = [
-      "Food", 
-      "Travel", 
-      // "Appliance"
-    ];
+    const categories = ["Food", "Travel"];
     for (const cat of categories) {
-      const card = await screen.findByTestId(`emissions-${cat}`);
-      expect(card).toHaveTextContent(`${cat} - 50.00`);
+      const card = await screen.findByTestId(`emissions-card-${cat}-Card1`);
+      expect(card).toBeInTheDocument();
     }
 
-    expect(setEmissionsLoaded).toHaveBeenCalledTimes(categories.length);
-  });
-
-  it("updates emissionsLoaded state correctly on each card render", async () => {
-    render(
-      <ResultsSection
-        tripResult={tripResult}
-        loading={false}
-        setEmissionsLoaded={setEmissionsLoaded}
-        resultsRef={resultsRef}
-      />
-    );
-
     await waitFor(() => {
-      const calls = setEmissionsLoaded.mock.calls;
-      expect(calls[0][0](emissionsLoaded)).toEqual({ ...emissionsLoaded, Food: true });
-      expect(calls[1][0](emissionsLoaded)).toEqual({ ...emissionsLoaded, Travel: true });
-      // expect(calls[2][0](emissionsLoaded)).toEqual({ ...emissionsLoaded, Appliance: true });
+      expect(setEmissionsLoaded).toHaveBeenCalledWith(expect.any(Function));
+      expect(setEmissionsLoaded).toHaveBeenCalledTimes(categories.length);
     });
   });
 
-  it("handles clicking on emissions card to trigger onLoaded again", async () => {
+  it("opens popup on card click and closes it", async () => {
     render(
-      <ResultsSection
-        tripResult={tripResult}
-        loading={false}
-        setEmissionsLoaded={setEmissionsLoaded}
-        resultsRef={resultsRef}
+      <ResultsPanel 
+        tripResult={tripResult} 
+        results={results} 
+        loading={false} 
+        setEmissionsLoaded={setEmissionsLoaded} 
+        resultsRef={resultsRef} 
       />
     );
 
-    const foodCard = screen.getByTestId("emissions-Food");
-    const button = foodCard.querySelector("button")!;
-    fireEvent.click(button);
+    const card = await screen.findByTestId("emissions-card-Food-Card1");
+    fireEvent.click(card);
 
-    expect(setEmissionsLoaded).toHaveBeenCalled();
+    // Popup description
+    expect(await screen.findByText("Desc 50")).toBeInTheDocument();
+
+    const closeBtn = screen.getByRole("button", { name: /✕/ });
+    fireEvent.click(closeBtn);
+
+    await waitFor(() => {
+      expect(screen.queryByText("Desc 50")).not.toBeInTheDocument();
+    });
   });
 
-  it("properly attaches ref to the results container", () => {
+  it("properly attaches resultsRef", () => {
     render(
-      <ResultsSection
-        tripResult={tripResult}
-        loading={false}
-        setEmissionsLoaded={setEmissionsLoaded}
-        resultsRef={resultsRef}
+      <ResultsPanel 
+        tripResult={tripResult} 
+        results={results} 
+        loading={false} 
+        setEmissionsLoaded={setEmissionsLoaded} 
+        resultsRef={resultsRef} 
       />
     );
 

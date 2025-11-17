@@ -1,125 +1,241 @@
-import { render, screen, fireEvent, act, waitFor } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor, act } from "@testing-library/react";
 import EmissionsComparison from "@/components/results/EmissionsComparison";
 
-// Mock fetchEmissionsComparison to return test data
 jest.mock("@/services/emissionsService", () => ({
-  fetchEmissionsComparison: jest.fn(() => Promise.resolve([
-    { label: "Car", emission_equivalent_value: 10, emission_equivalent_unit: "kg", equivalent_description: "Car description", source: "EPA" },
-    { label: "Bike", emission_equivalent_value: 1, emission_equivalent_unit: "kg", equivalent_description: "Bike description", source: "EPA" },
-  ])),
+  fetchEmissionsComparison: jest.fn(),
 }));
 
-// Mock icons so they don't render actual SVGs
 jest.mock("@/styles/emissions_icons", () => ({
-  emissionsIcons: { Car: () => <div data-testid="icon-car" />, Bike: () => <div data-testid="icon-bike" />, default: () => <div /> },
+  emissionsIcons: {
+    Car: () => <div data-testid="icon-car" />,
+    Bike: () => <div data-testid="icon-bike" />,
+    default: () => <div data-testid="icon-default" />,
+  },
 }));
 
-// Mock lucide-react
 jest.mock("lucide-react", () => ({
   ChevronLeft: () => <div data-testid="chevron-left" />,
   ChevronRight: () => <div data-testid="chevron-right" />,
 }));
 
-const flushPromises = async () => {
-  await act(async () => {
-    await new Promise((resolve) => setTimeout(resolve, 0));
-  });
-};
+const mockResults = [
+  { id: 1, co2_kg: 10 } as any,
+  { id: 2, co2_kg: 20 } as any,
+];
+
+const mockFetchData = [
+  {
+    label: "Car",
+    emission_equivalent_value: [10, 20],
+    emission_equivalent_unit: "kg",
+    equivalent_description: "Car description",
+    source: "EPA",
+  },
+  {
+    label: "Bike",
+    emission_equivalent_value: [1, 2],
+    emission_equivalent_unit: "kg",
+    equivalent_description: "Bike description",
+    source: "EPA",
+  },
+];
+
+const flushAsync = () => act(() => Promise.resolve());
 
 describe("EmissionsComparison", () => {
-  const mockOnLoaded = jest.fn();
+  const { fetchEmissionsComparison } = jest.requireMock("@/services/emissionsService");
 
   beforeEach(() => {
-    jest.resetModules();
+    jest.clearAllMocks();
   });
 
-  it("renders nothing if data is empty", async () => {
-    const { fetchEmissionsComparison } = await import("@/services/emissionsService");
-    (fetchEmissionsComparison as jest.Mock).mockResolvedValueOnce([]);
-    
+  // -------------------------------------------------------------
+  // 1. Empty / Null Data Case
+  // -------------------------------------------------------------
+
+  it("renders nothing when API returns [] and no unexpectedError", async () => {
+    fetchEmissionsComparison.mockResolvedValueOnce([]);
+
     const { container } = render(
-      <EmissionsComparison emissions={0} column="category" filter="Food" />
-    );
-    expect(container.firstChild).toBeNull();
-  });
-
-  it("fires onLoaded once after all cards rendered", async () => {
-    render(
       <EmissionsComparison
-        emissions={50}
+        results={mockResults}
         column="category"
         filter="Food"
-        onLoaded={mockOnLoaded}
       />
     );
 
-    // Ensure useEffect and fetch resolve
-    await flushPromises();
+    await flushAsync();
 
-    // Wait for DOM updates explicitly (this allows React to commit after state updates)
-    await waitFor(() => {
-      expect(screen.getByTestId("emissions-card-Car")).toBeInTheDocument();
-      expect(screen.getByTestId("emissions-card-Bike")).toBeInTheDocument();
-    });
+    expect(container.firstChild).toBeNull();
+  });
 
-    // Finally, ensure onLoaded fired once
+  // -------------------------------------------------------------
+  // 2. Unexpected error case
+  // -------------------------------------------------------------
+
+  it("renders UnexpectedErrorWarning when API returns sentinel error row", async () => {
+    fetchEmissionsComparison.mockResolvedValueOnce([
+      { label: "", emission_equivalent_value: [], emission_equivalent_unit: "", equivalent_description: "", source: "" },
+    ]);
+
+    render(
+      <EmissionsComparison
+        results={mockResults}
+        column="category"
+        filter="Food"
+      />
+    );
+
+    await flushAsync();
+
+    expect(
+      await screen.findByRole("heading", { name: /unexpected error/i })
+    ).toBeInTheDocument();
+  });
+
+  // -------------------------------------------------------------
+  // 3. Loads and displays cards
+  // -------------------------------------------------------------
+
+  it("renders all cards returned by API", async () => {
+    fetchEmissionsComparison.mockResolvedValueOnce(mockFetchData);
+
+    render(
+      <EmissionsComparison
+        results={mockResults}
+        column="category"
+        filter="Food"
+      />
+    );
+
+    await flushAsync();
+
+    expect(await screen.findByTestId("emissions-card-Car")).toBeInTheDocument();
+    expect(screen.getByTestId("emissions-card-Bike")).toBeInTheDocument();
+  });
+
+  // -------------------------------------------------------------
+  // 4. onLoaded fires once after all cards render
+  // -------------------------------------------------------------
+
+  it("fires onLoaded once when all cards have reported rendering", async () => {
+    fetchEmissionsComparison.mockResolvedValueOnce(mockFetchData);
+
+    const onLoaded = jest.fn();
+
+    render(
+      <EmissionsComparison
+        results={mockResults}
+        column="category"
+        filter="Food"
+        onLoaded={onLoaded}
+      />
+    );
+
+    await flushAsync();
+
     await waitFor(() => {
-      expect(mockOnLoaded).toHaveBeenCalledTimes(1);
+      expect(onLoaded).toHaveBeenCalledTimes(1);
     });
   });
 
-  it("clicking a card opens popup and closes correctly", async () => {
-    await act(async () => {
-      render(
-        <EmissionsComparison emissions={50} column="category" filter="Food" />
-      );
-    });
+  // -------------------------------------------------------------
+  // 5. Clicking a card opens and closes the popup
+  // -------------------------------------------------------------
 
-    const card = screen.getByText("Car").closest("div")!;
-    fireEvent.click(card);
+  it("opens popup on card click and closes on dismiss", async () => {
+    fetchEmissionsComparison.mockResolvedValueOnce(mockFetchData);
 
-    expect(screen.getByText("Car description")).toBeInTheDocument();
-    expect(screen.getByText((_, el) => el?.textContent?.trim() === "Source: EPA"));
+    render(
+      <EmissionsComparison
+        results={mockResults}
+        column="category"
+        filter="Food"
+      />
+    );
 
+    await flushAsync();
 
-    const closeButton = screen.getByRole("button", { name: /✕/ });
-    fireEvent.click(closeButton);
+    fireEvent.click(screen.getByTestId("emissions-card-Car"));
+
+    expect(await screen.findByText("Car description")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "✕" }));
 
     expect(screen.queryByText("Car description")).not.toBeInTheDocument();
   });
 
-  it("scroll buttons call scrollByCards", async () => {
-    await act(async () => {
-      render(
-        <EmissionsComparison emissions={50} column="category" filter="Food" />
-      );
-    });
+  // -------------------------------------------------------------
+  // 6. Scroll button logic calls scrollBy on container
+  // -------------------------------------------------------------
 
-    const scrollContainer = document.querySelector(".emissions-scroll-bar")!;
-    scrollContainer.scrollBy = jest.fn();
+  it("scroll buttons call scrollBy on scrollRef", async () => {
+    fetchEmissionsComparison.mockResolvedValueOnce(mockFetchData);
 
-    const leftButton = screen.getByTestId("chevron-left").closest("button")!;
-    const rightButton = screen.getByTestId("chevron-right").closest("button")!;
+    render(
+      <EmissionsComparison
+        results={mockResults}
+        column="category"
+        filter="Food"
+      />
+    );
 
-    fireEvent.click(leftButton);
-    expect(scrollContainer.scrollBy).toHaveBeenCalled();
+    await flushAsync();
 
-    fireEvent.click(rightButton);
-    expect(scrollContainer.scrollBy).toHaveBeenCalledTimes(2);
+    const scrollDiv = document.querySelector(".emissions-scroll-bar");
+    scrollDiv!.scrollBy = jest.fn();
+
+    fireEvent.click(screen.getByTestId("chevron-left").closest("button")!);
+    expect(scrollDiv!.scrollBy).toHaveBeenCalled();
+
+    fireEvent.click(screen.getByTestId("chevron-right").closest("button")!);
+    expect(scrollDiv!.scrollBy).toHaveBeenCalledTimes(2);
   });
 
-  it("hover sets and removes data-hovered attribute", async () => {
-    await act(async () => {
-      render(
-        <EmissionsComparison emissions={50} column="category" filter="Food" />
-      );
-    });
+  // -------------------------------------------------------------
+  // 7. Hover adds and removes data-hovered
+  // -------------------------------------------------------------
 
-    const wrapper = document.querySelector(".emissions-scroll-wrapper") as HTMLElement;
+  it("hover sets and removes data-hovered attribute", async () => {
+    fetchEmissionsComparison.mockResolvedValueOnce(mockFetchData);
+
+    render(
+      <EmissionsComparison
+        results={mockResults}
+        column="category"
+        filter="Food"
+      />
+    );
+
+    await flushAsync();
+
+    const wrapper = document.querySelector(".emissions-scroll-wrapper")! as HTMLElement;
+
     fireEvent.mouseEnter(wrapper);
     expect(wrapper.dataset.hovered).toBe("true");
 
     fireEvent.mouseLeave(wrapper);
     expect(wrapper.dataset.hovered).toBeUndefined();
+  });
+
+  // -------------------------------------------------------------
+  // 8. Icons are selected correctly based on label
+  // -------------------------------------------------------------
+
+  it("uses correct icon for each card", async () => {
+    fetchEmissionsComparison.mockResolvedValueOnce(mockFetchData);
+
+    render(
+      <EmissionsComparison
+        results={mockResults}
+        column="category"
+        filter="Food"
+      />
+    );
+
+    await flushAsync();
+
+    expect(screen.getByTestId("icon-car")).toBeInTheDocument();
+    expect(screen.getByTestId("icon-bike")).toBeInTheDocument();
   });
 });

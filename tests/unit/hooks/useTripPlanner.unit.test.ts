@@ -22,22 +22,6 @@ jest.mock("@/hooks/useApiRateLimit", () => ({
 }));
 
 describe("useTripPlanner", () => {
-  const mockVehicle: Vehicle = {
-    id: 1,
-    make: "Toyota",
-    model: "Corolla",
-    modelYear: "2020",
-    fuelType: "Gasoline",
-    transmission: "Automatic",
-    cylinders: 4,
-    engineSize: 1.8,
-    vehicleClass: "Sedan",
-    fuelConsumptionCity: 20,
-    fuelConsumptionHwy: 30,
-    fuelConsumptionComb: 25,
-    co2_emissions: 40
-  };
-
   const mockStops: Stops = [
     { address: "A", coords: {latitude:1, longitude:1} },
     { address: "B", coords: {latitude:2, longitude:2} },
@@ -68,18 +52,14 @@ describe("useTripPlanner", () => {
     const { result } = renderHook(() => useTripPlanner());
 
     await act(async () => {
-      await result.current.planTrip(mockStops, mockVehicle);
+      await result.current.planTrip(mockStops);
     });
 
     expect(fetchTripResults).toHaveBeenCalledWith(
       [
         { latitude: 1, longitude: 1 }, 
         { latitude: 2, longitude: 2 }
-      ],
-      "Toyota",
-      "Corolla",
-      "2020",
-      1
+      ]
     );
     expect(result.current.tripResult).toEqual(mockResult);
     expect(result.current.tripVersion).toBe(1);
@@ -100,12 +80,12 @@ describe("useTripPlanner", () => {
     const { result } = renderHook(() => useTripPlanner());
 
     await act(async () => {
-      await result.current.planTrip(mockStops, mockVehicle);
+      await result.current.planTrip(mockStops);
     });
     expect(result.current.tripVersion).toBe(1);
 
     await act(async () => {
-      await result.current.planTrip(mockStops, mockVehicle);
+      await result.current.planTrip(mockStops);
     });
     expect(result.current.tripVersion).toBe(2);
   });
@@ -119,7 +99,7 @@ describe("useTripPlanner", () => {
 
     // Start planTrip
     act(() => {
-      result.current.planTrip(mockStops, mockVehicle);
+      result.current.planTrip(mockStops);
     });
 
     expect(result.current.tripLoading).toBe(true);
@@ -129,8 +109,6 @@ describe("useTripPlanner", () => {
       resolveFetch!({ 
         hours: 1, 
         minutes: 40, 
-        fuel_used_l: 10, 
-        co2_kg: 25,
         distance_km: 100,
         route: [] 
       });
@@ -145,8 +123,6 @@ describe("useTripPlanner", () => {
       distance_km: 100, 
       hours: 1, 
       minutes: 40, 
-      fuel_used_l: 10, 
-      co2_kg: 25, 
       route: [{ latitude: 1, longitude: 1 }], 
     } as TripResult;
     (fetchTripResults as jest.Mock).mockResolvedValue(mockResult);
@@ -154,7 +130,7 @@ describe("useTripPlanner", () => {
     const { result } = renderHook(() => useTripPlanner());
 
     await act(async () => {
-      await result.current.planTrip(mockStops, mockVehicle);
+      await result.current.planTrip(mockStops);
     });
     expect(result.current.tripResult).not.toBeNull();
 
@@ -172,7 +148,7 @@ describe("useTripPlanner", () => {
     const { result } = renderHook(() => useTripPlanner());
 
     await act(async () => {
-      await result.current.planTrip(mockStops, mockVehicle);
+      await result.current.planTrip(mockStops);
     });
 
     expect(result.current.tripResult).toBeNull();
@@ -195,24 +171,8 @@ describe("useTripPlanner", () => {
       { address: "B", coords: {latitude:2, longitude:2} },
     ]
 
-    const vehicle: Vehicle = { 
-      id: 1, 
-      make: "Toyota", 
-      model: "Corolla", 
-      modelYear: "2020", 
-      fuelType: "Gasoline", 
-      transmission: "Automatic", 
-      cylinders: 4, 
-      engineSize: 1.8, 
-      vehicleClass: "Sedan", 
-      fuelConsumptionCity: 20, 
-      fuelConsumptionHwy: 30, 
-      fuelConsumptionComb: 25, 
-      co2_emissions: 40 
-    };
-
     act(() => {
-      result.current.planTrip(stops, vehicle);
+      result.current.planTrip(stops);
     });
 
     jest.advanceTimersByTime(800);
@@ -252,7 +212,7 @@ describe("useTripPlanner", () => {
     const { result } = renderHook(() => useTripPlanner());
 
     await act(async () => {
-      await result.current.planTrip(mockStops, mockVehicle);
+      await result.current.planTrip(mockStops);
     });
 
     expect(result.current.unexpectedError).toBe(true);
@@ -266,7 +226,7 @@ describe("useTripPlanner", () => {
     const { result } = renderHook(() => useTripPlanner());
 
     await act(async () => {
-      await result.current.planTrip(mockStops, mockVehicle);
+      await result.current.planTrip(mockStops);
     });
 
     expect(result.current.unexpectedError).toBe(true);
@@ -288,7 +248,7 @@ describe("useTripPlanner", () => {
     const { result } = renderHook(() => useTripPlanner());
 
     await act(async () => {
-      await result.current.planTrip(mockStops, mockVehicle);
+      await result.current.planTrip(mockStops);
     });
     expect(result.current.unexpectedError).toBe(true);
 
@@ -305,7 +265,7 @@ describe("useTripPlanner", () => {
     (fetchTripResults as jest.Mock).mockResolvedValueOnce(validResult);
 
     await act(async () => {
-      await result.current.planTrip(mockStops, mockVehicle);
+      await result.current.planTrip(mockStops);
     });
 
     expect(result.current.unexpectedError).toBe(false);

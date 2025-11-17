@@ -9,11 +9,11 @@ export interface Vehicle {
   vehicleClass: string,
   fuelType: string;
   cylinders: number;
-  engineSize: number;
-  fuelConsumptionCity: number;
-  fuelConsumptionHwy: number;
-  fuelConsumptionComb: number;
-  co2_emissions: number;
+  engineSize_L: number;
+  fuelConsumptionCity_L100km: number;
+  fuelConsumptionHwy_L100km: number;
+  fuelConsumptionComb_L100km: number;
+  CO2Emissions_gKm: number;
   rateLimit?: ApiRateLimit
 }
 
