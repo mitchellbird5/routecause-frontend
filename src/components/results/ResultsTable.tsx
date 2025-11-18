@@ -1,19 +1,20 @@
 "use client";
 
+import { useEffect, useRef } from "react";
+import { Result } from "@/types/result.type";
 import { TripResult } from "@/types/trip.types";
-import { useEffect, useRef, useMemo } from "react";
 
 export interface ResultsTableProps {
-  tripResult: TripResult | null;
-  fuelCost?: number;
+  trip: TripResult| null;
+  results: Result[];
   currency?: string;
   loading?: boolean;
   onLoaded?: () => void; // new prop
 }
 
 export default function ResultsTable({ 
-  tripResult, 
-  fuelCost, 
+  trip,
+  results,
   currency,
   loading = false, 
   onLoaded 
@@ -22,43 +23,70 @@ export default function ResultsTable({
 
   // Trigger onLoaded once data is actually populated
   useEffect(() => {
-    if (!hasReportedLoaded.current && !loading && tripResult) {
+    if (!hasReportedLoaded.current && !loading && results) {
       onLoaded?.();
       hasReportedLoaded.current = true;
     }
-  }, [tripResult, loading, onLoaded]);
-
-  const tripCost = useMemo(() => {
-    if (!tripResult || !fuelCost) return null;
-    return tripResult.fuel_used_l * fuelCost;
-  }, [tripResult, fuelCost]);
-
+  }, [results, loading, onLoaded]);
 
   return (
     <div className="results-section">
       <h2 className="results-title">Trip Results</h2>
-      <table className="results-table">
+
+      {/* Existing table */}
+      <table 
+        className="results-table"
+        aria-label="Trip Results"
+      >
         <thead>
           <tr>
             <th>Distance (km)</th>
             <th>Hours</th>
             <th>Minutes</th>
-            <th>Fuel Used (L)</th>
-            <th>CO₂ Emissions (kg)</th>
-            <th>Trip Cost ({currency})</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td>{loading ? "-" : tripResult?.distance_km?.toFixed(2) ?? "-"}</td>
-            <td>{loading ? "-" : tripResult?.hours ?? "-"}</td>
-            <td>{loading ? "-" : tripResult?.minutes ?? "-"}</td>
-            <td>{loading ? "-" : tripResult?.fuel_used_l?.toFixed(2) ?? "-"}</td>
-            <td>{loading ? "-" : tripResult?.co2_kg?.toFixed(2) ?? "-"}</td>
-            <td>{loading ? "-" : tripCost !== null? `${currency}${tripCost.toFixed(2)}` : "-"}</td>
+            <td>{loading ? "-" : trip?.distance_km?.toFixed(2) ?? "-"}</td>
+            <td>{loading ? "-" : trip?.hours ?? "-"}</td>
+            <td>{loading ? "-" : trip?.minutes ?? "-"}</td>
           </tr>
         </tbody>
       </table>
+
+
+      <div className="vehicle-results-section">
+        <h3 className="results-title">Vehicle Calculations</h3>
+
+        <table 
+          className="results-table"
+          aria-label="Vehicle Calculations"
+        >
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Vehicle</th>
+              <th>Fuel Used (L)</th>
+              <th>CO₂ Emissions (kg)</th>
+              <th>Fuel Cost ({currency})</th>
+            </tr>
+          </thead>
+          <tbody>
+            {results.map((v, index) => {
+              return (
+                <tr key={v.id}>
+                  <td>{index + 1}</td>
+                  <td>{v.make} {v.model} ({v.modelYear})</td>
+                  <td>{v.fuelUsedL.toFixed(2)}</td>
+                  <td>{v.co2_kg.toFixed(2)}</td>
+                  <td>{v.fuelCost.toFixed(2)}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
     </div>
   );
 }

@@ -8,7 +8,7 @@ interface getRouteWarningProps {
 }
 
 interface getVehicleWarningProps {
-  selectedVehicle: Vehicle | undefined;
+  selectedVehicles: Vehicle[];
   stops: Stops;
 }
 
@@ -32,11 +32,11 @@ export function getRouteWarning({
 };
 
 export function getVehicleWarning({
-  selectedVehicle,
+  selectedVehicles,
   stops
 }: getVehicleWarningProps) {
   const shouldShowVehicleWarning =
-    !selectedVehicle &&
+    selectedVehicles.length==0 &&
     stops.filter((s) => s.address.trim() !== "").length > 1;
 
   return shouldShowVehicleWarning

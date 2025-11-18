@@ -13,6 +13,7 @@
 @import './options.css';
 @import './fuel.css';
 @import './currency.css';
+@import './toast_popup.css';
 
 /* GLOBAL STYLES */
 .lucide-icon {

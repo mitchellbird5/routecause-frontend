@@ -18,7 +18,6 @@ describe("VehicleSearchInputs", () => {
         setModel={setModel}
         year={year}
         setYear={setYear}
-        onSearch={onSearch}
         onClear={onClear}
       />
     );
@@ -26,15 +25,6 @@ describe("VehicleSearchInputs", () => {
   beforeEach(() => {
     make = ""; model = ""; year = "";
     jest.clearAllMocks();
-  });
-
-  it("renders all inputs and search button", () => {
-    renderForm();
-
-    expect(screen.getByPlaceholderText("Make")).toBeInTheDocument();
-    expect(screen.getByPlaceholderText("Model")).toBeInTheDocument();
-    expect(screen.getByPlaceholderText("Year")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /search button/i })).toBeInTheDocument();
   });
 
   it("calls setMake, setModel, setYear on input change", () => {
@@ -47,13 +37,6 @@ describe("VehicleSearchInputs", () => {
     expect(setMake).toHaveBeenCalledWith("Toyota");
     expect(setModel).toHaveBeenCalledWith("Corolla");
     expect(setYear).toHaveBeenCalledWith("2020");
-  });
-
-  it("calls onSearch when the search button is clicked", () => {
-    renderForm();
-
-    fireEvent.click(screen.getByRole("button", { name: /search button/i }));
-    expect(onSearch).toHaveBeenCalledTimes(1);
   });
 
   it("calls onClear with 'make', 'model', and 'year' when clear buttons clicked", () => {

@@ -3,22 +3,23 @@
 import ResultsTable from "../results/ResultsTable";
 import EmissionsComparison from "../results/EmissionsComparison";
 import { TripResult } from "../../types/trip.types";
+import { Result } from "@/types/result.type";
 
 interface ResultsPanelProps {
   tripResult: TripResult | null;
+  results: Result[];
   loading: boolean;
   setEmissionsLoaded: React.Dispatch<React.SetStateAction<Record<string, boolean>>>;
   resultsRef: React.RefObject<HTMLDivElement | null>;
-  fuelCost?: number;
   currency?: string;
 }
 
 export default function ResultsPanel({
   tripResult,
+  results,
   loading,
   setEmissionsLoaded,
   resultsRef,
-  fuelCost,
   currency,
 }: ResultsPanelProps) {
   const emissionCategories = [
@@ -32,8 +33,8 @@ export default function ResultsPanel({
   return (
     <div ref={resultsRef}>
       <ResultsTable 
-        tripResult={tripResult} 
-        fuelCost={fuelCost}
+        trip={tripResult} 
+        results={results}
         currency={currency}
         loading={loading} 
         onLoaded={() => {}} 
@@ -57,7 +58,7 @@ export default function ResultsPanel({
             {emissionCategories.map((category) => (
               <EmissionsComparison
                 key={category}
-                emissions={tripResult?.co2_kg || 0}
+                results={results}
                 column="category"
                 filter={category}
                 onLoaded={() =>

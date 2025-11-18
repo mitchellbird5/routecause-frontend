@@ -3,30 +3,27 @@
 
 import { useEffect } from "react";
 import { Stops } from "@/types/trip.types";
-import { Vehicle } from "@/types/vehicle.types";
 
 interface UseAutoRecalculateProps {
   shouldRecalculate: boolean;
   setShouldRecalculate: (v: boolean) => void;
   stops: Stops;
-  selectedVehicle?: Vehicle;
   setRouteValid: (v: boolean) => void;
   setTripLoading: (v: boolean) => void;
-  planTrip: (stops: Stops, vehicle: Vehicle) => Promise<void> | void;
+  planTrip: (stops: Stops) => Promise<void> | void;
 }
 
 export function useAutoRecalculate({
   shouldRecalculate,
   setShouldRecalculate,
   stops,
-  selectedVehicle,
   setRouteValid,
   setTripLoading,
   planTrip,
 }: UseAutoRecalculateProps) {
   useEffect(() => {
     if (!shouldRecalculate) return;
-    if (!selectedVehicle || stops.length <= 1) {
+    if (stops.length <= 1) {
       setShouldRecalculate(false);
       return;
     }
@@ -36,9 +33,9 @@ export function useAutoRecalculate({
 
     if (allValid) {
       setTripLoading(true);
-      void planTrip(stops, selectedVehicle);
+      void planTrip(stops);
     }
 
     setShouldRecalculate(false);
-  }, [shouldRecalculate, stops, selectedVehicle, planTrip, setRouteValid, setTripLoading, setShouldRecalculate]);
+  }, [shouldRecalculate, stops, planTrip, setRouteValid, setTripLoading, setShouldRecalculate]);
 }

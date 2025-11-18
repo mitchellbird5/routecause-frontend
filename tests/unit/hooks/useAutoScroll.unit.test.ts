@@ -26,7 +26,12 @@ describe("useAutoScroll", () => {
       (props) => useAutoScroll(props),
       {
         initialProps: {
-          tripResult: {},
+          tripResult: {
+            distance_km: 100,
+            hours: 2,
+            minutes: 15,
+            route: [],
+          },
           routePlotted: true,
           emissionsLoaded,
           tripVersion: 1,
@@ -67,7 +72,12 @@ describe("useAutoScroll", () => {
   it("does not call scrollToSection if routePlotted is false", () => {
     const { result } = renderHook(() =>
       useAutoScroll({
-        tripResult: {},
+        tripResult: {
+          distance_km: 100,
+          hours: 2,
+          minutes: 15,
+          route: [],
+        },
         routePlotted: false,
         emissionsLoaded: { car: true },
         tripVersion: 1,
@@ -83,7 +93,12 @@ describe("useAutoScroll", () => {
   it("does not call scrollToSection if emissions are not fully loaded", () => {
     const { result } = renderHook(() =>
       useAutoScroll({
-        tripResult: {},
+        tripResult: {
+          distance_km: 100,
+          hours: 2,
+          minutes: 15,
+          route: [],
+        },
         routePlotted: true,
         emissionsLoaded: { car: true, bike: false },
         tripVersion: 1,
@@ -99,7 +114,12 @@ describe("useAutoScroll", () => {
   it("does not call scrollToSection if autoScrollEnabled is false", () => {
     const { result } = renderHook(() =>
       useAutoScroll({
-        tripResult: {},
+        tripResult: {
+          distance_km: 100,
+          hours: 2,
+          minutes: 15,
+          route: [],
+        },
         routePlotted: true,
         emissionsLoaded: { car: true, bike: true },
         tripVersion: 1,
@@ -119,7 +139,12 @@ describe("useAutoScroll", () => {
       (props) => useAutoScroll(props),
       {
         initialProps: {
-          tripResult: {},
+          tripResult: {
+            distance_km: 100,
+            hours: 2,
+            minutes: 15,
+            route: [],
+          },
           routePlotted: true,
           emissionsLoaded,
           tripVersion: 1,

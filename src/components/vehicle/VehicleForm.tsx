@@ -1,33 +1,41 @@
 "use client";
 
 import { useState } from "react";
+import { Search, Pencil } from "lucide-react";
 import { VehicleSearchInputs } from "./VehicleSearchInputs";
-import { VehicleOverlay } from "./VehicleOverlay";
-import { SelectedVehicleCard } from "./SelectedVehicleCard";
+import { VehicleOverlay } from "./SearchVehicleOverlay";
+import { SelectedVehiclesOverlay } from "./SelectedVehiclesOverlay";
 import { fetchVehicles } from "../../services/vehicleService";
 import { Vehicle } from "../../types/vehicle.types";
 import { useApiRateLimit } from "@/hooks/useApiRateLimit";
 import { ApiRateWarning } from "@/components/warnings/ApiRateWarning";
 import { useUnexpectedError } from "@/hooks/useUnexpectedError";
 import { UnexpectedErrorWarning } from "@/components/warnings/UnexpectedError";
+import { showToast } from "../warnings/ToastPopup";
 
 interface VehicleFormProps {
-  onVehicleSelect?: (vehicle: Vehicle | undefined) => void;
+  addVehicle: (vehicle: Vehicle) => void;
+  removeVehicle: (id: number) => void;
+  clearVehicles: () => void;
+  selectedVehicles: Vehicle[];
   vehicleLoading: boolean;
   setVehicleLoading: (loading: boolean) => void;
 }
 
 function VehicleForm({ 
-  onVehicleSelect,
+  addVehicle,
+  removeVehicle,
+  clearVehicles,
   vehicleLoading,
   setVehicleLoading, 
+  selectedVehicles,
 }: VehicleFormProps) {
   const [make, setMake] = useState("");
   const [model, setModel] = useState("");
   const [year, setYear] = useState("");
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
-  const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
-  const [showModel, setShowModel] = useState(false);
+  const [showSearchResults, setShowSearchResults] = useState(false);
+  const [editVehicles, setEditVehicles] = useState(false);
 
   const {
     rateLimit: vehicleRateLimit,
@@ -43,7 +51,7 @@ function VehicleForm({
   const searchVehicles = async () => {
     try {
       setVehicleLoading(true);
-      setShowModel(true);
+      setShowSearchResults(true);
       const results = await fetchVehicles(make, model, year);
       if (results.length === 1 && results[0].rateLimit) {
         triggerVehicleRateLimit(results[0].rateLimit);
@@ -63,17 +71,6 @@ function VehicleForm({
     }
   };
 
-  const handleSelectVehicle = (vehicle: Vehicle) => {
-    setSelectedVehicle(vehicle);
-    onVehicleSelect?.(vehicle);
-    setShowModel(false);
-  };
-
-  const clearSelectedVehicle = () => {
-    setSelectedVehicle(null);
-    onVehicleSelect?.(undefined);
-  };
-
   const clearInput = (key: string) => {
     if (key === 'make') {
       setMake("");
@@ -86,6 +83,27 @@ function VehicleForm({
     }
   }
 
+  const handleSelectVehicle = (vehicle: Vehicle) => {
+    addVehicle(vehicle);
+    setShowSearchResults(false);
+    clearInput("make");
+    clearInput("model");
+    clearInput("year");
+    showToast(`Added ${vehicle.make} ${vehicle.model} (${vehicle.modelYear}) to vehicles.`);
+  };
+
+  const handleRemoveVehicle = (idx: number) => {
+    removeVehicle(idx);
+    showToast(`Removed ${selectedVehicles[idx-1].make} ${selectedVehicles[idx-1].model} (${selectedVehicles[idx-1].modelYear}) from vehicles.`);
+  }
+
+  const handleClearAllVehicles = () => {
+    clearVehicles();
+    showToast(`Removed All vehicles.`);
+  }
+
+  const vehiclesFlag = selectedVehicles.length>=1;
+
   return (
     <div className="vehicle-form-section relative">
       <VehicleSearchInputs
@@ -95,23 +113,45 @@ function VehicleForm({
         setModel={setModel}
         year={year}
         setYear={setYear}
-        onSearch={searchVehicles}
         onClear={clearInput}
       />
 
-      {selectedVehicle && (
-        <SelectedVehicleCard
-          vehicle={selectedVehicle}
-          onClear={clearSelectedVehicle}
-        />
-      )}
+      <div className = "vehicle-input-buttons"> 
+        <button 
+          className="vehicle-search-button button" 
+          onClick={searchVehicles}
+          aria-label="Search button"
+        >
+          <Search size={20} className="lucide-icon" />
+        </button>
+        {vehiclesFlag && (
+          <>
+            <button 
+              className="vehicle-search-button button"
+              onClick={() => setEditVehicles(true)}
+              aria-label="Edit vehicles"
+            >
+              <Pencil size={20} className="lucide-icon" />
+            </button>
+          </>
+        )}
+      </div>
 
-      {showModel && (
+      {showSearchResults && (
         <VehicleOverlay
           vehicles={vehicles}
           onSelectVehicle={handleSelectVehicle}
-          onClose={() => setShowModel(false)}
+          onClose={() => setShowSearchResults(false)}
           vehicleLoading={vehicleLoading}
+        />
+      )}
+
+      {editVehicles && (
+        <SelectedVehiclesOverlay
+          selectedVehicles={selectedVehicles}
+          onRemoveVehicle={handleRemoveVehicle}
+          clearVehicles={handleClearAllVehicles}
+          onClose={() => setEditVehicles(false)}
         />
       )}
 
@@ -126,7 +166,6 @@ function VehicleForm({
           onClose={() => setUnexpectedError(false)}
         />
       )}
-
     </div>
   );
 }

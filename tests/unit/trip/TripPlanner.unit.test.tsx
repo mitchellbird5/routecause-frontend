@@ -42,9 +42,9 @@ jest.mock("@/components/trip/SortableItem", () => ({
 
 describe("TripPlanner", () => {
   const defaultStops: Stops = [
-    { address: "Address 1", coords: [0, 0] },
-    { address: "Address 2", coords: [1, 1] },
-    { address: "Address 3", coords: [2, 2] },
+    { address: "Address 1", coords: {latitude: 0, longitude: 0} },
+    { address: "Address 2", coords: {latitude: 1, longitude: 1} },
+    { address: "Address 3", coords: {latitude: 2, longitude: 2} },
   ];
 
   const setup = (overrides: Partial<TripPlannerProps> = {}) => {
@@ -137,7 +137,7 @@ describe("TripPlanner", () => {
   // Loading state
   // -----------------------------
   it("applies loading state correctly", () => {
-    setup({ loading: true });
+    setup({ tripLoading: true });
     const column = screen.getByTestId("sortable-0").closest("div"); // container div
     expect(column?.style.opacity).toBe("");
   });

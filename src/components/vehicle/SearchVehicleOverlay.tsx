@@ -24,8 +24,8 @@ export function VehicleOverlay({
     (v) =>
       v.make.toLowerCase().includes(filterText.toLowerCase()) ||
       v.model.toLowerCase().includes(filterText.toLowerCase()) ||
-      v.model_year.toString().includes(filterText) ||
-      v.fuel_type.toLowerCase().includes(filterText.toLowerCase()) ||
+      v.modelYear.toString().includes(filterText) ||
+      v.fuelType.toLowerCase().includes(filterText.toLowerCase()) ||
       v.transmission.toLowerCase().includes(filterText.toLowerCase())
   );
 
@@ -75,11 +75,11 @@ export function VehicleOverlay({
                     onChange={() => setSelectedVehicleId(v.id)}
                   />
                   <div className="vehicle-details">
-                    <strong>{v.make} {v.model} ({v.model_year})</strong>
-                    <p>Fuel: {v.fuel_type}</p>
+                    <strong>{v.make} {v.model} ({v.modelYear})</strong>
+                    <p>Fuel: {v.fuelType}</p>
                     <p>Transmission: {v.transmission}</p>
                     <p>Cylinders: {v.cylinders}</p>
-                    <p>Engine Size: {v.engine_size}</p>
+                    <p>Engine Size: {v.engineSize_L}</p>
                   </div>
                 </div>
               ))
@@ -89,7 +89,7 @@ export function VehicleOverlay({
           </div>
         )}
 
-        {filteredVehicles.length > 0 && (
+        {filteredVehicles.length > 0 &&!vehicleLoading && (
           <div className="vehicle-confirm-button" >
             <button
               className="button"

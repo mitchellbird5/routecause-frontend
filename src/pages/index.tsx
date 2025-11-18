@@ -23,13 +23,18 @@ import { ApiRateWarning } from "@/components/warnings/ApiRateWarning";
 import { useUnexpectedError } from "@/hooks/useUnexpectedError";
 import { UnexpectedErrorWarning } from "@/components/warnings/UnexpectedError";
 import { useVehicleLoading } from "@/hooks/useVehicleLoading";
+import { useResults } from "@/hooks/useResults";
 
 const DynamicMap = dynamic(() => import("../components/panels/MapPanel"), { ssr: false });
 
 export default function Home() {
   const {
     vehicleLoading,
-    setVehicleLoading
+    setVehicleLoading,
+    selectedVehicles,
+    addVehicle,
+    removeVehicle,
+    clearVehicles
   } = useVehicleLoading();
 
   const {
@@ -56,8 +61,6 @@ export default function Home() {
     planTrip,
     clearTripResults,
     setTripLoading,
-    selectedVehicle,
-    setSelectedVehicle,
     emissionsLoaded,
     setEmissionsLoaded,
     tripRateLimit,
@@ -119,7 +122,6 @@ export default function Home() {
     shouldRecalculate,
     setShouldRecalculate,
     stops,
-    selectedVehicle,
     setRouteValid,
     setTripLoading,
     planTrip,
@@ -132,6 +134,11 @@ export default function Home() {
     tripVersion,
   });
 
+  const results = useResults(
+    tripResult,
+    selectedVehicles,
+    parseInt(fuelCost, 10)
+  )
 
   return (
     <div className="trip-planner-container-dark">
@@ -148,6 +155,10 @@ export default function Home() {
           hoveredStopIndex={hoveredStopIndex}
           isDraggingMarker={isDraggingMarker}
           tripLoading={tripLoading}
+          addVehicle={addVehicle}
+          removeVehicle={removeVehicle}
+          clearVehicles={clearVehicles}
+          selectedVehicles={selectedVehicles}
           vehicleLoading={vehicleLoading}
           setVehicleLoading={setVehicleLoading}
           updateStop={updateStop}
@@ -155,7 +166,6 @@ export default function Home() {
           removeStop={removeStop}
           clearStop={clearStopResults}
           reorderStops={reorderStops}
-          setSelectedVehicle={setSelectedVehicle}
           currency={currency}
           fuelCost={fuelCost}
           setFuelCost={setFuelCost}
@@ -167,7 +177,7 @@ export default function Home() {
             routeCoords={tripResult?.route || []}
             stops={stops}
             shouldShowRouteWarning={getRouteWarning({ stops, routeValid, tripLoading })}
-            shouldShowVehicleWarning={getVehicleWarning({ selectedVehicle, stops })}
+            shouldShowVehicleWarning={getVehicleWarning({ selectedVehicles, stops })}
             outOfBoundsMessage={outOfBoundsMessage}
             setHoveredStopIndex={setHoveredStopIndex}
             isDraggingMarker={isDraggingMarker}
@@ -182,10 +192,10 @@ export default function Home() {
 
       <ResultsPanel
         tripResult={tripResult}
+        results={results}
         loading={tripLoading}
         setEmissionsLoaded={setEmissionsLoaded}
         resultsRef={resultsRef}
-        fuelCost={parseInt(fuelCost, 10)}
         currency={currency}
       />
 

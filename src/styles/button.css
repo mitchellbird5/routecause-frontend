@@ -24,6 +24,14 @@
   vertical-align: center;
 }
 
+.vehicle-input-buttons {
+  display: flex;
+  gap: var(--spacing-md);            
+}
+
+.vehicle-input-buttons > div {
+  flex: 1;             
+}
 .vehicle-search-button {
   width: 100%;
 }
