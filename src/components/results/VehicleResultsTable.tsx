@@ -2,23 +2,20 @@
 
 import { useEffect, useRef } from "react";
 import { Result } from "@/types/result.type";
-import { TripResult } from "@/types/trip.types";
 
-export interface ResultsTableProps {
-  trip: TripResult| null;
+export interface VehicleResultsTableProps {
   results: Result[];
   currency?: string;
   loading?: boolean;
   onLoaded?: () => void; // new prop
 }
 
-export default function ResultsTable({ 
-  trip,
+export default function VehicleResultsTable({ 
   results,
   currency,
   loading = false, 
   onLoaded 
-}: ResultsTableProps) {
+}: VehicleResultsTableProps) {
   const hasReportedLoaded = useRef(false);
 
   // Trigger onLoaded once data is actually populated
@@ -31,32 +28,7 @@ export default function ResultsTable({
 
   return (
     <div className="results-section">
-      <h2 className="results-title">Trip Results</h2>
-
-      {/* Existing table */}
-      <table 
-        className="results-table"
-        aria-label="Trip Results"
-      >
-        <thead>
-          <tr>
-            <th>Distance (km)</th>
-            <th>Hours</th>
-            <th>Minutes</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>{loading ? "-" : trip?.distance_km?.toFixed(2) ?? "-"}</td>
-            <td>{loading ? "-" : trip?.hours ?? "-"}</td>
-            <td>{loading ? "-" : trip?.minutes ?? "-"}</td>
-          </tr>
-        </tbody>
-      </table>
-
-
-      <div className="vehicle-results-section">
-        <h3 className="results-title">Vehicle Calculations</h3>
+      <h2 className="results-title">Vehicle Calculations</h2>
 
         <table 
           className="results-table"
@@ -86,7 +58,5 @@ export default function ResultsTable({
           </tbody>
         </table>
       </div>
-
-    </div>
   );
 }

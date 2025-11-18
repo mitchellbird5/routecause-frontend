@@ -1,9 +1,9 @@
 import { render, screen, within } from "@testing-library/react";
-import ResultsTable from "@/components/results/ResultsTable";
+import TripResultsTable from "@/components/results/TripResultsTable";
 import { TripResult } from "@/types/trip.types";
 import { Result } from "@/types/result.type";
 
-describe("ResultsTable", () => {
+describe("TripResultsTable", () => {
   const mockTripResult: TripResult = {
     distance_km: 120.456,
     hours: 2,
@@ -44,9 +44,8 @@ describe("ResultsTable", () => {
 
   it("renders loading state correctly", () => {
     render(
-      <ResultsTable
+      <TripResultsTable
         trip={null} 
-        results={results}
         loading={true} 
       />
     );
@@ -61,9 +60,8 @@ describe("ResultsTable", () => {
 
   it("renders tripResult values correctly when loaded", () => {
     render(
-      <ResultsTable
+      <TripResultsTable
         trip={mockTripResult}
-        results={results}
         loading={false}
       />
     );
@@ -77,51 +75,11 @@ describe("ResultsTable", () => {
     expect(tripScope.getByText("30")).toBeInTheDocument();
   });
 
-  it("renders each vehicle result row with correct formatting", () => {
-    render(
-      <ResultsTable
-        trip={mockTripResult}
-        results={results}
-        loading={false}
-        currency="$"
-      />
-    );
-
-    // Row 1
-    expect(screen.getByText("Toyota Camry (2015)")).toBeInTheDocument();
-    expect(screen.getByText("10.00")).toBeInTheDocument();  // fuelUsedL
-    expect(screen.getByText("50.00")).toBeInTheDocument();  // co2
-    expect(screen.getByText("100.00")).toBeInTheDocument(); // cost
-
-    // Row 2
-    expect(screen.getByText("Honda Civic (2018)")).toBeInTheDocument();
-    expect(screen.getByText("8.00")).toBeInTheDocument();
-    expect(screen.getByText("30.00")).toBeInTheDocument();
-    expect(screen.getByText("80.00")).toBeInTheDocument();
-  });
-
-  it("renders correct number of vehicle rows", () => {
-    render(
-      <ResultsTable 
-        trip={mockTripResult}
-        results={results}
-        loading={false}
-      />
-    );
-
-    // Two <tr> rows under tbody
-    const rows = screen.getAllByRole("row");
-    // rows include header rows, so we just check the vehicle rows:
-    const vehicleRows = results.length;
-    expect(screen.getAllByText(/Toyota|Honda/)).toHaveLength(vehicleRows);
-  });
-
   it("calls onLoaded callback once when data is loaded", () => {
     const onLoaded = jest.fn();
     const { rerender } = render(
-      <ResultsTable 
+      <TripResultsTable 
         trip={null} 
-        results={results}
         loading={true} 
         onLoaded={onLoaded} 
       />
@@ -131,9 +89,8 @@ describe("ResultsTable", () => {
 
     // Populate data
     rerender(
-      <ResultsTable 
+      <TripResultsTable 
         trip={mockTripResult} 
-        results={results}
         loading={false} 
         onLoaded={onLoaded} 
       />
@@ -145,9 +102,8 @@ describe("ResultsTable", () => {
   it("does not call onLoaded multiple times on rerender without new data", () => {
     const onLoaded = jest.fn();
     const { rerender } = render(
-      <ResultsTable 
+      <TripResultsTable 
         trip={mockTripResult} 
-        results={results}
         loading={false} 
         onLoaded={onLoaded} 
       />
@@ -157,9 +113,8 @@ describe("ResultsTable", () => {
 
     // Re-render with same data
     rerender(
-      <ResultsTable 
+      <TripResultsTable 
         trip={mockTripResult} 
-        results={results}
         loading={false}
         onLoaded={onLoaded} 
       />
@@ -171,9 +126,8 @@ describe("ResultsTable", () => {
   it("displays '-' for missing tripResult fields", () => {
     
     render(
-      <ResultsTable 
-        trip={null} 
-        results={results}
+      <TripResultsTable 
+        trip={null}
       />
     );
 

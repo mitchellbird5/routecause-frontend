@@ -1,8 +1,9 @@
 "use client";
 
-import ResultsTable from "../results/ResultsTable";
+import TripResultsTable from "../results/TripResultsTable";
 import EmissionsComparison from "../results/EmissionsComparison";
 import { TripResult } from "../../types/trip.types";
+import VehicleResultsTable from "../results/VehicleResultsTable";
 import { Result } from "@/types/result.type";
 
 interface ResultsPanelProps {
@@ -32,12 +33,17 @@ export default function ResultsPanel({
 
   return (
     <div ref={resultsRef}>
-      <ResultsTable 
+      <TripResultsTable 
         trip={tripResult} 
-        results={results}
-        currency={currency}
         loading={loading} 
         onLoaded={() => {}} 
+      />
+
+      <VehicleResultsTable
+        results={results}
+        currency={currency}
+        loading={loading}
+        onLoaded={() => {}}
       />
 
       <section className="emissions-comparison-section">
