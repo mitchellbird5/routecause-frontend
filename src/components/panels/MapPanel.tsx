@@ -154,6 +154,12 @@ export default function MapComponent({
     } 
   };
 
+  const validStopCoordinates: Coordinates[] = stops
+  .map((stop) => stop.coords)
+  .filter(
+    (coord) => coord.latitude !== 0 || coord.longitude !== 0
+  );
+
   return (
     <div className="map-section">
       <div style={{ position: "relative", height, width }}>
@@ -184,6 +190,15 @@ export default function MapComponent({
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
             attribution='&copy; <a href="https://www.openrouteservice.org">OpenRouteService</a> by <a href="https://www.heigit.org/">HeiGIT</a> | &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           />
+
+          {routeCoords.length==0 &&
+            <FitBounds
+              coords={validStopCoordinates}
+              disabled={isDraggingMarker || tripLoading}
+              onComplete={() => setRouteComplete(true)}
+            />
+          }
+          
 
           {routeCoords.length > 0 && (
             <>
