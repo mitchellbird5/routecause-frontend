@@ -94,6 +94,19 @@
   z-index: 1000; /* ensure visible above map */
 }
 
+@media (max-width: 600px) {
+  .map-button-overlay {
+    position: absolute;
+    top: var(--spacing-lg);
+    left: var(--spacing-lg);
+    display: flex;
+    flex-direction: column; /* vertical stack */
+    align-items: flex-start;
+    gap: var(--spacing-sm);
+    z-index: 1000; /* ensure visible above map */
+  }
+}
+
 /* Base map button style */
 .map-button {
   display: flex;

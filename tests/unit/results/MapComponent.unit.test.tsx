@@ -92,11 +92,6 @@ describe("MapComponent", () => {
     expect(onClearTrip).toHaveBeenCalled();
   });
 
-  it("renders warnings when appropriate", () => {
-    render(<MapComponent shouldShowRouteWarning shouldShowVehicleWarning />);
-    expect(document.querySelectorAll(".route-warning").length).toBe(2);
-  });
-
   it("calls setHoveredStopIndex on marker hover", () => {
     const setHoveredStopIndex = jest.fn();
     render(<MapComponent stops={stops} setHoveredStopIndex={setHoveredStopIndex} />);

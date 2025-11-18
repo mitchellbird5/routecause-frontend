@@ -1,8 +1,9 @@
 "use client";
 
-import ResultsTable from "../results/ResultsTable";
+import TripResultsTable from "../results/TripResultsTable";
 import EmissionsComparison from "../results/EmissionsComparison";
 import { TripResult } from "../../types/trip.types";
+import VehicleResultsTable from "../results/VehicleResultsTable";
 import { Result } from "@/types/result.type";
 
 interface ResultsPanelProps {
@@ -32,43 +33,51 @@ export default function ResultsPanel({
 
   return (
     <div ref={resultsRef}>
-      <ResultsTable 
-        trip={tripResult} 
-        results={results}
-        currency={currency}
-        loading={loading} 
-        onLoaded={() => {}} 
-      />
+      {tripResult && 
+        <TripResultsTable 
+          trip={tripResult} 
+          loading={loading} 
+          onLoaded={() => {}} 
+        />
+      }
 
-      <section className="emissions-comparison-section">
-        <h2>Emissions Comparison</h2>
-        {loading ? (
-          <div className="emissions-comparison-loading">
-            <div 
-              className="spinner"
-              aria-label = "Results Section Spinner"
-            >
-            </div>
-            <p className="text-white text-center">
-              This can sometimes take several minutes...
-            </p>
-          </div>
-        ) : (
-          <>
-            {emissionCategories.map((category) => (
-              <EmissionsComparison
-                key={category}
-                results={results}
-                column="category"
-                filter={category}
-                onLoaded={() =>
-                  setEmissionsLoaded(prev => ({ ...prev, [category]: true }))
-                }
-              />
-            ))}
-          </>
-        )}
-      </section>
+      {results.length > 0 && (
+        <>
+          <VehicleResultsTable
+            results={results}
+            currency={currency}
+            loading={loading}
+            onLoaded={() => {}}
+          />
+
+          <section className="emissions-comparison-section">
+            <h2>Emissions Comparison</h2>
+            {loading ? (
+              <div className="emissions-comparison-loading">
+                <div aria-label="Results Section Spinner" className="spinner" />
+                <p className="text-white text-center">
+                  This can sometimes take several minutes...
+                </p>
+              </div>
+            ) : (
+              <>
+                {results.length > 0 &&
+                  emissionCategories.map((category) => (
+                    <EmissionsComparison
+                      key={category}
+                      results={results}
+                      column="category"
+                      filter={category}
+                      onLoaded={() =>
+                        setEmissionsLoaded((prev) => ({ ...prev, [category]: true }))
+                      }
+                    />
+                  ))}
+              </>
+            )}
+          </section>
+        </>
+      )}
     </div>
   );
 }

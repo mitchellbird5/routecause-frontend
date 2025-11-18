@@ -4,7 +4,7 @@ import { TripResult } from "@/types/trip.types";
 import { Result } from "@/types/result.type";
 
 // Mock child components to isolate testing
-jest.mock("@/components/results/ResultsTable", () => ({
+jest.mock("@/components/results/TripResultsTable", () => ({
   __esModule: true,
   default: ({ tripResult, loading, onLoaded }: any) => (
     <div data-testid="mock-results-table">

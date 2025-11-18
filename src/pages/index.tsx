@@ -11,7 +11,6 @@ import { useMapState } from "@/hooks/useMap";
 import { VehicleTripPanel } from "@/components/panels/VehicleTripPanel";
 import { useCurrency } from "@/hooks/useCurrency";
 import { useFuelCost } from "@/hooks/useFuelCost";
-import { getRouteWarning, getVehicleWarning } from "@/lib/useWarnings";
 import {
   createClearStopResults,
   createClearTrip,
@@ -75,8 +74,6 @@ export default function Home() {
     setHoveredStopIndex,
     isDraggingMarker,
     setIsDraggingMarker,
-    routeValid,
-    setRouteValid,
     routePlotted,
     setRoutePlotted,
   } = useMapState();
@@ -122,7 +119,6 @@ export default function Home() {
     shouldRecalculate,
     setShouldRecalculate,
     stops,
-    setRouteValid,
     setTripLoading,
     planTrip,
   });
@@ -176,8 +172,6 @@ export default function Home() {
           <DynamicMap
             routeCoords={tripResult?.route || []}
             stops={stops}
-            shouldShowRouteWarning={getRouteWarning({ stops, routeValid, tripLoading })}
-            shouldShowVehicleWarning={getVehicleWarning({ selectedVehicles, stops })}
             outOfBoundsMessage={outOfBoundsMessage}
             setHoveredStopIndex={setHoveredStopIndex}
             isDraggingMarker={isDraggingMarker}

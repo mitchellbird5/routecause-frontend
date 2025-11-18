@@ -7,7 +7,6 @@ import { Vehicle } from "@/types/vehicle.types";
 interface SelectedVehiclesOverlayProps {
   selectedVehicles: Vehicle[];
   onRemoveVehicle: (id: number) => void;
-  clearVehicles: () => void;
   onClose: () => void;
 }
 

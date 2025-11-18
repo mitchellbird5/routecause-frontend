@@ -96,28 +96,6 @@ describe("ResultsPanel Integration", () => {
     expect(vehicleWithin.getByText("Honda Civic (2018)")).toBeInTheDocument();
   });
 
-
-  it("renders loading states for table and emissions", () => {
-    render(
-      <ResultsPanel
-        tripResult={null}
-        results={results}
-        loading={true}
-        setEmissionsLoaded={setEmissionsLoaded}
-        resultsRef={resultsRef}
-      />
-    );
-
-    const tripTable = screen.getByLabelText("Trip Results");
-    const tripWithin = within(tripTable);
-
-    const loadingCells = tripWithin.getAllByText("-");
-    expect(loadingCells.length).toBe(3); // Distance, Hours, Minutes
-
-    // Spinner
-    expect(screen.getByLabelText("Results Section Spinner")).toBeInTheDocument();
-  });
-
   it("renders emissions cards and calls setEmissionsLoaded", async () => {
     render(
       <ResultsPanel 

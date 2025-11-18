@@ -8,7 +8,6 @@ interface UseAutoRecalculateProps {
   shouldRecalculate: boolean;
   setShouldRecalculate: (v: boolean) => void;
   stops: Stops;
-  setRouteValid: (v: boolean) => void;
   setTripLoading: (v: boolean) => void;
   planTrip: (stops: Stops) => Promise<void> | void;
 }
@@ -17,7 +16,6 @@ export function useAutoRecalculate({
   shouldRecalculate,
   setShouldRecalculate,
   stops,
-  setRouteValid,
   setTripLoading,
   planTrip,
 }: UseAutoRecalculateProps) {
@@ -29,7 +27,6 @@ export function useAutoRecalculate({
     }
 
     const allValid = stops.every(s => s.coords.latitude !== 0 && s.coords.longitude !== 0);
-    setRouteValid(allValid);
 
     if (allValid) {
       setTripLoading(true);
@@ -37,5 +34,5 @@ export function useAutoRecalculate({
     }
 
     setShouldRecalculate(false);
-  }, [shouldRecalculate, stops, planTrip, setRouteValid, setTripLoading, setShouldRecalculate]);
+  }, [shouldRecalculate, stops, planTrip, setTripLoading, setShouldRecalculate]);
 }

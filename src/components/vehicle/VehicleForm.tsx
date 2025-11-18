@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Search, Pencil } from "lucide-react";
+import { Search, Pencil, Trash2 } from "lucide-react";
 import { VehicleSearchInputs } from "./VehicleSearchInputs";
 import { VehicleOverlay } from "./SearchVehicleOverlay";
 import { SelectedVehiclesOverlay } from "./SelectedVehiclesOverlay";
@@ -133,6 +133,13 @@ function VehicleForm({
             >
               <Pencil size={20} className="lucide-icon" />
             </button>
+            <button 
+              className="vehicle-search-button button"
+              onClick={handleClearAllVehicles}
+              aria-label="Clear vehicles"
+            >
+              <Trash2 size={20} className="lucide-icon" />
+            </button>
           </>
         )}
       </div>
@@ -150,7 +157,6 @@ function VehicleForm({
         <SelectedVehiclesOverlay
           selectedVehicles={selectedVehicles}
           onRemoveVehicle={handleRemoveVehicle}
-          clearVehicles={handleClearAllVehicles}
           onClose={() => setEditVehicles(false)}
         />
       )}
