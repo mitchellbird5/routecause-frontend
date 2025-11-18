@@ -8,14 +8,13 @@ import { Stops, OsrmRoute } from "../../types/trip.types";
 import { Coordinates, Latitude, Longitude } from "../../types/distance.types";
 import { RefreshCw, Trash2 } from "lucide-react";
 import { DraggableMarker } from "../map/MapMarker";
+import MapWarning from "../warnings/MapWarning";
 
 interface MapComponentProps {
   routeCoords?: OsrmRoute;
   stops?: Stops;
   height?: string;
   width?: string;
-  shouldShowRouteWarning?: boolean;
-  shouldShowVehicleWarning?: boolean;
   outOfBoundsMessage?: string | null;
   setHoveredStopIndex?: (i: number | null) => void;
   onClearTrip?: () => void;
@@ -100,8 +99,6 @@ export default function MapComponent({
   stops = [],
   height = "100%",
   width = "100%",
-  shouldShowRouteWarning,
-  shouldShowVehicleWarning,
   outOfBoundsMessage,
   setHoveredStopIndex,
   onMarkerDragEnd,
@@ -134,13 +131,12 @@ export default function MapComponent({
 
   // track if route & stops are plotted
   const [routeComplete, setRouteComplete] = useState(false);
-  const [stopsComplete] = useState(false);
 
   useEffect(() => {
-    if (routeComplete && stopsComplete) {
+    if (routeComplete) {
       onRoutePlotComplete?.();
     }
-  }, [routeComplete, stopsComplete, onRoutePlotComplete]);
+  }, [routeComplete, onRoutePlotComplete]);
 
   const fitAllBounds = () => {
     if (!mapRef.current) return;
@@ -237,18 +233,12 @@ export default function MapComponent({
             />
           ))}
 
-          <div className="map-warnings">
-            {shouldShowRouteWarning && !tripLoading && (
-              <div className="route-warning">⚠ Cannot plot route: missing or invalid stop.</div>
-            )}
-            {shouldShowVehicleWarning && !tripLoading && (
-              <div className="route-warning">⚠ Cannot plot route: select a vehicle.</div>
-            )}
-            {outOfBoundsMessage && !tripLoading && (
-              <div className="route-warning">⚠ {outOfBoundsMessage}.</div>
-            )}
-          </div>
-          
+          {outOfBoundsMessage && !tripLoading && (
+            <MapWarning
+              message={`⚠ ${outOfBoundsMessage}.`}
+            />
+          )}
+        
         </MapContainer>
 
         {/* Reset View Button OVERLAYED on top-right of map */}
