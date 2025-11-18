@@ -136,7 +136,7 @@ function VehicleForm({
             <button 
               className="vehicle-search-button button"
               onClick={handleClearAllVehicles}
-              aria-label="Edit vehicles"
+              aria-label="Clear vehicles"
             >
               <Trash2 size={20} className="lucide-icon" />
             </button>

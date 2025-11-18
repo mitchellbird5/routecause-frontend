@@ -7,7 +7,6 @@ import { Vehicle } from "@/types/vehicle.types";
 describe("useAutoRecalculate", () => {
   let stops: Stops;
   let setShouldRecalculate: jest.Mock;
-  let setRouteValid: jest.Mock;
   let setTripLoading: jest.Mock;
   let planTrip: jest.Mock;
 
@@ -17,7 +16,6 @@ describe("useAutoRecalculate", () => {
       { address: "Stop 2", coords: { latitude: 2, longitude: 2 } },
     ];
     setShouldRecalculate = jest.fn();
-    setRouteValid = jest.fn();
     setTripLoading = jest.fn();
     planTrip = jest.fn();
   });
@@ -28,14 +26,12 @@ describe("useAutoRecalculate", () => {
         shouldRecalculate: false,
         setShouldRecalculate,
         stops,
-        setRouteValid,
         setTripLoading,
         planTrip,
       })
     );
 
     expect(setShouldRecalculate).not.toHaveBeenCalled();
-    expect(setRouteValid).not.toHaveBeenCalled();
     expect(setTripLoading).not.toHaveBeenCalled();
     expect(planTrip).not.toHaveBeenCalled();
   });
@@ -46,7 +42,6 @@ describe("useAutoRecalculate", () => {
         shouldRecalculate: true,
         setShouldRecalculate,
         stops: [{ address: "Only Stop", coords: { latitude: 1, longitude: 1 } }],
-        setRouteValid,
         setTripLoading,
         planTrip,
       })
@@ -54,29 +49,6 @@ describe("useAutoRecalculate", () => {
 
     expect(setShouldRecalculate).toHaveBeenCalledWith(false);
     expect(planTrip).not.toHaveBeenCalled();
-  });
-
-  it("marks route invalid if any stop has coords [0,0]", () => {
-    const invalidStops = [
-      { address: "Stop 1", coords: { latitude: 0, longitude: 0 } },
-      { address: "Stop 2", coords: { latitude: 2, longitude: 2 } },
-    ] as Stops;
-
-    renderHook(() =>
-      useAutoRecalculate({
-        shouldRecalculate: true,
-        setShouldRecalculate,
-        stops: invalidStops,
-        setRouteValid,
-        setTripLoading,
-        planTrip,
-      })
-    );
-
-    expect(setRouteValid).toHaveBeenCalledWith(false);
-    expect(setTripLoading).not.toHaveBeenCalled();
-    expect(planTrip).not.toHaveBeenCalled();
-    expect(setShouldRecalculate).toHaveBeenCalledWith(false);
   });
 
   it("plans trip if all stops are valid", async () => {
@@ -85,13 +57,11 @@ describe("useAutoRecalculate", () => {
         shouldRecalculate: true,
         setShouldRecalculate,
         stops,
-        setRouteValid,
         setTripLoading,
         planTrip,
       })
     );
 
-    expect(setRouteValid).toHaveBeenCalledWith(true);
     expect(setTripLoading).toHaveBeenCalledWith(true);
     expect(planTrip).toHaveBeenCalledWith(stops);
     expect(setShouldRecalculate).toHaveBeenCalledWith(false);
