@@ -51,7 +51,7 @@ export function VehicleTripPanel({
   return (
     <div className="left-panel">
       <div className="panel select-vehicle-panel">
-        <h2>Select Vehicle...</h2>
+        <h2>Select Vehicles...</h2>
         <VehicleForm 
           addVehicle={addVehicle}
           removeVehicle={removeVehicle}

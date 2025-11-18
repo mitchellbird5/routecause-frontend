@@ -89,7 +89,7 @@ export function VehicleOverlay({
           </div>
         )}
 
-        {filteredVehicles.length > 0 && (
+        {filteredVehicles.length > 0 &&!vehicleLoading && (
           <div className="vehicle-confirm-button" >
             <button
               className="button"

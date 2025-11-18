@@ -11,6 +11,7 @@ import { useApiRateLimit } from "@/hooks/useApiRateLimit";
 import { ApiRateWarning } from "@/components/warnings/ApiRateWarning";
 import { useUnexpectedError } from "@/hooks/useUnexpectedError";
 import { UnexpectedErrorWarning } from "@/components/warnings/UnexpectedError";
+import { showToast } from "../warnings/ToastPopup";
 
 interface VehicleFormProps {
   addVehicle: (vehicle: Vehicle) => void;
@@ -88,7 +89,18 @@ function VehicleForm({
     clearInput("make");
     clearInput("model");
     clearInput("year");
+    showToast(`Added ${vehicle.make} ${vehicle.model} (${vehicle.modelYear}) to vehicles.`);
   };
+
+  const handleRemoveVehicle = (idx: number) => {
+    removeVehicle(idx);
+    showToast(`Removed ${selectedVehicles[idx-1].make} ${selectedVehicles[idx-1].model} (${selectedVehicles[idx-1].modelYear}) from vehicles.`);
+  }
+
+  const handleClearAllVehicles = () => {
+    clearVehicles();
+    showToast(`Removed All vehicles.`);
+  }
 
   const vehiclesFlag = selectedVehicles.length>=1;
 
@@ -137,8 +149,8 @@ function VehicleForm({
       {editVehicles && (
         <SelectedVehiclesOverlay
           selectedVehicles={selectedVehicles}
-          onRemoveVehicle={removeVehicle}
-          clearVehicles={clearVehicles}
+          onRemoveVehicle={handleRemoveVehicle}
+          clearVehicles={handleClearAllVehicles}
           onClose={() => setEditVehicles(false)}
         />
       )}
@@ -154,7 +166,6 @@ function VehicleForm({
           onClose={() => setUnexpectedError(false)}
         />
       )}
-
     </div>
   );
 }
