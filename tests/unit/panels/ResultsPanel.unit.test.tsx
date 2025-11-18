@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import ResultsPanel from "@/components/panels/ResultsPanel";
 import { TripResult } from "@/types/trip.types";
+import { Result } from "@/types/result.type";
 
 // Mock child components to isolate testing
 jest.mock("@/components/results/ResultsTable", () => ({
@@ -23,13 +24,43 @@ jest.mock("@/components/results/EmissionsComparison", () => ({
   ),
 }));
 
+
+const results: Result[] = [
+  {
+    id: 1,
+    make: "Toyota",
+    model: "Camry",
+    modelYear: "2015",
+    transmission: "Automatic",
+    vehicleClass: "Sedan",
+    fuelType: "Petrol",
+    cylinders: 4,
+    engineSize_L: 1.5,
+    co2_kg: 50,
+    fuelUsedL: 10,
+    fuelCost: 100
+  },
+  {
+    id: 2,
+    make: "Honda",
+    model: "Civic",
+    modelYear: "2018",
+    transmission: "Manual",
+    vehicleClass: "Hatchback",
+    fuelType: "Hybrid",
+    cylinders: 4,
+    engineSize_L: 2.0,
+    co2_kg: 30,
+    fuelUsedL: 8,
+    fuelCost: 80
+  }
+]
+
 describe("ResultsPanel", () => {
   const mockTripResult: TripResult = {
     distance_km: 100,
     hours: 2,
     minutes: 15,
-    fuel_used_l: 8,
-    co2_kg: 50,
     route: [],
   };
 
@@ -45,6 +76,7 @@ describe("ResultsPanel", () => {
     render(
       <ResultsPanel
         tripResult={mockTripResult}
+        results={results}
         loading={false}
         setEmissionsLoaded={mockSetEmissionsLoaded}
         resultsRef={mockResultsRef}
@@ -60,6 +92,7 @@ describe("ResultsPanel", () => {
     render(
       <ResultsPanel
         tripResult={null}
+        results={results}
         loading={true}
         setEmissionsLoaded={mockSetEmissionsLoaded}
         resultsRef={mockResultsRef}
@@ -78,6 +111,7 @@ describe("ResultsPanel", () => {
     render(
       <ResultsPanel
         tripResult={mockTripResult}
+        results={results}
         loading={false}
         setEmissionsLoaded={mockSetEmissionsLoaded}
         resultsRef={mockResultsRef}
@@ -100,6 +134,7 @@ describe("ResultsPanel", () => {
     render(
       <ResultsPanel
         tripResult={mockTripResult}
+        results={results}
         loading={false}
         setEmissionsLoaded={mockSetEmissionsLoaded}
         resultsRef={mockResultsRef}
@@ -124,6 +159,7 @@ describe("ResultsPanel", () => {
     render(
       <ResultsPanel
         tripResult={mockTripResult}
+        results={results}
         loading={false}
         setEmissionsLoaded={mockSetEmissionsLoaded}
         resultsRef={mockResultsRef}
@@ -137,6 +173,7 @@ describe("ResultsPanel", () => {
     render(
       <ResultsPanel
         tripResult={mockTripResult}
+        results={results}
         loading={false}
         setEmissionsLoaded={mockSetEmissionsLoaded}
         resultsRef={mockResultsRef}
@@ -153,6 +190,7 @@ describe("ResultsPanel", () => {
     const { container } = render(
       <ResultsPanel
         tripResult={null}
+        results={results}
         loading={false}
         setEmissionsLoaded={mockSetEmissionsLoaded}
         resultsRef={mockResultsRef}
