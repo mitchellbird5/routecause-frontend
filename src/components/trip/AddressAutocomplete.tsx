@@ -46,12 +46,6 @@ export default function AddressAutocomplete({
       try {
         const results = await fetchGeocodeMulti(address, 3);
 
-        if (results.length === 1 && results[0].address === "") {
-          setUnexpectedError(true);
-          setSuggestions([]);
-          return;
-        }
-
         if (results.length === 1 && results[0].rateLimit) {
           triggerGeocodeMultiRateLimit(results[0].rateLimit);
           setSuggestions([]);

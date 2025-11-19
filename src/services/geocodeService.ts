@@ -4,7 +4,7 @@ import {
   ReverseGeocodeResult,
   Coordinates 
 } from "../types/distance.types";
-import { ApiRateLimit } from "@/types/api.type";
+import { ApiRateLimit } from "@/types/error.types";
 
 export const fetchGeocode = async (
   address: string
@@ -51,6 +51,10 @@ export const fetchGeocodeMulti = async (
       timeToResetMs: data.timeToResetMs,
     }
     return [{ address: "", coordinates: {latitude:0, longitude:0} as Coordinates, rateLimit: rateLimit }];
+  }
+  
+  if (res.status === 404) {
+    return [];
   }
 
   if (!res.ok) {

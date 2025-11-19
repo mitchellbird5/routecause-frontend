@@ -1,7 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import TripResultsTable from "@/components/results/TripResultsTable";
 import { TripResult } from "@/types/trip.types";
-import { Result } from "@/types/result.type";
+import { Result } from "@/types/result.types";
 
 describe("TripResultsTable", () => {
   const mockTripResult: TripResult = {

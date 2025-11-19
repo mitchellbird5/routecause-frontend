@@ -4,7 +4,7 @@ import TripResultsTable from "../results/TripResultsTable";
 import EmissionsComparison from "../results/EmissionsComparison";
 import { TripResult } from "../../types/trip.types";
 import VehicleResultsTable from "../results/VehicleResultsTable";
-import { Result } from "@/types/result.type";
+import { Result } from "@/types/result.types";
 
 interface ResultsPanelProps {
   tripResult: TripResult | null;
@@ -12,6 +12,7 @@ interface ResultsPanelProps {
   loading: boolean;
   setEmissionsLoaded: React.Dispatch<React.SetStateAction<Record<string, boolean>>>;
   resultsRef: React.RefObject<HTMLDivElement | null>;
+  costEntered: boolean;
   currency?: string;
 }
 
@@ -21,6 +22,7 @@ export default function ResultsPanel({
   loading,
   setEmissionsLoaded,
   resultsRef,
+  costEntered,
   currency,
 }: ResultsPanelProps) {
   const emissionCategories = [
@@ -45,6 +47,7 @@ export default function ResultsPanel({
         <>
           <VehicleResultsTable
             results={results}
+            costEntered={costEntered}
             currency={currency}
             loading={loading}
             onLoaded={() => {}}

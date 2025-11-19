@@ -3,7 +3,7 @@ import React from "react";
 import { render, screen, waitFor, fireEvent, within } from "@testing-library/react";
 import ResultsPanel from "@/components/panels/ResultsPanel";
 import { TripResult } from "@/types/trip.types";
-import { Result } from "@/types/result.type";
+import { Result } from "@/types/result.types";
 
 // Mock API call only
 jest.mock("@/services/emissionsService", () => ({

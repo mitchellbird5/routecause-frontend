@@ -190,6 +190,7 @@ export default function Home() {
         loading={tripLoading}
         setEmissionsLoaded={setEmissionsLoaded}
         resultsRef={resultsRef}
+        costEntered={fuelCost!=""}
         currency={currency}
       />
 

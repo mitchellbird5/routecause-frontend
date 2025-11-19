@@ -1,7 +1,7 @@
 import React from "react";
 import { render, screen } from "@testing-library/react";
 import VehicleResultsTable, { VehicleResultsTableProps } from "@/components/results/VehicleResultsTable";
-import { Result } from "@/types/result.type";
+import { Result } from "@/types/result.types";
 
 describe("VehicleResultsTable", () => {
   const mockResults: Result[] = [

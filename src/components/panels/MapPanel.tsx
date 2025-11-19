@@ -9,6 +9,7 @@ import { Coordinates, Latitude, Longitude } from "../../types/distance.types";
 import { RefreshCw, Trash2 } from "lucide-react";
 import { DraggableMarker } from "../map/MapMarker";
 import MapWarning from "../warnings/MapWarning";
+import { getFurthestCoordinates } from "@/lib/distance";
 
 interface MapComponentProps {
   routeCoords?: OsrmRoute;
@@ -71,17 +72,25 @@ function FitBounds({ coords, disabled, onComplete }: FitBoundsProps) {
 
       // Multiple points: at least 2
       if (coords.length >= 2) {
-        const start = toTuple(coords[0]);
-        const end = toTuple(coords[coords.length - 1]);
+        const result = getFurthestCoordinates(coords);
 
-        // Defensive: check for undefined coordinates
-        if (!start || !end || start.some((n) => n === undefined) || end.some((n) => n === undefined))
-          return;
+        if (result) {
+          const [start, end] = result;
 
-        const bounds = L.latLngBounds([start, end]);
-        map.flyToBounds(bounds, { padding: [50, 50] });
-        const timeout = setTimeout(() => onComplete?.(), 500);
-        return () => clearTimeout(timeout);
+          // Defensive check
+          if (!start || !end) return;
+
+          const bounds = L.latLngBounds(
+            [start.latitude, start.longitude],
+            [end.latitude, end.longitude]
+          );
+
+          map.flyToBounds(bounds, { padding: [50, 50] });
+
+          const timeout = setTimeout(() => onComplete?.(), 500);
+          return () => clearTimeout(timeout);
+        }
+
       }
     };
 
@@ -187,27 +196,17 @@ export default function MapComponent({
             attribution='&copy; <a href="https://www.openrouteservice.org">OpenRouteService</a> by <a href="https://www.heigit.org/">HeiGIT</a> | &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           />
 
-          {routeCoords.length==0 &&
-            <FitBounds
-              coords={validStopCoordinates}
-              disabled={isDraggingMarker || tripLoading}
-              onComplete={() => setRouteComplete(true)}
-            />
-          }
-          
+          <FitBounds
+            coords={validStopCoordinates}
+            disabled={isDraggingMarker || tripLoading}
+            onComplete={() => setRouteComplete(true)}
+          />
 
           {routeCoords.length > 0 && (
-            <>
-              <Polyline
-                positions={routeCoords.map(({ latitude, longitude }) => [latitude, longitude] as [number, number])}
-                pathOptions={{ color: "#0070f3" }}
-              />
-              <FitBounds
-                coords={routeCoords}
-                disabled={isDraggingMarker || tripLoading}
-                onComplete={() => setRouteComplete(true)}
-              />
-            </>
+            <Polyline
+              positions={routeCoords.map(({ latitude, longitude }) => [latitude, longitude] as [number, number])}
+              pathOptions={{ color: "#0070f3" }}
+            />
           )}
 
           {validCoords.map((coord, i) => (

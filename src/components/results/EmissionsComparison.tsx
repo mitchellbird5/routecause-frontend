@@ -7,7 +7,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { emissionsIcons } from "@/styles/emissions_icons";
 import { useUnexpectedError } from "@/hooks/useUnexpectedError";
 import { UnexpectedErrorWarning } from "../warnings/UnexpectedError";
-import { Result } from "@/types/result.type";
+import { Result } from "@/types/result.types";
 
 export interface EmissionsComparisonProps {
   results: Result[];
