@@ -1,15 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useMemo, useState } from "react";
-import { MapContainer, TileLayer, Polyline, useMap } from "react-leaflet";
+import { useEffect, useRef, useMemo, useState, useCallback } from "react";
+import { MapContainer, TileLayer, Polyline } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import { Stops, OsrmRoute } from "../../types/trip.types";
-import { Coordinates, Latitude, Longitude } from "../../types/distance.types";
+import { Latitude, Longitude } from "../../types/distance.types";
 import { RefreshCw, Trash2 } from "lucide-react";
 import { DraggableMarker } from "../map/MapMarker";
 import MapWarning from "../warnings/MapWarning";
-import { getFurthestCoordinates } from "@/lib/distance";
 
 interface MapComponentProps {
   routeCoords?: OsrmRoute;
@@ -25,82 +24,6 @@ interface MapComponentProps {
   tripLoading?: boolean;
   onRoutePlotComplete?: () => void; // <-- new
 }
-
-// --- FitBounds only reacts to changes in coords ---
-interface FitBoundsProps {
-  coords: Coordinates[];
-  disabled?: boolean;
-  onComplete?: () => void;
-}
-
-function FitBounds({ coords, disabled, onComplete }: FitBoundsProps) {
-  const map = useMap();
-  const prevCoordsRef = useRef<Coordinates[] | null>(null);
-
-  useEffect(() => {
-    if (!map || disabled || coords.length === 0) return;
-
-    const sameCoords =
-      prevCoordsRef.current &&
-      prevCoordsRef.current.length === coords.length &&
-      prevCoordsRef.current.every(
-        (c, i) =>
-          c.latitude === coords[i].latitude &&
-          c.longitude === coords[i].longitude
-      );
-
-    if (sameCoords) {
-      onComplete?.();
-      return;
-    }
-
-    prevCoordsRef.current = coords;
-
-    const toTuple = (c: Coordinates): [Latitude, Longitude] => [c.latitude, c.longitude];
-
-    const fly = () => {
-      // Defensive: ensure array has at least 1 element
-      if (coords.length === 0) return;
-
-      // Single point
-      if (coords.length === 1) {
-        const point = toTuple(coords[0]);
-        map.flyTo(point, 12, { duration: 1.5 });
-        const timeout = setTimeout(() => onComplete?.(), 1500);
-        return () => clearTimeout(timeout);
-      }
-
-      // Multiple points: at least 2
-      if (coords.length >= 2) {
-        const result = getFurthestCoordinates(coords);
-
-        if (result) {
-          const [start, end] = result;
-
-          // Defensive check
-          if (!start || !end) return;
-
-          const bounds = L.latLngBounds(
-            [start.latitude, start.longitude],
-            [end.latitude, end.longitude]
-          );
-
-          map.flyToBounds(bounds, { padding: [50, 50] });
-
-          const timeout = setTimeout(() => onComplete?.(), 500);
-          return () => clearTimeout(timeout);
-        }
-
-      }
-    };
-
-    map.whenReady(fly);
-  }, [coords, map, disabled, onComplete]);
-
-  return null;
-}
-
-
 
 // --- Main Map Component ---
 export default function MapComponent({
@@ -147,23 +70,34 @@ export default function MapComponent({
     }
   }, [routeComplete, onRoutePlotComplete]);
 
-  const fitAllBounds = () => {
+  const fitAllBounds = useCallback(() => {
     if (!mapRef.current) return;
-    const coords = [...validCoords, ...routeCoords].filter((c) => c.latitude !== 0 && c.longitude !== 0);
+
+    const coords = [...validCoords, ...routeCoords].filter(
+      (c) => c.latitude !== 0 && c.longitude !== 0
+    );
     if (coords.length === 0) return;
 
-    if (coords.length === 1) mapRef.current.flyTo([coords[0].latitude, coords[0].longitude], 12, { duration: 1.5 });
-    else {
-      const boundsCoords: [number, number][] = coords.map(c => [c.latitude, c.longitude]);
+    if (coords.length === 1) {
+      mapRef.current.flyTo([coords[0].latitude, coords[0].longitude], 12, { duration: 1.5 });
+    } else {
+      const boundsCoords: [number, number][] = coords.map((c) => [c.latitude, c.longitude]);
       mapRef.current.flyToBounds(boundsCoords as [number, number][], { padding: [50, 50] });
-    } 
-  };
+    }
+  }, [validCoords, routeCoords, mapRef]);
 
-  const validStopCoordinates: Coordinates[] = stops
-  .map((stop) => stop.coords)
-  .filter(
-    (coord) => coord.latitude !== 0 || coord.longitude !== 0
-  );
+  useEffect(() => {
+    if (!mapRef.current || tripLoading) return;
+
+    fitAllBounds();
+    setRouteComplete(true);
+  }, [fitAllBounds, tripLoading]);
+
+  useEffect(() => {
+    if (routeComplete) {
+      onRoutePlotComplete?.();
+    }
+  }, [routeComplete, onRoutePlotComplete]);
 
   return (
     <div className="map-section">
@@ -194,12 +128,6 @@ export default function MapComponent({
           <TileLayer className=".leaflet-control-attribution"
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
             attribution='&copy; <a href="https://www.openrouteservice.org">OpenRouteService</a> by <a href="https://www.heigit.org/">HeiGIT</a> | &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-          />
-
-          <FitBounds
-            coords={validStopCoordinates}
-            disabled={isDraggingMarker || tripLoading}
-            onComplete={() => setRouteComplete(true)}
           />
 
           {routeCoords.length > 0 && (
@@ -240,7 +168,6 @@ export default function MapComponent({
         
         </MapContainer>
 
-        {/* Reset View Button OVERLAYED on top-right of map */}
         <div className="map-button-overlay" style={{ pointerEvents: tripLoading ? "none" : "auto" }}>
           <button className="map-button reset-map-button" onClick={fitAllBounds}>
             <RefreshCw size={20} strokeWidth={2} />
