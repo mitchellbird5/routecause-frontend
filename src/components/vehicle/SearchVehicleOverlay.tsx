@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { Check } from "lucide-react";
 import { Vehicle } from "../../types/vehicle.types";
 
 interface VehicleOverlayProps {
@@ -18,7 +17,6 @@ export function VehicleOverlay({
   vehicleLoading 
 }: VehicleOverlayProps) {
   const [filterText, setFilterText] = useState("");
-  const [selectedVehicleId, setSelectedVehicleId] = useState<number | null>(null);
 
   const filteredVehicles = vehicles.filter(
     (v) =>
@@ -65,42 +63,23 @@ export function VehicleOverlay({
                 <div
                   key={v.id}
                   className="vehicle-list-item"
-                  onClick={() => setSelectedVehicleId(v.id)}
+                  onClick={() => {
+                    const vehicle = vehicles.find((v) => v.id === v.id);
+                    if (vehicle) onSelectVehicle(vehicle);
+                  }}
                 >
-                  <input
-                    type="radio"
-                    name="vehicle"
-                    value={v.id}
-                    checked={selectedVehicleId === v.id}
-                    onChange={() => setSelectedVehicleId(v.id)}
-                  />
                   <div className="vehicle-details">
                     <strong>{v.make} {v.model} ({v.modelYear})</strong>
-                    <p>Fuel: {v.fuelType}</p>
-                    <p>Transmission: {v.transmission}</p>
-                    <p>Cylinders: {v.cylinders}</p>
-                    <p>Engine Size: {v.engineSize_L}</p>
+                    <p style={{ marginLeft: "1em" }}>• Fuel: {v.fuelType}</p>
+                    <p style={{ marginLeft: "1em" }}>• Transmission: {v.transmission}</p>
+                    <p style={{ marginLeft: "1em" }}>• Cylinders: {v.cylinders}</p>
+                    <p style={{ marginLeft: "1em" }}>• Engine Size: {v.engineSize_L}L</p>
                   </div>
                 </div>
               ))
             ) : (
               <p>No vehicles found.</p>
             )}
-          </div>
-        )}
-
-        {filteredVehicles.length > 0 &&!vehicleLoading && (
-          <div className="vehicle-confirm-button" >
-            <button
-              className="button"
-              aria-label="Confirm Vehicle"
-              onClick={() => {
-                const vehicle = vehicles.find((v) => v.id === selectedVehicleId);
-                if (vehicle) onSelectVehicle(vehicle);
-              }}
-            >
-              <Check size={20} className="lucide-icon"/>
-            </button>
           </div>
         )}
       </div>

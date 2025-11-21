@@ -4,6 +4,6 @@ export interface ApiRateLimit {
 }
 
 export interface ErrorMessage {
-  error: string;
+  status: number;
   message: string;
 }

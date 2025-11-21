@@ -61,10 +61,10 @@ export function SelectedVehiclesOverlay({
                   <p className="selected-vehicle-bold-text">
                     {v.make} {v.model} ({v.modelYear})
                   </p>
-                  <p>Fuel: {v.fuelType}</p>
-                  <p>Transmission: {v.transmission}</p>
-                  <p>Cylinders: {v.cylinders}</p>
-                  <p>Engine Size: {v.engineSize_L}</p>
+                  <p style={{ marginLeft: "1em" }}>• Fuel: {v.fuelType}</p>
+                  <p style={{ marginLeft: "1em" }}>• Transmission: {v.transmission}</p>
+                  <p style={{ marginLeft: "1em" }}>• Cylinders: {v.cylinders}</p>
+                  <p style={{ marginLeft: "1em" }}>• Engine Size: {v.engineSize_L}L</p>
                 </div>
 
                 <button

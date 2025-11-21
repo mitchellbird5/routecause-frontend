@@ -1,3 +1,4 @@
+import { showPopup } from "@/components/warnings/Popup";
 import { useState, useEffect } from "react";
 
 export function useFuelCost() {
@@ -11,5 +12,17 @@ export function useFuelCost() {
     setFuelCost("");
   }
 
-  return { fuelCost, setFuelCost, onClearFuelCost };
+  const setValidFuelCost = (value: string) => {
+    // Allow empty string to let user clear input
+    if (value === "" || /^(\d+\.?\d*|\.\d+)$/.test(value)) {
+      setFuelCost(value);
+    } else {
+      showPopup(
+        'Input Error',
+        'Invalid fuel price input.'
+      )
+    }
+  };
+
+  return { fuelCost, setValidFuelCost, onClearFuelCost };
 }

@@ -36,7 +36,13 @@ describe("VehicleResultsTable", () => {
   ];
 
   it("renders table headers correctly", () => {
-    render(<VehicleResultsTable results={[]} currency="USD" />);
+    render(
+      <VehicleResultsTable 
+        results={[]} 
+        currency="USD" 
+        costEntered={true}
+      />
+    );
     const headers = ["ID", "Vehicle", "Fuel Used (L)", "CO₂ Emissions (kg)", "Fuel Cost (USD)"];
     headers.forEach((text) => {
       expect(screen.getByText(text)).toBeInTheDocument();
@@ -44,7 +50,13 @@ describe("VehicleResultsTable", () => {
   });
 
   it("renders all result rows correctly", () => {
-    render(<VehicleResultsTable results={mockResults} currency="USD" />);
+    render(
+      <VehicleResultsTable 
+        results={mockResults} 
+        currency="USD" 
+        costEntered={true}
+      />
+    );
     
     // There should be 2 rows
     const rows = screen.getAllByRole("row");
@@ -67,20 +79,40 @@ describe("VehicleResultsTable", () => {
 
   it("calls onLoaded once when loading is false and results are provided", () => {
     const onLoaded = jest.fn();
-    render(<VehicleResultsTable results={mockResults} loading={false} onLoaded={onLoaded} />);
+    render(
+      <VehicleResultsTable 
+        results={mockResults} 
+        loading={false} 
+        onLoaded={onLoaded} 
+        costEntered={false}
+      />
+    );
 
     expect(onLoaded).toHaveBeenCalledTimes(1);
   });
 
   it("does not call onLoaded if loading is true", () => {
     const onLoaded = jest.fn();
-    render(<VehicleResultsTable results={mockResults} loading={true} onLoaded={onLoaded} />);
+    render(
+      <VehicleResultsTable 
+        results={mockResults} 
+        loading={true} 
+        onLoaded={onLoaded} 
+        costEntered={false}
+      />
+    );
     
     expect(onLoaded).not.toHaveBeenCalled();
   });
 
   it("handles empty results without crashing", () => {
-    render(<VehicleResultsTable results={[]} currency="USD" />);
+    render(
+      <VehicleResultsTable 
+        results={[]} 
+        currency="USD" 
+        costEntered={true}
+      />
+    );
     // Only header row should exist
     const rows = screen.getAllByRole("row");
     expect(rows.length).toBe(1);

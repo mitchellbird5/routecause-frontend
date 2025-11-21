@@ -1,5 +1,6 @@
 import { Coordinates } from "./distance.types";
-import { ApiRateLimit } from "@/types/api.type";
+import { ApiRateLimit } from "@/types/error.types";
+import { ErrorMessage } from "@/types/error.types";
 
 export type Stop = {
   address: string;
@@ -16,5 +17,5 @@ export type TripResult = {
   distance_km: number;
   route: OsrmRoute;
   rateLimit?: ApiRateLimit;
-  snapError?: string;
+  error?: ErrorMessage;
 };

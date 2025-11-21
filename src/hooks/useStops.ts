@@ -5,8 +5,7 @@ import { useState, useRef, useCallback } from "react";
 import { fetchGeocode } from "@/services/geocodeService";
 import { Coordinates } from "@/types/distance.types";
 import { Stops } from "@/types/trip.types";
-import { useApiRateLimit } from "./useApiRateLimit";
-import { useUnexpectedError } from "./useUnexpectedError";
+import { showPopup } from "@/components/warnings/Popup";
 
 export function useStops(initialStops: Stops = [
   { address: "", coords: {latitude:0, longitude:0} },
@@ -15,17 +14,6 @@ export function useStops(initialStops: Stops = [
   const [stops, setStops] = useState<Stops>(initialStops);
   const [shouldRecalculate, setShouldRecalculate] = useState(false);
   const debounceTimeout = useRef<NodeJS.Timeout | null>(null);
-
-  const {
-    rateLimit: geocodeRateLimit,
-    triggerRateLimit: triggerGeocodeRateLimit,
-    clearRateLimit: clearGeocodeRateLimit,
-  } = useApiRateLimit();
-
-  const {
-    unexpectedError,
-    setUnexpectedError,
-  } = useUnexpectedError();
 
   // --- Update a stop (address or coordinates)
   const updateStop = useCallback(
@@ -63,15 +51,7 @@ export function useStops(initialStops: Stops = [
         try {
           const result = await fetchGeocode(address);
 
-          if (result.rateLimit) {
-            triggerGeocodeRateLimit(result.rateLimit);
-            return;
-          }
-
-          if (result.coordinates.latitude === 0 && result.coordinates.longitude === 0) {
-            setUnexpectedError(true);
-            return;
-          }
+          if (!result) return null;
 
           const coords = result.coordinates;
           setStops(prev => {
@@ -79,15 +59,16 @@ export function useStops(initialStops: Stops = [
             newStops[index] = { address, coords };
             return newStops;
           });
-          setShouldRecalculate(true);
-          setUnexpectedError(false)
-        } catch (err) {
-          console.error("Geocode failed", err);
-          setUnexpectedError(true)
+
+        } catch {
+          showPopup(
+            "Unexpected Error",
+            "An unexpected error has occured."
+          )
         }
       }, 800);
     },
-    [triggerGeocodeRateLimit, setUnexpectedError]
+    []
   );
 
   // --- Add a stop before the last one
@@ -148,10 +129,6 @@ export function useStops(initialStops: Stops = [
     removeStop,
     clearStop,
     reorderStops,
-    clearTripInputs,
-    geocodeRateLimit,
-    clearGeocodeRateLimit,
-    unexpectedError,
-    setUnexpectedError,
+    clearTripInputs
   };
 }

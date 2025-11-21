@@ -4,10 +4,7 @@ import { useState, useEffect, useMemo } from "react";
 import debounce from "lodash.debounce";
 import { fetchGeocodeMulti } from "../../services/geocodeService";
 import { AddressCoordinates, Coordinates } from "@/types/distance.types";
-import { useApiRateLimit } from "@/hooks/useApiRateLimit";
-import { ApiRateWarning } from "@/components/warnings/ApiRateWarning";
-import { useUnexpectedError } from "@/hooks/useUnexpectedError";
-import { UnexpectedErrorWarning } from "../warnings/UnexpectedError";
+import { showPopup } from "../warnings/Popup";
 
 interface AddressAutocompleteProps {
   value: string;
@@ -28,17 +25,6 @@ export default function AddressAutocomplete({
   const [isFetching, setIsFetching] = useState(false);
   const [isHoveringDropdown, setIsHoveringDropdown] = useState(false);
 
-  const {
-    rateLimit: geocodeMultiRateLimit,
-    triggerRateLimit: triggerGeocodeMultiRateLimit,
-    clearRateLimit: clearGeocodeMultiRateLimit,
-  } = useApiRateLimit();
-
-  const {
-    unexpectedError,
-    setUnexpectedError,
-  } = useUnexpectedError();
-
   const fetchSuggestions = useMemo(() => 
     debounce(async (address: string) => {
       if (!address.trim()) return setSuggestions([]);
@@ -46,23 +32,23 @@ export default function AddressAutocomplete({
       try {
         const results = await fetchGeocodeMulti(address, 3);
 
-        if (results.length === 1 && results[0].rateLimit) {
-          triggerGeocodeMultiRateLimit(results[0].rateLimit);
+        if (!results) {
           setSuggestions([]);
-          return;
-        }
+          return null;
+        };
         
         setSuggestions(results);
-        setUnexpectedError(false)
-      } catch (err) {
-        console.error(err);
+      } catch {
         setSuggestions([]);
-        setUnexpectedError(true);
+        showPopup(
+          "Unexpected Error",
+          "An unexpected error has occured."
+        )
       } finally {
         setIsFetching(false);
       }
     }, 300),
-    [triggerGeocodeMultiRateLimit, setUnexpectedError]
+    []
   );
 
   useEffect(() => {
@@ -164,18 +150,6 @@ export default function AddressAutocomplete({
             <div className="autocomplete-no-results">No addresses found</div>
           )}
         </div>
-      )}
-
-      <ApiRateWarning
-        limitFreq={geocodeMultiRateLimit?.limitFreq}
-        timeToResetMs={geocodeMultiRateLimit?.timeToResetMs}
-        onClose={clearGeocodeMultiRateLimit}
-      />
-
-      {unexpectedError && (
-        <UnexpectedErrorWarning
-          onClose={() => setUnexpectedError(false)}
-        />
       )}
 
     </div>

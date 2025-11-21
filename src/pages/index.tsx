@@ -17,10 +17,6 @@ import {
   createHandleMarkerDragEnd,
 } from "@/lib/tripHandlers";
 import { useAutoRecalculate } from "@/hooks/useAutoRecalculate";
-import { useApiRateLimit } from "@/hooks/useApiRateLimit";
-import { ApiRateWarning } from "@/components/warnings/ApiRateWarning";
-import { useUnexpectedError } from "@/hooks/useUnexpectedError";
-import { UnexpectedErrorWarning } from "@/components/warnings/UnexpectedError";
 import { useVehicleLoading } from "@/hooks/useVehicleLoading";
 import { useResults } from "@/hooks/useResults";
 
@@ -46,11 +42,7 @@ export default function Home() {
     removeStop,
     clearStop,
     reorderStops,
-    clearTripInputs,
-    geocodeRateLimit,
-    clearGeocodeRateLimit,
-    unexpectedError : geocodeUnexpectedError,
-    setUnexpectedError : setGeocodeUnexpectedError,
+    clearTripInputs
   } = useStops();
 
   const {
@@ -62,11 +54,6 @@ export default function Home() {
     setTripLoading,
     emissionsLoaded,
     setEmissionsLoaded,
-    tripRateLimit,
-    clearTripRateLimit, 
-    outOfBoundsMessage,
-    unexpectedError : tripUnexpectedError,
-    setUnexpectedError : setTripUnexpectedError,
   } = useTripPlanner();
 
   const {
@@ -83,35 +70,20 @@ export default function Home() {
     updateCurrency,
   } = useCurrency();
 
-  const { fuelCost, setFuelCost, onClearFuelCost } = useFuelCost();
+  const { fuelCost, setValidFuelCost, onClearFuelCost } = useFuelCost();
 
   const clearStopResults = createClearStopResults(clearStop, clearTripResults, setEmissionsLoaded);
   const clearTrip = createClearTrip(clearTripInputs, clearTripResults);
-
-  const {
-    rateLimit: reverseGeocodeRateLimit,
-    triggerRateLimit: triggerReverseGeocodeRateLimit,
-    clearRateLimit: clearReverseGeocodeRateLimit,
-  } = useApiRateLimit();
-
-  const {
-    unexpectedError: reverseGeocodeUnexpectedError,
-    setUnexpectedError: setReverseGeocodeUnexpectedError,
-  } = useUnexpectedError();
 
   const handleMarkerDragEnd = useMemo(
     () =>
       createHandleMarkerDragEnd(
         setStops,
-        setShouldRecalculate,
-        triggerReverseGeocodeRateLimit,
-        setReverseGeocodeUnexpectedError
+        setShouldRecalculate
       ),
     [
       setStops, 
       setShouldRecalculate, 
-      triggerReverseGeocodeRateLimit, 
-      setReverseGeocodeUnexpectedError
     ]
   );
 
@@ -164,7 +136,7 @@ export default function Home() {
           reorderStops={reorderStops}
           currency={currency}
           fuelCost={fuelCost}
-          setFuelCost={setFuelCost}
+          setFuelCost={setValidFuelCost}
           onClearFuelCost={onClearFuelCost}
         />
 
@@ -172,7 +144,6 @@ export default function Home() {
           <DynamicMap
             routeCoords={tripResult?.route || []}
             stops={stops}
-            outOfBoundsMessage={outOfBoundsMessage}
             setHoveredStopIndex={setHoveredStopIndex}
             isDraggingMarker={isDraggingMarker}
             setIsDraggingMarker={setIsDraggingMarker}
@@ -193,34 +164,6 @@ export default function Home() {
         costEntered={fuelCost!=""}
         currency={currency}
       />
-
-      <ApiRateWarning
-        limitFreq={reverseGeocodeRateLimit?.limitFreq}
-        timeToResetMs={reverseGeocodeRateLimit?.timeToResetMs}
-        onClose={clearReverseGeocodeRateLimit}
-      />
-
-      <ApiRateWarning
-        limitFreq={geocodeRateLimit?.limitFreq}
-        timeToResetMs={geocodeRateLimit?.timeToResetMs}
-        onClose={clearGeocodeRateLimit}
-      />
-
-      <ApiRateWarning
-        limitFreq={tripRateLimit?.limitFreq}
-        timeToResetMs={tripRateLimit?.timeToResetMs}
-        onClose={clearTripRateLimit}
-      />
-
-      {(geocodeUnexpectedError || tripUnexpectedError || reverseGeocodeUnexpectedError) && (
-        <UnexpectedErrorWarning
-          onClose={() => {
-            if (geocodeUnexpectedError) setGeocodeUnexpectedError(false);
-            if (tripUnexpectedError) setTripUnexpectedError(false);
-            if (reverseGeocodeUnexpectedError) setReverseGeocodeUnexpectedError(false);
-          }}
-        />
-      )}
             
     </div>
   );

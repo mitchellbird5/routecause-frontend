@@ -1,4 +1,4 @@
-import { ApiRateLimit } from "./api.type";
+import { ApiRateLimit } from "./error.types";
 
 export interface Vehicle {
   id: number,

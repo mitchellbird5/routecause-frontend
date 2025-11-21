@@ -8,30 +8,27 @@ import { Stops, OsrmRoute } from "../../types/trip.types";
 import { Latitude, Longitude } from "../../types/distance.types";
 import { RefreshCw, Trash2 } from "lucide-react";
 import { DraggableMarker } from "../map/MapMarker";
-import MapWarning from "../warnings/MapWarning";
+import { registerMapWarningPortal } from "../warnings/MapWarning";
 
 interface MapComponentProps {
   routeCoords?: OsrmRoute;
   stops?: Stops;
   height?: string;
   width?: string;
-  outOfBoundsMessage?: string | null;
   setHoveredStopIndex?: (i: number | null) => void;
   onClearTrip?: () => void;
   isDraggingMarker?: boolean;
   setIsDraggingMarker?: (dragging: boolean) => void;
   onMarkerDragEnd?: (newPos: [Latitude, Longitude], index: number) => void;
   tripLoading?: boolean;
-  onRoutePlotComplete?: () => void; // <-- new
+  onRoutePlotComplete?: () => void;
 }
 
-// --- Main Map Component ---
 export default function MapComponent({
   routeCoords = [],
   stops = [],
   height = "100%",
   width = "100%",
-  outOfBoundsMessage,
   setHoveredStopIndex,
   onMarkerDragEnd,
   onClearTrip,
@@ -41,6 +38,18 @@ export default function MapComponent({
   onRoutePlotComplete,
 }: MapComponentProps) {
   const mapRef = useRef<L.Map | null>(null);
+
+  // --- Interaction & auto-fit state ---
+  const userInteractingRef = useRef(false);
+  const hoverRef = useRef(false);
+  const hasAutoFittedRef = useRef(false);
+
+  const validCoords = useMemo(
+    () => stops.map((s) => s.coords).filter((c) => c.latitude !== 0 && c.longitude !== 0),
+    [stops]
+  );
+
+  const isMobile = /Mobi|Android/i.test(navigator.userAgent);
 
   const marker: L.DivIcon = useMemo(
     () =>
@@ -54,24 +63,12 @@ export default function MapComponent({
     []
   );
 
-  const validCoords = useMemo(
-    () => stops.map((s) => s.coords).filter((c) => c.latitude !== 0 && c.longitude !== 0),
-    [stops]
-  );
-
-  const isMobile = /Mobi|Android/i.test(navigator.userAgent);
-
-  // track if route & stops are plotted
   const [routeComplete, setRouteComplete] = useState(false);
 
-  useEffect(() => {
-    if (routeComplete) {
-      onRoutePlotComplete?.();
-    }
-  }, [routeComplete, onRoutePlotComplete]);
-
+  // --- Fit map bounds ---
   const fitAllBounds = useCallback(() => {
     if (!mapRef.current) return;
+    if (userInteractingRef.current || isDraggingMarker || hoverRef.current) return;
 
     const coords = [...validCoords, ...routeCoords].filter(
       (c) => c.latitude !== 0 && c.longitude !== 0
@@ -84,37 +81,60 @@ export default function MapComponent({
       const boundsCoords: [number, number][] = coords.map((c) => [c.latitude, c.longitude]);
       mapRef.current.flyToBounds(boundsCoords as [number, number][], { padding: [50, 50] });
     }
-  }, [validCoords, routeCoords, mapRef]);
 
-  useEffect(() => {
-    if (!mapRef.current || tripLoading) return;
-
-    fitAllBounds();
+    hasAutoFittedRef.current = true;
     setRouteComplete(true);
-  }, [fitAllBounds, tripLoading]);
+  }, [validCoords, routeCoords, isDraggingMarker]);
 
+  // --- Track map interactions ---
+  useEffect(() => {
+    if (!mapRef.current) return;
+    const map = mapRef.current;
+
+    const start = () => (userInteractingRef.current = true);
+    const end = () => setTimeout(() => (userInteractingRef.current = false), 100);
+
+    map.on("dragstart zoomstart", start);
+    map.on("dragend zoomend", end);
+
+    return () => {
+      map.off("dragstart zoomstart", start);
+      map.off("dragend zoomend", end);
+    };
+  }, []);
+
+  // --- Auto-fit on route/stops change ---
+  useEffect(() => {
+    hasAutoFittedRef.current = false;
+    fitAllBounds();
+  }, [validCoords, routeCoords, tripLoading, fitAllBounds]);
+
+  // --- Callback when route complete ---
   useEffect(() => {
     if (routeComplete) {
       onRoutePlotComplete?.();
     }
   }, [routeComplete, onRoutePlotComplete]);
 
+  useEffect(() => {
+    const portal = document.querySelector<HTMLElement>(".map-warning-portal");
+    if (portal) registerMapWarningPortal(portal);
+  }, []);
+
+
   return (
     <div className="map-section">
       <div style={{ position: "relative", height, width }}>
         {tripLoading && (
           <div className="map-loading-overlay">
-            <div 
-            className="map-spinner"
-            aria-label = "Map Section Spinner"
-            >
-            </div>
+            <div className="map-spinner" aria-label="Map Section Spinner"></div>
             <p className="text-black !important text-center">
               This can sometimes take several minutes...
             </p>
           </div>
         )}
 
+        <div className="map-warning-portal" />
         <MapContainer
           ref={mapRef}
           style={{ height: "100%", width: "100%" }}
@@ -125,7 +145,8 @@ export default function MapComponent({
           scrollWheelZoom={!tripLoading}
           zoomControl={false}
         >
-          <TileLayer className=".leaflet-control-attribution"
+          <TileLayer
+            className=".leaflet-control-attribution"
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
             attribution='&copy; <a href="https://www.openrouteservice.org">OpenRouteService</a> by <a href="https://www.heigit.org/">HeiGIT</a> | &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           />
@@ -146,8 +167,12 @@ export default function MapComponent({
               extraEventHandlers={
                 !isMobile
                   ? {
-                      mouseover: () => setHoveredStopIndex?.(i),
+                      mouseover: () => {
+                        hoverRef.current = true;
+                        setHoveredStopIndex?.(i);
+                      },
                       mouseout: () => {
+                        hoverRef.current = false;
                         if (!isDraggingMarker) setHoveredStopIndex?.(null);
                       },
                     }
@@ -159,13 +184,6 @@ export default function MapComponent({
               draggable={!isMobile}
             />
           ))}
-
-          {outOfBoundsMessage && !tripLoading && (
-            <MapWarning
-              message={`⚠ ${outOfBoundsMessage}.`}
-            />
-          )}
-        
         </MapContainer>
 
         <div className="map-button-overlay" style={{ pointerEvents: tripLoading ? "none" : "auto" }}>

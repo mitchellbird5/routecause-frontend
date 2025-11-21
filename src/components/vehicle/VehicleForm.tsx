@@ -7,11 +7,8 @@ import { VehicleOverlay } from "./SearchVehicleOverlay";
 import { SelectedVehiclesOverlay } from "./SelectedVehiclesOverlay";
 import { fetchVehicles } from "../../services/vehicleService";
 import { Vehicle } from "../../types/vehicle.types";
-import { useApiRateLimit } from "@/hooks/useApiRateLimit";
-import { ApiRateWarning } from "@/components/warnings/ApiRateWarning";
-import { useUnexpectedError } from "@/hooks/useUnexpectedError";
-import { UnexpectedErrorWarning } from "@/components/warnings/UnexpectedError";
 import { showToast } from "../warnings/ToastPopup";
+import { showPopup } from "../warnings/Popup";
 
 interface VehicleFormProps {
   addVehicle: (vehicle: Vehicle) => void;
@@ -37,35 +34,20 @@ function VehicleForm({
   const [showSearchResults, setShowSearchResults] = useState(false);
   const [editVehicles, setEditVehicles] = useState(false);
 
-  const {
-    rateLimit: vehicleRateLimit,
-    triggerRateLimit: triggerVehicleRateLimit,
-    clearRateLimit: clearVehicleRateLimit,
-  } = useApiRateLimit();
-
-  const {
-    unexpectedError,
-    setUnexpectedError,
-  } = useUnexpectedError();
-
   const searchVehicles = async () => {
     try {
       setVehicleLoading(true);
       setShowSearchResults(true);
       const results = await fetchVehicles(make, model, year);
-      if (results.length === 1 && results[0].rateLimit) {
-        triggerVehicleRateLimit(results[0].rateLimit);
-        return;
-      }
-      if (results.length === 1 && results[0].id === 0 && results[0].make === "") {
-        setUnexpectedError(true);
-        return;
-      }
+
+      if (!results) return;
+
       setVehicles(results);
-      setUnexpectedError(false)
-    } catch (error) {
-      console.error("Vehicle search error:", error);
-      setUnexpectedError(true);
+    } catch {
+      showPopup(
+        "Unexpected Error",
+        "An unexpected error has occured."
+      )
     } finally {
       setVehicleLoading(false);
     }
@@ -158,18 +140,6 @@ function VehicleForm({
           selectedVehicles={selectedVehicles}
           onRemoveVehicle={handleRemoveVehicle}
           onClose={() => setEditVehicles(false)}
-        />
-      )}
-
-      <ApiRateWarning
-        limitFreq={vehicleRateLimit?.limitFreq}
-        timeToResetMs={vehicleRateLimit?.timeToResetMs}
-        onClose={clearVehicleRateLimit}
-      />
-
-      {unexpectedError && (
-        <UnexpectedErrorWarning
-          onClose={() => setUnexpectedError(false)}
         />
       )}
     </div>
