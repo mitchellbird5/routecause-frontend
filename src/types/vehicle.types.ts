@@ -1,5 +1,3 @@
-import { ApiRateLimit } from "./api.type";
-
 export interface Vehicle {
   id: number,
   make: string,
@@ -14,9 +12,4 @@ export interface Vehicle {
   fuelConsumptionHwy_L100km: number;
   fuelConsumptionComb_L100km: number;
   CO2Emissions_gKm: number;
-  rateLimit?: ApiRateLimit
-}
-
-export interface VehicleFormProps {
-  onVehicleSelect?: (vehicle: Vehicle | undefined) => void;
 }

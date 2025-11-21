@@ -1,5 +1,11 @@
 import { renderHook, act } from "@testing-library/react";
 import { useFuelCost } from "@/hooks/useFuelCost";
+import { showPopup } from "@/components/warnings/Popup";
+
+jest.mock("@/components/warnings/Popup", () => ({
+  showPopup: jest.fn(),
+}));
+
 
 describe("useFuelCost hook", () => {
   beforeEach(() => {
@@ -15,7 +21,7 @@ describe("useFuelCost hook", () => {
     const { result } = renderHook(() => useFuelCost());
 
     act(() => {
-      result.current.setFuelCost("3.5");
+      result.current.setValidFuelCost("3.5");
     });
 
     expect(result.current.fuelCost).toBe("3.5");
@@ -25,7 +31,7 @@ describe("useFuelCost hook", () => {
     const { result } = renderHook(() => useFuelCost());
 
     act(() => {
-      result.current.setFuelCost("4.2");
+      result.current.setValidFuelCost("4.2");
     });
 
     expect(localStorage.getItem("fuelCost")).toBe("4.2");
@@ -35,7 +41,7 @@ describe("useFuelCost hook", () => {
     const { result } = renderHook(() => useFuelCost());
 
     act(() => {
-      result.current.setFuelCost("");
+      result.current.setValidFuelCost("");
     });
 
     expect(localStorage.getItem("fuelCost")).toBeNull();
@@ -45,13 +51,29 @@ describe("useFuelCost hook", () => {
     const { result } = renderHook(() => useFuelCost());
 
     act(() => {
-      result.current.setFuelCost("1.1");
+      result.current.setValidFuelCost("1.1");
     });
     expect(localStorage.getItem("fuelCost")).toBe("1.1");
 
     act(() => {
-      result.current.setFuelCost("2.2");
+      result.current.setValidFuelCost("2.2");
     });
     expect(localStorage.getItem("fuelCost")).toBe("2.2");
+  });
+
+  it("calls showPopup for invalid inputs", () => {
+    const { result } = renderHook(() => useFuelCost());
+
+    act(() => {
+      result.current.setValidFuelCost("abc"); // invalid input
+    });
+
+    expect(showPopup).toHaveBeenCalledWith(
+      "Input Error",
+      "Invalid fuel price input."
+    );
+
+    // fuelCost should not change
+    expect(result.current.fuelCost).toBe("");
   });
 });

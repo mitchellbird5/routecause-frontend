@@ -3,7 +3,7 @@ import { Latitude, Longitude, Coordinates } from "@/types/distance.types";
 import { Vehicle } from "@/types/vehicle.types";
 import { Stops } from "@/types/trip.types";
 import { fetchReverseGeocode } from "@/services/geocodeService";
-import { ApiRateLimit } from "@/types/api.type";
+import { showPopup } from "@/components/warnings/Popup";
 
 export type SetStopsFn = (updater: (prev: Stops) => Stops) => void;
 export type SetShouldRecalculateFn = (v: boolean) => void;
@@ -34,22 +34,12 @@ export function createClearTrip(
 export function createHandleMarkerDragEnd(
   setStops: SetStopsFn,
   setShouldRecalculate: SetShouldRecalculateFn,
-  onRateLimitExceeded?: (limitType: ApiRateLimit) => void,
-  setUnexpectedError?: (v: boolean) => void
 ) {
   return async (newPos: [Latitude, Longitude], index: number): Promise<void> => {
     try {
       const result = await fetchReverseGeocode(newPos[0], newPos[1]);
 
-      if (result.rateLimit) {
-        onRateLimitExceeded?.(result.rateLimit);
-        return;
-      }
-
-      if (result.address === "" && !result.rateLimit) {
-        setUnexpectedError?.(true);
-        return;
-      }
+      if (!result) return;
 
       const newAddress = result.address
       setStops(prev => {
@@ -58,8 +48,11 @@ export function createHandleMarkerDragEnd(
         return newStops;
       });
       setShouldRecalculate(true);
-    } catch (err) {
-      console.error("Reverse geocode failed", err);
+    } catch {
+      showPopup(
+        "Unexpected Error",
+        "An unexpected error has occured."
+      )
     }
   };
 }

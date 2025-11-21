@@ -1,75 +1,45 @@
 "use client";
-import { useEffect, useState } from "react";
 
-interface ApiRateWarningProps {
-  limitFreq?: "minute" | "daily" | null;
-  timeToResetMs?: number;
-  onClose: () => void;
-}
+import { showPopup } from "./Popup";
 
-export function ApiRateWarning({
-  limitFreq,
-  onClose,
-  timeToResetMs
-}: ApiRateWarningProps) {
-  const [timeLeft, setTimeLeft] = useState<string>("00:00:00");
+let activeTimer: NodeJS.Timeout | null = null;
 
-  useEffect(() => {
-    if (!timeToResetMs) return;
+export function showRateLimitWarning(
+  limitFreq: "minute" | "daily",
+  resetTimeMs: number
+) {
+  if (activeTimer) clearInterval(activeTimer);
 
-    const updateCountdown = () => {
-      const now = Date.now();
-      const diff = timeToResetMs - now;
+  const update = () => {
+    const diff = resetTimeMs - Date.now();
 
-      if (diff <= 0) {
-        setTimeLeft("00:00:00");
-        return;
-      }
+    if (diff <= 0) {
+      showPopup("You can now use the API again.", "Rate Limit Reset");
+      if (activeTimer) clearInterval(activeTimer);
+      activeTimer = null;
+      return;
+    }
 
-      const totalSeconds = Math.floor(diff / 1000);
-      const hours = Math.floor(totalSeconds / 3600);
-      const minutes = Math.floor((totalSeconds % 3600) / 60);
-      const seconds = totalSeconds % 60;
+    const s = Math.floor(diff / 1000);
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const sec = s % 60;
 
-      // Format HH:MM:SS
-      const formatted = [
-        hours.toString().padStart(2, "0"),
-        minutes.toString().padStart(2, "0"),
-        seconds.toString().padStart(2, "0")
-      ].join(":");
+    const timeLeft = `${h.toString().padStart(2, "0")}:${m
+      .toString()
+      .padStart(2, "0")}:${sec.toString().padStart(2, "0")}`;
 
-      setTimeLeft(formatted);
-    };
+    const msg =
+      limitFreq === "minute"
+        ? `Minute API rate limit exceeded. Try again in ${timeLeft}.`
+        : `Daily API rate limit exceeded. Try again in ${timeLeft}.`;
 
-    updateCountdown();
-    const interval = setInterval(updateCountdown, 1000);
-    return () => clearInterval(interval);
-  }, [timeToResetMs]);
+    showPopup(msg, "API Rate Limit Exceeded");
+  };
 
-  if (!limitFreq) return null;
+  // Immediately show first popup
+  update();
 
-  const message =
-    limitFreq === "minute"
-      ? `Minute API rate limit exceeded. Please wait ${timeLeft} until it resets.`
-      : `Daily API rate limit exceeded. Please wait ${timeLeft} until it resets.`;
-
-  return (
-    <div className="emission-popup-overlay">
-      <div className="emission-popup-card">
-        <div className="emission-popup-header">
-          <h3 className="emission-popup-title">API Rate Limit Exceeded</h3>
-          <button
-            className="close-btn emission-popup-close-btn"
-            aria-label="Close"
-            onClick={onClose}
-          >
-            ✕
-          </button>
-        </div>
-        <div className="emission-popup-body">
-          <p className="emission-popup-description">{message}</p>
-        </div>
-      </div>
-    </div>
-  );
+  // Update popup every 1 second
+  activeTimer = setInterval(update, 1000);
 }

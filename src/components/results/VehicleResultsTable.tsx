@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { Result } from "@/types/result.type";
+import { Result } from "@/types/result.types";
 
 export interface VehicleResultsTableProps {
   results: Result[];
+  costEntered: boolean;
   currency?: string;
   loading?: boolean;
   onLoaded?: () => void; // new prop
@@ -12,6 +13,7 @@ export interface VehicleResultsTableProps {
 
 export default function VehicleResultsTable({ 
   results,
+  costEntered,
   currency,
   loading = false, 
   onLoaded 
@@ -40,7 +42,7 @@ export default function VehicleResultsTable({
               <th>Vehicle</th>
               <th>Fuel Used (L)</th>
               <th>CO₂ Emissions (kg)</th>
-              <th>Fuel Cost ({currency})</th>
+              {costEntered && <th>Fuel Cost ({currency})</th>}
             </tr>
           </thead>
           <tbody>
@@ -51,7 +53,7 @@ export default function VehicleResultsTable({
                   <td>{v.make} {v.model} ({v.modelYear})</td>
                   <td>{v.fuelUsedL.toFixed(2)}</td>
                   <td>{v.co2_kg.toFixed(2)}</td>
-                  <td>{v.fuelCost.toFixed(2)}</td>
+                  {costEntered && <td>{v.fuelCost.toFixed(2)}</td>}
                 </tr>
               );
             })}

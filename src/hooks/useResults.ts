@@ -1,5 +1,5 @@
 import { TripResult } from "@/types/trip.types";
-import { Result } from "@/types/result.type";
+import { Result } from "@/types/result.types";
 import { Vehicle } from "@/types/vehicle.types";
 
 export function useResults(

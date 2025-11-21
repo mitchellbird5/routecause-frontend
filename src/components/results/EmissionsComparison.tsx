@@ -5,9 +5,8 @@ import { EmissionEquivalentRow } from "@/types/emissions.types";
 import { fetchEmissionsComparison } from "@/services/emissionsService";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { emissionsIcons } from "@/styles/emissions_icons";
-import { useUnexpectedError } from "@/hooks/useUnexpectedError";
-import { UnexpectedErrorWarning } from "../warnings/UnexpectedError";
-import { Result } from "@/types/result.type";
+import { Result } from "@/types/result.types";
+import { showPopup } from "../warnings/Popup";
 
 export interface EmissionsComparisonProps {
   results: Result[];
@@ -28,33 +27,28 @@ export default function EmissionsComparison({
   const hasReportedLoaded = useRef(false);
   const renderedCounterRef = useRef(0);
 
-  const {
-    unexpectedError,
-    setUnexpectedError,
-  } = useUnexpectedError();
-
   // Fetch data from API
   useEffect(() => {
     const fetchData = async (emissions: number[]) => {
       try {
         const res = await fetchEmissionsComparison(column, filter, emissions);
-        
-        if (res.length === 1 && res[0].label === "") {
-          setData([]);
-          setUnexpectedError(true);
-          return;
-        }
 
+        if (!res) {
+          setData([]);
+          return null;
+        };
+        
         setData(res);
-        setUnexpectedError(false)
-      } catch (err) {
-        console.error("Error fetching emissions comparison:", err);
+      } catch {
+        showPopup(
+          "Unexpected Error",
+          "An unexpected error has occured."
+        )
         setData([]);
-        setUnexpectedError(true);
       }
     };
     if (column && filter) fetchData(results.map((v) => v.co2_kg));
-  }, [column, filter, setUnexpectedError, results]);
+  }, [column, filter, results]);
 
   // Called by each card when rendered
   const handleCardRender = () => {
@@ -78,7 +72,7 @@ export default function EmissionsComparison({
     });
   };
 
-  if (!data.length && !unexpectedError) return null;
+  if (!data.length) return null;
 
   return (
     <div className="emissions-comparison-container">
@@ -141,12 +135,6 @@ export default function EmissionsComparison({
             </div>
           </div>
         </div>
-      )}
-
-      {unexpectedError && (
-        <UnexpectedErrorWarning
-          onClose={() => setUnexpectedError(false)}
-        />
       )}
     </div>
   );

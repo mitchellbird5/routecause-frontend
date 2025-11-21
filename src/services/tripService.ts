@@ -1,10 +1,12 @@
 import { TripResult } from "../types/trip.types";
 import { Coordinates } from "../types/distance.types";
-import { ApiRateLimit } from "@/types/api.type";
+import { showMapWarning } from "@/components/warnings/MapWarning";
+import { handleApiError } from "@/lib/handleError";
+
 
 export const fetchTripResults = async(
     locations: Coordinates[],
-): Promise<TripResult> => {
+): Promise<TripResult | null> => {
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/trip`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -13,40 +15,13 @@ export const fetchTripResults = async(
         }),
     });
 
-    if (res.status === 429) {
-      const data = await res.json();
-      const rateLimit: ApiRateLimit = {
-        limitFreq: data.limitFreq,
-        timeToResetMs: data.timeToResetMs,
-      }
-      return { 
-        hours: 0, 
-        minutes: 0, 
-        distance_km: 0, 
-        route: [], 
-        rateLimit: rateLimit 
-      };
-    }
-
     if (res.status === 520) { 
       const data = await res.json();
-      return { 
-        hours: 0, 
-        minutes: 0, 
-        distance_km: 0, 
-        route: [], 
-        snapError: data.error 
-      };
+      showMapWarning(`⚠ ${data.error}`)
+      return null;
     }
 
-    if (!res.ok) {
-      return { 
-        hours: 0, 
-        minutes: 0, 
-        distance_km: 0, 
-        route: [] 
-      };
-    }
+    handleApiError(res);
 
     return res.json();
 };

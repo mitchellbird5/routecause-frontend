@@ -149,23 +149,20 @@ describe("VehicleForm Integration", () => {
     // Open the search overlay
     fireEvent.click(screen.getByRole("button", { name: /search button/i }));
 
+    // Wait for overlay to appear
     await waitFor(() => screen.getByText("Select a Vehicle"));
 
-    // Select the first vehicle radio input
-    const firstRadio = screen.getAllByRole("radio")[0];
-    fireEvent.click(firstRadio);
+    // Click the first vehicle list item
+    const firstVehicleItem = screen.getAllByLabelText("Select Vehicle")[0].closest(".vehicle-list-item");
+    fireEvent.click(firstVehicleItem!);
 
-    // Click the confirm button
-    const confirmButton = screen.getByRole("button", { name: /confirm vehicle/i });
-    fireEvent.click(confirmButton);
+    // addVehicle should be called with the first fetched vehicle
+    expect(addVehicle).toHaveBeenCalledWith(mockFetchedVehicles[0]);
 
-    // Overlay should close
+    // Overlay should close automatically
     await waitFor(() =>
       expect(screen.queryByText("Select a Vehicle")).not.toBeInTheDocument()
     );
-
-    // addVehicle should be called with first vehicle
-    expect(addVehicle).toHaveBeenCalledWith(mockFetchedVehicles[0]);
 
     // Inputs should be cleared
     expect(screen.getByPlaceholderText("Make")).toHaveValue("");

@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import ResultsPanel from "@/components/panels/ResultsPanel";
 import { TripResult } from "@/types/trip.types";
-import { Result } from "@/types/result.type";
+import { Result } from "@/types/result.types";
 
 // Mock child components to isolate testing
 jest.mock("@/components/results/TripResultsTable", () => ({
