@@ -57,10 +57,10 @@ export function SelectedVehiclesOverlay({
             filtered.map((v) => (
               <div key={v.id} className="selected-vehicle-list-item">
 
-                <div className="selected-vehicle-details">
-                  <p className="selected-vehicle-bold-text">
+                <div className="vehicle-details">
+                  <strong>
                     {v.make} {v.model} ({v.modelYear})
-                  </p>
+                  </strong>
                   <p style={{ marginLeft: "1em" }}>• Fuel: {v.fuelType}</p>
                   <p style={{ marginLeft: "1em" }}>• Transmission: {v.transmission}</p>
                   <p style={{ marginLeft: "1em" }}>• Cylinders: {v.cylinders}</p>

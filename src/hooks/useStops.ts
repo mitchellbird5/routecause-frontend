@@ -59,7 +59,7 @@ export function useStops(initialStops: Stops = [
             newStops[index] = { address, coords };
             return newStops;
           });
-
+          setShouldRecalculate(true);
         } catch {
           showPopup(
             "Unexpected Error",

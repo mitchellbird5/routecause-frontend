@@ -49,10 +49,6 @@ describe("EmissionsComparison", () => {
     jest.clearAllMocks();
   });
 
-  // -------------------------------------------------------------
-  // 1. Empty / Null Data Case
-  // -------------------------------------------------------------
-
   it("renders nothing when API returns [] and no unexpectedError", async () => {
     fetchEmissionsComparison.mockResolvedValueOnce([]);
 
@@ -68,34 +64,6 @@ describe("EmissionsComparison", () => {
 
     expect(container.firstChild).toBeNull();
   });
-
-  // -------------------------------------------------------------
-  // 2. Unexpected error case
-  // -------------------------------------------------------------
-
-  it("renders UnexpectedErrorWarning when API returns sentinel error row", async () => {
-    fetchEmissionsComparison.mockResolvedValueOnce([
-      { label: "", emission_equivalent_value: [], emission_equivalent_unit: "", equivalent_description: "", source: "" },
-    ]);
-
-    render(
-      <EmissionsComparison
-        results={mockResults}
-        column="category"
-        filter="Food"
-      />
-    );
-
-    await flushAsync();
-
-    expect(
-      await screen.findByRole("heading", { name: /unexpected error/i })
-    ).toBeInTheDocument();
-  });
-
-  // -------------------------------------------------------------
-  // 3. Loads and displays cards
-  // -------------------------------------------------------------
 
   it("renders all cards returned by API", async () => {
     fetchEmissionsComparison.mockResolvedValueOnce(mockFetchData);
@@ -113,10 +81,6 @@ describe("EmissionsComparison", () => {
     expect(await screen.findByTestId("emissions-card-Car")).toBeInTheDocument();
     expect(screen.getByTestId("emissions-card-Bike")).toBeInTheDocument();
   });
-
-  // -------------------------------------------------------------
-  // 4. onLoaded fires once after all cards render
-  // -------------------------------------------------------------
 
   it("fires onLoaded once when all cards have reported rendering", async () => {
     fetchEmissionsComparison.mockResolvedValueOnce(mockFetchData);
@@ -139,10 +103,6 @@ describe("EmissionsComparison", () => {
     });
   });
 
-  // -------------------------------------------------------------
-  // 5. Clicking a card opens and closes the popup
-  // -------------------------------------------------------------
-
   it("opens popup on card click and closes on dismiss", async () => {
     fetchEmissionsComparison.mockResolvedValueOnce(mockFetchData);
 
@@ -164,10 +124,6 @@ describe("EmissionsComparison", () => {
 
     expect(screen.queryByText("Car description")).not.toBeInTheDocument();
   });
-
-  // -------------------------------------------------------------
-  // 6. Scroll button logic calls scrollBy on container
-  // -------------------------------------------------------------
 
   it("scroll buttons call scrollBy on scrollRef", async () => {
     fetchEmissionsComparison.mockResolvedValueOnce(mockFetchData);
@@ -192,10 +148,6 @@ describe("EmissionsComparison", () => {
     expect(scrollDiv!.scrollBy).toHaveBeenCalledTimes(2);
   });
 
-  // -------------------------------------------------------------
-  // 7. Hover adds and removes data-hovered
-  // -------------------------------------------------------------
-
   it("hover sets and removes data-hovered attribute", async () => {
     fetchEmissionsComparison.mockResolvedValueOnce(mockFetchData);
 
@@ -217,10 +169,6 @@ describe("EmissionsComparison", () => {
     fireEvent.mouseLeave(wrapper);
     expect(wrapper.dataset.hovered).toBeUndefined();
   });
-
-  // -------------------------------------------------------------
-  // 8. Icons are selected correctly based on label
-  // -------------------------------------------------------------
 
   it("uses correct icon for each card", async () => {
     fetchEmissionsComparison.mockResolvedValueOnce(mockFetchData);

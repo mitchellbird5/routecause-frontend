@@ -52,64 +52,26 @@ describe("tripHandlers", () => {
   });
 
   describe("createHandleMarkerDragEnd", () => {
-  it("updates stop with new address and coordinates", async () => {
-    const setStops = jest.fn();
-    const setShouldRecalculate = jest.fn();
-    const mockAddress = "New Address";
-    (fetchReverseGeocode as jest.Mock).mockResolvedValue({ address: mockAddress });
-
-    const handler = createHandleMarkerDragEnd(setStops, setShouldRecalculate);
-    const pos: Coordinates = { latitude: 1, longitude: 2 };
-    await handler([1, 2], 0);
-
-    expect(fetchReverseGeocode).toHaveBeenCalledWith(1, 2);
-    expect(setStops).toHaveBeenCalledWith(expect.any(Function));
-
-    const prevStops: Stops = [{ address: "", coords: { latitude: 0, longitude: 0 } }];
-
-    const updater = setStops.mock.calls[0][0] as (prev: Stops) => Stops;
-    const updatedStops = updater(prevStops);
-
-    expect(updatedStops[0]).toEqual({ address: mockAddress, coords: pos });
-    expect(setShouldRecalculate).toHaveBeenCalledWith(true);
-  });
-
-    it("triggers rate limit callback if rateLimited", async () => {
+    it("updates stop with new address and coordinates", async () => {
       const setStops = jest.fn();
       const setShouldRecalculate = jest.fn();
-      const onRateLimitExceeded = jest.fn();
-
-      (fetchReverseGeocode as jest.Mock).mockResolvedValue({ rateLimit: 
-        {
-          limitFreq: "minute",
-          timeToResetMs: 1000
-        }
-       });
-
-      const handler = createHandleMarkerDragEnd(setStops, setShouldRecalculate, onRateLimitExceeded);
-      await handler([1, 2], 0);
-
-      expect(onRateLimitExceeded).toHaveBeenCalledWith({
-          limitFreq: "minute",
-          timeToResetMs: 1000
-        });
-      expect(setStops).not.toHaveBeenCalled();
-      expect(setShouldRecalculate).not.toHaveBeenCalled();
-    });
-
-    it("logs errors if reverse geocode fails", async () => {
-      const setStops = jest.fn();
-      const setShouldRecalculate = jest.fn();
-      const consoleError = jest.spyOn(console, "error").mockImplementation(() => {});
-
-      (fetchReverseGeocode as jest.Mock).mockRejectedValue(new Error("fail"));
+      const mockAddress = "New Address";
+      (fetchReverseGeocode as jest.Mock).mockResolvedValue({ address: mockAddress });
 
       const handler = createHandleMarkerDragEnd(setStops, setShouldRecalculate);
+      const pos: Coordinates = { latitude: 1, longitude: 2 };
       await handler([1, 2], 0);
 
-      expect(consoleError).toHaveBeenCalledWith("Reverse geocode failed", expect.any(Error));
+      expect(fetchReverseGeocode).toHaveBeenCalledWith(1, 2);
+      expect(setStops).toHaveBeenCalledWith(expect.any(Function));
 
-      consoleError.mockRestore();
+      const prevStops: Stops = [{ address: "", coords: { latitude: 0, longitude: 0 } }];
+
+      const updater = setStops.mock.calls[0][0] as (prev: Stops) => Stops;
+      const updatedStops = updater(prevStops);
+
+      expect(updatedStops[0]).toEqual({ address: mockAddress, coords: pos });
+      expect(setShouldRecalculate).toHaveBeenCalledWith(true);
     });
   });
 

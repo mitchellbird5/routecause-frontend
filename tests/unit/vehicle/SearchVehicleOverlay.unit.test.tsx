@@ -1,4 +1,4 @@
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { VehicleOverlay } from "@/components/vehicle/SearchVehicleOverlay";
 import { Vehicle } from "@/types/vehicle.types";
 
@@ -100,9 +100,9 @@ describe("VehicleOverlay", () => {
   });
 
   // ---------------------------------------
-  // Selecting and confirming vehicle
+  // Selecting a vehicle
   // ---------------------------------------
-  it("allows selecting vehicle and confirming", () => {
+  it("calls onSelectVehicle when a vehicle item is clicked", () => {
     const onSelectMock = jest.fn();
 
     render(
@@ -114,13 +114,9 @@ describe("VehicleOverlay", () => {
       />
     );
 
-    // Click vehicle item (selects it)
-    const toyotaItem = screen.getByText(/Toyota Corolla \(2020\)/).closest(".vehicle-list-item")!;
-    fireEvent.click(toyotaItem);
-
-    // Click confirm button
-    const confirmButton = screen.getByRole("button", { name: "Confirm Vehicle" });
-    fireEvent.click(confirmButton);
+    // Click first vehicle list item
+    const firstVehicleItem = screen.getByText(/Toyota Corolla \(2020\)/).closest(".vehicle-list-item")!;
+    fireEvent.click(firstVehicleItem);
 
     expect(onSelectMock).toHaveBeenCalledWith(vehicles[0]);
   });

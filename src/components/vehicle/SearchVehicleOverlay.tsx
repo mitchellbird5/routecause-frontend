@@ -63,12 +63,12 @@ export function VehicleOverlay({
                 <div
                   key={v.id}
                   className="vehicle-list-item"
-                  onClick={() => {
-                    const vehicle = vehicles.find((v) => v.id === v.id);
-                    if (vehicle) onSelectVehicle(vehicle);
-                  }}
+                  onClick={() => onSelectVehicle(v)}
                 >
-                  <div className="vehicle-details">
+                  <div 
+                    className="vehicle-details"
+                    aria-label="Select Vehicle"
+                  >
                     <strong>{v.make} {v.model} ({v.modelYear})</strong>
                     <p style={{ marginLeft: "1em" }}>• Fuel: {v.fuelType}</p>
                     <p style={{ marginLeft: "1em" }}>• Transmission: {v.transmission}</p>
