@@ -4,7 +4,7 @@ import { useEffect, useState, useRef } from "react";
 import { EmissionEquivalentRow } from "@/types/emissions.types";
 import { fetchEmissionsComparison } from "@/services/emissionsService";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { emissionsIcons } from "@/styles/emissions_icons";
+import { emissionsIcons } from "@/styles/emissionsIcons";
 import { Result } from "@/types/result.types";
 import { showPopup } from "../warnings/Popup";
 

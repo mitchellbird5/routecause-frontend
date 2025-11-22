@@ -10,13 +10,12 @@ export type Stops = Stop[];
 export type Route = Coordinates[];
 
 export type WayCategorySummary = {
-  name: string;
   distance_km: number;
   percentage: number;
 };
 
 export type WayCategory = {
-  summary: WayCategorySummary[],
+  summary: Record<string, WayCategorySummary>,
   values: number[][]
 }
 

@@ -3,7 +3,8 @@
 @import './header.css';
 @import './inputs.css';
 @import './license.css';
-@import './outputs.css';
+@import './tripResults.css';
+@import './vehicleResults.css';
 @import './page.css';
 @import './vehicle.css';
 @import './markers.css';
@@ -13,7 +14,7 @@
 @import './options.css';
 @import './fuel.css';
 @import './currency.css';
-@import './toast_popup.css';
+@import './toastPopup.css';
 @import './legend.css';
 
 /* GLOBAL STYLES */

@@ -5,7 +5,7 @@ jest.mock("@/services/emissionsService", () => ({
   fetchEmissionsComparison: jest.fn(),
 }));
 
-jest.mock("@/styles/emissions_icons", () => ({
+jest.mock("@/styles/emissionsIcons", () => ({
   emissionsIcons: {
     Car: () => <div data-testid="icon-car" />,
     Bike: () => <div data-testid="icon-bike" />,
