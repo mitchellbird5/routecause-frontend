@@ -143,6 +143,7 @@ export default function Home() {
         <div className="panel map-panel">
           <DynamicMap
             routeCoords={tripResult?.route || []}
+            wayCategoryValues={tripResult?.wayCategory.values}
             stops={stops}
             setHoveredStopIndex={setHoveredStopIndex}
             isDraggingMarker={isDraggingMarker}

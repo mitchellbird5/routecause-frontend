@@ -1,0 +1,50 @@
+.map-legend {
+  position: absolute;
+  z-index: 9999;
+  top: 12px;
+  right: 12px;
+  background: white;
+  color: black;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-family: system-ui, sans-serif;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  width: max-content;
+  max-width: 90vw;          
+  pointer-events: auto;
+}
+
+.map-legend-title {
+  margin: 0 0 8px 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.map-legend-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.map-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 5px;
+  font-size: 13px;
+}
+
+.map-legend-color {
+  width: 18px;
+  height: 8px;
+  border-radius: 4px;
+  display: block;
+}
+
+.map-legend-label {
+  line-height: 1;
+  font-weight: 500;
+  transform: translateY(-1.25px);
+}

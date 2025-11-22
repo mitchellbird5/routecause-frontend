@@ -4,14 +4,18 @@ import { useEffect, useRef, useMemo, useState, useCallback } from "react";
 import { MapContainer, TileLayer, Polyline } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
-import { Stops, OsrmRoute } from "../../types/trip.types";
+import { Stops, Route } from "../../types/trip.types";
 import { Latitude, Longitude } from "../../types/distance.types";
 import { RefreshCw, Trash2 } from "lucide-react";
 import { DraggableMarker } from "../map/MapMarker";
-import { registerMapWarningPortal } from "../warnings/MapWarning";
+import { handleRoute } from "@/lib/handleRoute";
+import { pickColorForValue } from "../../types/trip.types";
+import { ORS_WAYCATEGORY } from "@/types/trip.types";
+import Legend from "../map/MapLegend";
 
 interface MapComponentProps {
-  routeCoords?: OsrmRoute;
+  routeCoords?: Route;
+  wayCategoryValues?: number[][];
   stops?: Stops;
   height?: string;
   width?: string;
@@ -26,6 +30,7 @@ interface MapComponentProps {
 
 export default function MapComponent({
   routeCoords = [],
+  wayCategoryValues,
   stops = [],
   height = "100%",
   width = "100%",
@@ -116,11 +121,12 @@ export default function MapComponent({
     }
   }, [routeComplete, onRoutePlotComplete]);
 
-  useEffect(() => {
-    const portal = document.querySelector<HTMLElement>(".map-warning-portal");
-    if (portal) registerMapWarningPortal(portal);
-  }, []);
+  const categorisedRouteCoords = useMemo(() => {
+    if (!wayCategoryValues || wayCategoryValues.length === 0) return null;
+    if (!routeCoords || routeCoords.length === 0) return null;
 
+    return handleRoute(routeCoords, wayCategoryValues);
+  }, [routeCoords, wayCategoryValues]);
 
   return (
     <div className="map-section">
@@ -151,10 +157,24 @@ export default function MapComponent({
             attribution='&copy; <a href="https://www.openrouteservice.org">OpenRouteService</a> by <a href="https://www.heigit.org/">HeiGIT</a> | &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           />
 
-          {routeCoords.length > 0 && (
+          {categorisedRouteCoords && categorisedRouteCoords.map((seg, i) => (
+            <Polyline
+              key={i}
+              positions={seg.coordinates.map(c => [c.latitude, c.longitude] as [number, number])}
+              pathOptions={{
+                color: pickColorForValue(seg.wayCategoryValue),
+                opacity: 0.9
+              }}
+            />
+          ))}
+
+          {/* fallback */}
+          {!categorisedRouteCoords && routeCoords.length > 0 && (
             <Polyline
               positions={routeCoords.map(({ latitude, longitude }) => [latitude, longitude] as [number, number])}
-              pathOptions={{ color: "#0070f3" }}
+              pathOptions={{
+                color: "#0070f3"
+              }}
             />
           )}
 
@@ -185,6 +205,17 @@ export default function MapComponent({
             />
           ))}
         </MapContainer>
+
+        {categorisedRouteCoords && (
+          <Legend 
+            categories={ORS_WAYCATEGORY} 
+            values={[
+              ...new Set(
+                categorisedRouteCoords.map(c => c.wayCategoryValue)
+              )
+            ]}
+          />
+        )}
 
         <div className="map-button-overlay" style={{ pointerEvents: tripLoading ? "none" : "auto" }}>
           <button className="map-button reset-map-button" onClick={fitAllBounds}>
