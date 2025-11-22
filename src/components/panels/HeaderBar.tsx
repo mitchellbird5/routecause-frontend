@@ -7,6 +7,8 @@ import OptionsTab from "../header/Options";
 interface HeaderBarProps {
   autoScrollEnabled: boolean;
   setAutoScrollEnabled: (value: boolean) => void;
+  useCategories: boolean;
+  setUseCategories: (value: boolean) => void;
   currency: string;
   updateCurrency: (symbol: string) => void;
 }
@@ -14,6 +16,8 @@ interface HeaderBarProps {
 export default function HeaderBar({ 
   autoScrollEnabled, 
   setAutoScrollEnabled,
+  useCategories,
+  setUseCategories,
   currency,
   updateCurrency 
 }: HeaderBarProps) {
@@ -28,6 +32,8 @@ export default function HeaderBar({
           <OptionsTab 
             autoScrollEnabled={autoScrollEnabled} 
             setAutoScrollEnabled={setAutoScrollEnabled} 
+            useCategories={useCategories}
+            setUseCategories={setUseCategories}
             currency={currency}
             updateCurrency={updateCurrency}
           />
@@ -58,6 +64,8 @@ export default function HeaderBar({
               <OptionsTab 
                 autoScrollEnabled={autoScrollEnabled} 
                 setAutoScrollEnabled={setAutoScrollEnabled} 
+                useCategories={useCategories}
+                setUseCategories={setUseCategories}
                 currency={currency}
                 updateCurrency={updateCurrency}
               />

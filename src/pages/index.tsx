@@ -19,6 +19,7 @@ import {
 import { useAutoRecalculate } from "@/hooks/useAutoRecalculate";
 import { useVehicleLoading } from "@/hooks/useVehicleLoading";
 import { useResults } from "@/hooks/useResults";
+import { useCategorisedRoute } from "@/hooks/useCategorisedRoute";
 
 const DynamicMap = dynamic(() => import("../components/panels/MapPanel"), { ssr: false });
 
@@ -108,11 +109,15 @@ export default function Home() {
     parseInt(fuelCost, 10)
   )
 
+  const {useCategories, setUseCategories} = useCategorisedRoute();
+
   return (
     <div className="trip-planner-container-dark">
       <HeaderBar
         autoScrollEnabled={autoScrollEnabled}
         setAutoScrollEnabled={setAutoScrollEnabled}
+        useCategories={useCategories}
+        setUseCategories={setUseCategories}
         currency={currency}
         updateCurrency={updateCurrency}
       />
@@ -143,7 +148,7 @@ export default function Home() {
         <div className="panel map-panel">
           <DynamicMap
             routeCoords={tripResult?.route || []}
-            wayCategoryValues={tripResult?.wayCategory.values}
+            wayCategoryValues={useCategories? tripResult?.wayCategory.values : undefined}
             stops={stops}
             setHoveredStopIndex={setHoveredStopIndex}
             isDraggingMarker={isDraggingMarker}

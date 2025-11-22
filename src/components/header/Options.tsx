@@ -9,6 +9,8 @@ import CurrencySelector from "./Currency";
 interface OptionsProps {
   autoScrollEnabled: boolean;
   setAutoScrollEnabled: (value: boolean) => void;
+  useCategories: boolean;
+  setUseCategories: (value: boolean) => void;
   currency: string;
   updateCurrency: (symbol: string) => void;
 }
@@ -16,6 +18,8 @@ interface OptionsProps {
 export default function OptionsTab({ 
   autoScrollEnabled, 
   setAutoScrollEnabled,
+  useCategories,
+  setUseCategories,
   currency,
   updateCurrency 
 }: OptionsProps) {
@@ -52,6 +56,18 @@ export default function OptionsTab({
                 type="checkbox"
                 checked={autoScrollEnabled}
                 onChange={(e) => setAutoScrollEnabled(e.target.checked)}
+              />
+              <span className="slider round"></span>
+            </label>
+          </div>
+
+          <div className="option-row">
+            <span className="option-label">Use Route Categories</span>
+            <label className="switch">
+              <input
+                type="checkbox"
+                checked={useCategories}
+                onChange={(e) => setUseCategories(e.target.checked)}
               />
               <span className="slider round"></span>
             </label>
