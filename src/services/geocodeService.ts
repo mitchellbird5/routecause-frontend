@@ -13,7 +13,8 @@ export const fetchGeocode = async (
 ): Promise<GeocodeResult | null> => {
   const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/geocode?address=${encodeURIComponent(address)}`);
 
-  handleApiError(res);
+  const errorResult = await handleApiError(res);
+  if (errorResult === null) return null;
 
   const coords = await res.json();
 
@@ -45,7 +46,8 @@ export const fetchGeocodeMulti = async (
     return [];
   }
 
-  handleApiError(res);
+  const errorResult = await handleApiError(res);
+  if (errorResult === null) return null;
 
   const data = await res.json();
 
@@ -88,7 +90,8 @@ export const fetchReverseGeocode = async (
     `${process.env.NEXT_PUBLIC_API_URL}/api/reverse-geocode?lat=${lat}&lon=${lon}`
   );
 
-  handleApiError(res);
+  const errorResult = await handleApiError(res);
+  if (errorResult === null) return null;
 
   const data = await res.json();
   return { address: data.address }

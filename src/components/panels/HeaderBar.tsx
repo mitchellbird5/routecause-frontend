@@ -3,6 +3,7 @@
 import { useState } from "react";
 import License from "../header/License";
 import OptionsTab from "../header/Options";
+import { FuelCategoryType } from "@/types/fuelCategory.types";
 
 interface HeaderBarProps {
   autoScrollEnabled: boolean;
@@ -11,6 +12,8 @@ interface HeaderBarProps {
   setUseCategories: (value: boolean) => void;
   currency: string;
   updateCurrency: (symbol: string) => void;
+  selectedNoCategoryFuelValue: FuelCategoryType;
+  setSelectedNoCategoryFuelValue: (category: FuelCategoryType) => void;
 }
 
 export default function HeaderBar({ 
@@ -19,7 +22,9 @@ export default function HeaderBar({
   useCategories,
   setUseCategories,
   currency,
-  updateCurrency 
+  updateCurrency,
+  selectedNoCategoryFuelValue,
+  setSelectedNoCategoryFuelValue 
 }: HeaderBarProps) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -36,6 +41,8 @@ export default function HeaderBar({
             setUseCategories={setUseCategories}
             currency={currency}
             updateCurrency={updateCurrency}
+            selectedNoCategoryFuelValue={selectedNoCategoryFuelValue}
+            setSelectedNoCategoryFuelValue={setSelectedNoCategoryFuelValue}
           />
         </div>
         <button
@@ -68,6 +75,8 @@ export default function HeaderBar({
                 setUseCategories={setUseCategories}
                 currency={currency}
                 updateCurrency={updateCurrency}
+                selectedNoCategoryFuelValue={selectedNoCategoryFuelValue}
+                setSelectedNoCategoryFuelValue={setSelectedNoCategoryFuelValue}
               />
             </div>
           </div>

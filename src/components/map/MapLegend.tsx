@@ -11,7 +11,7 @@ export default function Legend({
 }: LegendProps) {
   return (
     <div className="map-legend">
-      <h4 className="map-legend-title">Way Categories</h4>
+      <h4 className="map-legend-title">Road Categories</h4>
 
       <ul className="map-legend-list">
         {values.map((v, key) => (

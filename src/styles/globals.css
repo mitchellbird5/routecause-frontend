@@ -16,6 +16,7 @@
 @import './currency.css';
 @import './toastPopup.css';
 @import './legend.css';
+@import './maphover.css';
 
 /* GLOBAL STYLES */
 .lucide-icon {

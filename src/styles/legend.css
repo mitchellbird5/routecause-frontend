@@ -1,6 +1,6 @@
 .map-legend {
   position: absolute;
-  z-index: 9999;
+  z-index: 9996;
   top: 12px;
   right: 12px;
   background: white;
@@ -10,7 +10,7 @@
   font-family: system-ui, sans-serif;
   box-shadow: 0 4px 12px rgba(0,0,0,0.15);
   width: max-content;
-  max-width: 90vw;          
+  max-width: 50vw;          
   pointer-events: auto;
 }
 

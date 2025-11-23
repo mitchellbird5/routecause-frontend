@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useMemo, useState, useCallback } from "react";
+import React, { useEffect, useRef, useMemo, useState, useCallback } from "react";
 import { MapContainer, TileLayer, Polyline } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
-import { Stops, Route } from "../../types/trip.types";
+import { Stops, Route, WayCategorySummary } from "../../types/trip.types";
 import { Latitude, Longitude } from "../../types/distance.types";
 import { RefreshCw, Trash2 } from "lucide-react";
 import { DraggableMarker } from "../map/MapMarker";
@@ -12,10 +12,12 @@ import { handleRoute } from "@/lib/handleRoute";
 import { pickColorForValue } from "../../types/trip.types";
 import { ORS_WAYCATEGORY } from "@/types/trip.types";
 import Legend from "../map/MapLegend";
+import RouteHoverPopup from "../map/RouteHoverPanel";
 
 interface MapComponentProps {
-  routeCoords?: Route;
-  wayCategoryValues?: number[][];
+  routeCoords: Route | [];
+  wayCategoryValues: number[][] | null;
+  wayCategorySummary: Record<string, WayCategorySummary> | null;
   stops?: Stops;
   height?: string;
   width?: string;
@@ -29,8 +31,9 @@ interface MapComponentProps {
 }
 
 export default function MapComponent({
-  routeCoords = [],
+  routeCoords,
   wayCategoryValues,
+  wayCategorySummary,
   stops = [],
   height = "100%",
   width = "100%",
@@ -48,6 +51,8 @@ export default function MapComponent({
   const userInteractingRef = useRef(false);
   const hoverRef = useRef(false);
   const hasAutoFittedRef = useRef(false);
+  const [routeHover, setRouteHover] = useState(false);
+  const [mousePos, setMousePos] = useState<{ x: number; y: number } | null>(null);
 
   const validCoords = useMemo(
     () => stops.map((s) => s.coords).filter((c) => c.latitude !== 0 && c.longitude !== 0),
@@ -128,6 +133,38 @@ export default function MapComponent({
     return handleRoute(routeCoords, wayCategoryValues);
   }, [routeCoords, wayCategoryValues]);
 
+  useEffect(() => {
+    if (!mapRef.current || !categorisedRouteCoords) return;
+    const map = mapRef.current;
+
+    const handleMouseMove = (e: L.LeafletMouseEvent) => {
+      const tolerance = 10; // pixels
+      const point = map.latLngToContainerPoint(e.latlng);
+
+      const isNearRoute = categorisedRouteCoords.some(seg =>
+        seg.coordinates.some((coord, i) => {
+          if (i === seg.coordinates.length - 1) return false;
+          const next = seg.coordinates[i + 1];
+          const p1 = map.latLngToContainerPoint([coord.latitude, coord.longitude]);
+          const p2 = map.latLngToContainerPoint([next.latitude, next.longitude]);
+          const dist = L.LineUtil.pointToSegmentDistance(point, p1, p2);
+          return dist <= tolerance;
+        })
+      );
+
+      if (isNearRoute) setRouteHover(true);
+      else setRouteHover(false);
+    };
+
+    map.on("mousemove", handleMouseMove);
+    map.on("mouseout", () => setRouteHover(false));
+
+    return () => {
+      map.off("mousemove", handleMouseMove);
+      map.off("mouseout", () => setRouteHover(false));
+    };
+  }, [mapRef, categorisedRouteCoords]);
+
   return (
     <div className="map-section">
       <div style={{ position: "relative", height, width }}>
@@ -158,14 +195,36 @@ export default function MapComponent({
           />
 
           {categorisedRouteCoords && categorisedRouteCoords.map((seg, i) => (
-            <Polyline
-              key={i}
-              positions={seg.coordinates.map(c => [c.latitude, c.longitude] as [number, number])}
-              pathOptions={{
-                color: pickColorForValue(seg.wayCategoryValue),
-                opacity: 0.9
-              }}
-            />
+            <React.Fragment key={i}>
+              <Polyline
+                positions={seg.coordinates.map(c => [c.latitude, c.longitude])}
+                pathOptions={{
+                  color: pickColorForValue(seg.wayCategoryValue),
+                  weight: 3,
+                  opacity: 0.9,
+                }}
+              />
+
+              {/* Invisible hit area */}
+              <Polyline
+                positions={seg.coordinates.map(c => [c.latitude, c.longitude])}
+                pathOptions={{
+                  color: 'transparent', // invisible
+                  weight: 30,           // large hit area
+                  opacity: 0,
+                }}
+                eventHandlers={{
+                  mouseover: (e) => {
+                    setRouteHover(true);
+                    setMousePos({ x: e.originalEvent.clientX, y: e.originalEvent.clientY });
+                  },
+                  mouseout: () => {
+                    setRouteHover(false);
+                    setMousePos(null); // reset on exit
+                  }
+                }}
+              />
+            </React.Fragment>
           ))}
 
           {/* fallback */}
@@ -204,7 +263,16 @@ export default function MapComponent({
               draggable={!isMobile}
             />
           ))}
+
         </MapContainer>
+
+        {routeHover && wayCategorySummary && categorisedRouteCoords && (
+          <RouteHoverPopup 
+            summaryData={wayCategorySummary} 
+            position={mousePos} 
+          />
+        )}
+
 
         {categorisedRouteCoords && (
           <Legend 

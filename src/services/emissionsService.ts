@@ -10,7 +10,8 @@ export const fetchEmissionsComparison = async (
   const queryString = `column=${encodeURIComponent(column)}&filter=${encodeURIComponent(filter)}&emissions=${emissions.join(",")}`;
   const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/emissions-comparison?${queryString}`);
 
-  handleApiError(res);
+  const errorResult = await handleApiError(res);
+  if (errorResult === null) return null;
 
   return res.json();
 };

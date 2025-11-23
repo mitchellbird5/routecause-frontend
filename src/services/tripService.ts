@@ -7,22 +7,23 @@ import { handleApiError } from "@/lib/handleError";
 export const fetchTripResults = async(
     locations: Coordinates[],
 ): Promise<TripResult | null> => {
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/trip`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          locations
-        }),
-    });
+  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/trip`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        locations
+      }),
+  });
 
-    if (res.status === 520) { 
-      const data = await res.json();
-      showMapWarning(`⚠ ${data.error}`)
-      return null;
-    }
+  if (res.status === 520) { 
+    const data = await res.json();
+    showMapWarning(`⚠ ${data.error}`)
+    return null;
+  }
 
-    handleApiError(res);
+  const errorResult = await handleApiError(res);
+  if (errorResult === null) return null;
 
-    return res.json();
+  return res.json();
 };
 

@@ -20,6 +20,7 @@ import { useAutoRecalculate } from "@/hooks/useAutoRecalculate";
 import { useVehicleLoading } from "@/hooks/useVehicleLoading";
 import { useResults } from "@/hooks/useResults";
 import { useCategorisedRoute } from "@/hooks/useCategorisedRoute";
+import { useNoCategorySelect } from "@/hooks/useNoCategoryFuelValue";
 
 const DynamicMap = dynamic(() => import("../components/panels/MapPanel"), { ssr: false });
 
@@ -103,10 +104,13 @@ export default function Home() {
     tripVersion,
   });
 
+  const {selectedNoCategoryFuelValue, setSelectedNoCategoryFuelValue} = useNoCategorySelect();
+
   const results = useResults(
     tripResult,
     selectedVehicles,
-    parseInt(fuelCost, 10)
+    parseInt(fuelCost, 10),
+    selectedNoCategoryFuelValue
   )
 
   const {useCategories, setUseCategories} = useCategorisedRoute();
@@ -120,6 +124,8 @@ export default function Home() {
         setUseCategories={setUseCategories}
         currency={currency}
         updateCurrency={updateCurrency}
+        selectedNoCategoryFuelValue={selectedNoCategoryFuelValue}
+        setSelectedNoCategoryFuelValue={setSelectedNoCategoryFuelValue}
       />
 
       <div className="main-panel">
@@ -148,7 +154,8 @@ export default function Home() {
         <div className="panel map-panel">
           <DynamicMap
             routeCoords={tripResult?.route || []}
-            wayCategoryValues={useCategories? tripResult?.wayCategory.values : undefined}
+            wayCategoryValues={tripResult?.wayCategory.values || null}
+            wayCategorySummary={tripResult?.wayCategory.summary || null}
             stops={stops}
             setHoveredStopIndex={setHoveredStopIndex}
             isDraggingMarker={isDraggingMarker}

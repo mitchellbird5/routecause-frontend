@@ -10,7 +10,7 @@ interface PopupProps {
   onClose: () => void;
 }
 
-const Popup: React.FC<PopupProps> = ({ message, title, onClose }) => {
+const Popup: React.FC<PopupProps> = ({ title, message, onClose }) => {
   return (
     <div className="emission-popup-overlay">
       <div className="emission-popup-card">
@@ -35,8 +35,8 @@ const Popup: React.FC<PopupProps> = ({ message, title, onClose }) => {
 // --- Popup manager ---
 interface PopupData {
   id: number;
-  message: string;
   title: string;
+  message: string;
 }
 
 let popup: PopupData | null = null;
@@ -64,8 +64,8 @@ function renderPopup() {
   r.render(
     <Popup
       key={popup.id}
-      message={popup.message}
       title={popup.title}
+      message={popup.message}
       onClose={clearPopup}
     />
   );
@@ -77,13 +77,13 @@ function clearPopup() {
 }
 
 // --- Function you can call anywhere ---
-export function showPopup(message: string, title: string) {
+export function showPopup(title: string, message: string, ) {
   if (typeof window === "undefined") return;
 
   popup = {
     id: Date.now() + Math.random(),
-    message,
-    title
+    title,
+    message
   };
 
   renderPopup();

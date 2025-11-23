@@ -8,7 +8,8 @@ export const fetchVehicles = async (
 ): Promise<Vehicle[] | null> => {
   const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/vehicles?make=${make}&model=${model}&year=${year}`);
 
-  handleApiError(res);
+  const errorResult = await handleApiError(res);
+  if (errorResult === null) return null;
 
   return res.json();
 };

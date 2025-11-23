@@ -5,6 +5,8 @@ import { createPortal } from "react-dom";
 import { Settings } from "lucide-react";
 import ThemeToggle from "./ThemeToggle";
 import CurrencySelector from "./Currency";
+import NoCategoryFuelSelect from "./NoCategoryFuelSelect";
+import { FuelCategoryType } from "@/types/fuelCategory.types";
 
 interface OptionsProps {
   autoScrollEnabled: boolean;
@@ -13,6 +15,8 @@ interface OptionsProps {
   setUseCategories: (value: boolean) => void;
   currency: string;
   updateCurrency: (symbol: string) => void;
+  selectedNoCategoryFuelValue: FuelCategoryType;
+  setSelectedNoCategoryFuelValue: (category: FuelCategoryType) => void;
 }
 
 export default function OptionsTab({ 
@@ -21,7 +25,9 @@ export default function OptionsTab({
   useCategories,
   setUseCategories,
   currency,
-  updateCurrency 
+  updateCurrency,
+  selectedNoCategoryFuelValue,
+  setSelectedNoCategoryFuelValue 
 }: OptionsProps) {
   const [isVisible, setIsVisible] = useState(false);
 
@@ -78,6 +84,14 @@ export default function OptionsTab({
             <CurrencySelector
               selectedCurrency={currency}
               onCurrencyChange={updateCurrency}
+            />
+          </div>
+
+          <div className="option-row">
+            <span className="option-label">Fuel consumption to use for &quot;No Category&quot; roads</span>
+            <NoCategoryFuelSelect
+              selectedCategory={selectedNoCategoryFuelValue}
+              onSelectedCategory={setSelectedNoCategoryFuelValue}
             />
           </div>
 
