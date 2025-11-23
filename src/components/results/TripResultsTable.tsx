@@ -33,25 +33,16 @@ export default function TripResultsTable({
     }
   }, [loading, onLoaded]);
 
-  const categoryEntries = trip?.wayCategory
-    ? Object.entries(trip.wayCategory.summary)
-    : [];
-
   const headers = [
     "Distance",
     "Hours",
     "Minutes",
-    ...categoryEntries.flatMap(([name]) => [`Distance (${name})`, `Percentage (${name})`])
   ];
 
   const values = [
     loading ? "-" : `${trip?.distance_km?.toFixed(2)} km`,
     loading ? "-" : trip?.hours ?? "-",
     loading ? "-" : trip?.minutes ?? "-",
-    ...categoryEntries.flatMap(([_, val]) => [
-      loading ? "-" : `${val.distance_km.toFixed(2)} km`,
-      loading ? "-" : `${val.percentage.toFixed(2)} %`
-    ])
   ];
 
   return (

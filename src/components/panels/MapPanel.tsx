@@ -165,6 +165,20 @@ export default function MapComponent({
     };
   }, [mapRef, categorisedRouteCoords]);
 
+  useEffect(() => {
+    if (!mapRef.current) return;
+
+    const map = mapRef.current;
+
+    const close = () => setRouteHover(false);
+    
+    map.on("click", close);
+
+    return () => {
+      map.off("click", close);
+    };
+  }, []);
+
   return (
     <div className="map-section">
       <div style={{ position: "relative", height, width }}>
@@ -213,16 +227,26 @@ export default function MapComponent({
                   weight: 30,           // large hit area
                   opacity: 0,
                 }}
-                eventHandlers={{
-                  mouseover: (e) => {
-                    setRouteHover(true);
-                    setMousePos({ x: e.originalEvent.clientX, y: e.originalEvent.clientY });
-                  },
-                  mouseout: () => {
-                    setRouteHover(false);
-                    setMousePos(null); // reset on exit
-                  }
-                }}
+                eventHandlers={
+                  isMobile?
+                    {
+                      click: (e) => {
+                        const { clientX, clientY } = (e as L.LeafletMouseEvent).originalEvent;
+                        setMousePos({ x: clientX, y: clientY });
+                        setRouteHover(true);
+                      },
+                    } :
+                    {
+                      mouseover: (e) => {
+                        setRouteHover(true);
+                        setMousePos({ x: e.originalEvent.clientX, y: e.originalEvent.clientY });
+                      },
+                      mouseout: () => {
+                        setRouteHover(false);
+                        setMousePos(null); // reset on exit
+                      },
+                    }
+                }
               />
             </React.Fragment>
           ))}
@@ -267,10 +291,12 @@ export default function MapComponent({
         </MapContainer>
 
         {routeHover && wayCategorySummary && categorisedRouteCoords && (
-          <RouteHoverPopup 
-            summaryData={wayCategorySummary} 
-            position={mousePos} 
-          />
+          <div className="map-panel-overlay-wrapper">
+            <RouteHoverPopup 
+              summaryData={wayCategorySummary} 
+              position={mousePos} 
+            />
+          </div>
         )}
 
 
