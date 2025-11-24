@@ -1,6 +1,6 @@
 // __tests__/useStops.test.tsx
 import { renderHook, act } from "@testing-library/react";
-import { useStops } from "@/hooks/useStops";
+import { useStops } from "@/hooks/trip/useStops";
 import { fetchGeocode } from "@/services/geocodeService";
 
 // Mock fetchGeocode

@@ -1,5 +1,5 @@
 import { renderHook, act } from "@testing-library/react";
-import { useFuelCost } from "@/hooks/useFuelCost";
+import { useFuelCost } from "@/hooks/options/useFuelCost";
 import { showPopup } from "@/components/warnings/Popup";
 
 jest.mock("@/components/warnings/Popup", () => ({

@@ -2,25 +2,25 @@
 
 import { useMemo } from "react";
 import dynamic from "next/dynamic";
-import { useStops } from "@/hooks/useStops";
-import { useTripPlanner } from "@/hooks/useTripPlanner";
-import { useAutoScroll } from "@/hooks/useAutoScroll";
+import { useStops } from "@/hooks/trip/useStops";
+import { useTripPlanner } from "@/hooks/trip/useTripPlanner";
+import { useAutoScroll } from "@/hooks/options/useAutoScroll";
 import HeaderBar from "../components/panels/HeaderBar";
 import ResultsPanel from "@/components/panels/ResultsPanel";
-import { useMapState } from "@/hooks/useMap";
+import { useMapState } from "@/hooks/map/useMap";
 import { VehicleTripPanel } from "@/components/panels/VehicleTripPanel";
-import { useCurrency } from "@/hooks/useCurrency";
-import { useFuelCost } from "@/hooks/useFuelCost";
+import { useCurrency } from "@/hooks/options/useCurrency";
+import { useFuelCost } from "@/hooks/options/useFuelCost";
 import {
   createClearStopResults,
   createClearTrip,
   createHandleMarkerDragEnd,
 } from "@/lib/tripHandlers";
-import { useAutoRecalculate } from "@/hooks/useAutoRecalculate";
-import { useVehicleLoading } from "@/hooks/useVehicleLoading";
+import { useAutoRecalculate } from "@/hooks/trip/useAutoRecalculate";
+import { useVehicleLoading } from "@/hooks/vehicle/useVehicleLoading";
 import { useResults } from "@/hooks/useResults";
-import { useCategorisedRoute } from "@/hooks/useCategorisedRoute";
-import { useNoCategorySelect } from "@/hooks/useNoCategoryFuelValue";
+import { useCategorisedRoute } from "@/hooks/trip/useCategorisedRoute";
+import { useNoCategorySelect } from "@/hooks/options/useNoCategoryFuelValue";
 
 const DynamicMap = dynamic(() => import("../components/panels/MapPanel"), { ssr: false });
 
