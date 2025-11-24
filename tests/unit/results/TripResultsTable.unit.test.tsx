@@ -5,10 +5,23 @@ import { Result } from "@/types/result.types";
 
 describe("TripResultsTable", () => {
   const mockTripResult: TripResult = {
-    distance_km: 120.456,
+    distance_km: 123.45,
     hours: 2,
-    minutes: 30,
-    route: []
+    minutes: 15,
+    route: [
+      { latitude: -36.892045, longitude: 174.846594 },
+      { latitude: -36.890000, longitude: 174.850000 },
+      { latitude: -36.885000, longitude: 174.855000 },
+    ],
+    wayCategory: {
+      summary: {
+        1: { distance_km: 80, percentage: 65 },
+        2: { distance_km: 43.45, percentage: 35 },
+      },
+      values: [
+        [1, 1, 2], // Each segment corresponds to a category
+      ],
+    },
   };
 
   const results: Result[] = [
@@ -67,12 +80,12 @@ describe("TripResultsTable", () => {
     );
 
     // Scope to the first (trip) table
-    const tripTable = screen.getByText("Distance (km)").closest("table")!;
+    const tripTable = screen.getByText("Distance").closest("table")!;
     const tripScope = within(tripTable);
 
-    expect(tripScope.getByText("120.46")).toBeInTheDocument();
+    expect(tripScope.getByText("123.45 km")).toBeInTheDocument();
     expect(tripScope.getByText("2")).toBeInTheDocument();
-    expect(tripScope.getByText("30")).toBeInTheDocument();
+    expect(tripScope.getByText("15")).toBeInTheDocument();
   });
 
   it("calls onLoaded callback once when data is loaded", () => {

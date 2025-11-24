@@ -33,6 +33,10 @@ describe("useTripPlanner", () => {
       fuel_used_l: 10, 
       co2_kg: 25, 
       route: [{ latitude: 1, longitude: 1 }], 
+      wayCategory: {
+        summary: {},
+        values: [],
+      },
     } as TripResult;
     (fetchTripResults as jest.Mock).mockResolvedValue(mockResult);
 
@@ -61,6 +65,10 @@ describe("useTripPlanner", () => {
       fuel_used_l: 10, 
       co2_kg: 25, 
       route: [{ latitude: 1, longitude: 1 }], 
+      wayCategory: {
+        summary: {},
+        values: [],
+      },
     } as TripResult;
     (fetchTripResults as jest.Mock).mockResolvedValue(mockResult);
 
@@ -97,7 +105,11 @@ describe("useTripPlanner", () => {
         hours: 1, 
         minutes: 40, 
         distance_km: 100,
-        route: [] 
+        route: [],
+        wayCategory: {
+          summary: {},
+          values: [],
+        },
       });
       await fetchPromise;
     });

@@ -14,7 +14,7 @@ import { ORS_WAYCATEGORY } from "@/types/trip.types";
 import Legend from "../map/MapLegend";
 import RouteHoverPopup from "../map/RouteHoverPanel";
 
-interface MapComponentProps {
+export interface MapComponentProps {
   routeCoords: Route | [];
   wayCategoryValues: number[][] | null;
   wayCategorySummary: Record<string, WayCategorySummary> | null;

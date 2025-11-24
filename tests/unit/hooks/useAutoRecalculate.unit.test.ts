@@ -2,7 +2,6 @@
 import { renderHook } from "@testing-library/react";
 import { useAutoRecalculate } from "@/hooks/useAutoRecalculate";
 import { Stops } from "@/types/trip.types";
-import { Vehicle } from "@/types/vehicle.types";
 
 describe("useAutoRecalculate", () => {
   let stops: Stops;

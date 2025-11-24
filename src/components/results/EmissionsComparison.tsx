@@ -178,7 +178,7 @@ const EmissionCard = ({
       <ul className="emissions-card-values-list">
         {row.emission_equivalent_value.map((v, index) => (
           <li key={index}>
-            {index + 1}) {v.toFixed(2)} {row.emission_equivalent_unit}
+            ({index + 1}) {v.toFixed(2)} {row.emission_equivalent_unit}
           </li>
         ))}
       </ul>

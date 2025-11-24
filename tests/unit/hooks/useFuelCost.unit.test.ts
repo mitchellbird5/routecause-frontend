@@ -69,8 +69,8 @@ describe("useFuelCost hook", () => {
     });
 
     expect(showPopup).toHaveBeenCalledWith(
-      "Input Error",
-      "Invalid fuel price input."
+      "Invalid fuel price input.",
+      "Input Error"
     );
 
     // fuelCost should not change

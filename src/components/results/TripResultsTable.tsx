@@ -40,7 +40,7 @@ export default function TripResultsTable({
   ];
 
   const values = [
-    loading ? "-" : `${trip?.distance_km?.toFixed(2)} km`,
+    loading ? "-" : trip?.distance_km != null ? `${trip.distance_km.toFixed(2)} km` : "-",
     loading ? "-" : trip?.hours ?? "-",
     loading ? "-" : trip?.minutes ?? "-",
   ];
