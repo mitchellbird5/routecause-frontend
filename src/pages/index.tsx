@@ -21,6 +21,7 @@ import { useVehicleLoading } from "@/hooks/vehicle/useVehicleLoading";
 import { useResults } from "@/hooks/results/useResults";
 import { useCategorisedRoute } from "@/hooks/trip/useCategorisedRoute";
 import { useNoCategorySelect } from "@/hooks/options/useNoCategoryFuelValue";
+import { useCursorWhileAny } from "@/lib/setCursor";
 
 const DynamicMap = dynamic(() => import("../components/panels/MapPanel"), { ssr: false });
 
@@ -114,6 +115,12 @@ export default function Home() {
   )
 
   const {useCategories, setUseCategories} = useCategorisedRoute();
+
+  useCursorWhileAny([
+    vehicleLoading,
+    tripLoading,
+    shouldRecalculate
+  ]);
 
   return (
     <div className="trip-planner-container-dark">

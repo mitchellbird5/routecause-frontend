@@ -5,6 +5,10 @@
   display: flex;
 }
 
+.leaflet-container {
+  cursor: move !important; /* default cursor */
+}
+
 .map-section > .leaflet-container {
   width: 100%;
   height: 100%;
