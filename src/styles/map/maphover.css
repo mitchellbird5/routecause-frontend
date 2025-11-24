@@ -53,7 +53,3 @@
   font-size: 0.75em;
   font-weight: 450;
 }
-
-.leaflet-interactive {
-  cursor: default !important; /* stops cursor changing on hover over polylines */
-}

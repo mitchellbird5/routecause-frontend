@@ -215,7 +215,7 @@ export default function MapComponent({
                 pathOptions={{
                   color: pickColorForValue(seg.wayCategoryValue),
                   weight: 3,
-                  opacity: 0.9,
+                  opacity: 0.9
                 }}
               />
 
@@ -226,6 +226,8 @@ export default function MapComponent({
                   color: 'transparent', // invisible
                   weight: 30,           // large hit area
                   opacity: 0,
+                  className: "polyline-hover-pointer",
+                  interactive: true
                 }}
                 eventHandlers={
                   isMobile?
@@ -238,10 +240,14 @@ export default function MapComponent({
                     } :
                     {
                       mouseover: (e) => {
+                        const target = e.target.getElement();
+                        if (target) target.style.cursor = 'auto';  
                         setRouteHover(true);
                         setMousePos({ x: e.originalEvent.clientX, y: e.originalEvent.clientY });
                       },
-                      mouseout: () => {
+                      mouseout: (e) => {
+                        const target = e.target.getElement();
+                        if (target) target.style.cursor = '';
                         setRouteHover(false);
                         setMousePos(null); // reset on exit
                       },
@@ -256,7 +262,8 @@ export default function MapComponent({
             <Polyline
               positions={routeCoords.map(({ latitude, longitude }) => [latitude, longitude] as [number, number])}
               pathOptions={{
-                color: "#0070f3"
+                color: "#0070f3",
+                className: "polyline-hover-pointer"
               }}
             />
           )}

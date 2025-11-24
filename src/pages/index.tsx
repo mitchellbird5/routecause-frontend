@@ -18,7 +18,7 @@ import {
 } from "@/lib/tripHandlers";
 import { useAutoRecalculate } from "@/hooks/trip/useAutoRecalculate";
 import { useVehicleLoading } from "@/hooks/vehicle/useVehicleLoading";
-import { useResults } from "@/hooks/useResults";
+import { useResults } from "@/hooks/results/useResults";
 import { useCategorisedRoute } from "@/hooks/trip/useCategorisedRoute";
 import { useNoCategorySelect } from "@/hooks/options/useNoCategoryFuelValue";
 

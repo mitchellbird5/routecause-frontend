@@ -36,6 +36,11 @@
   font-size: 12px; /* optional: adjust size */
 }
 
+.polyline-hover-pointer {
+  cursor: auto !important;  /* override any default Leaflet cursor */
+  pointer-events: all !important;      /* make sure hover/click still works */
+}
+
 /* =========================
    MAP LOADING OVERLAY
    ========================= */
