@@ -186,7 +186,7 @@ export default function MapComponent({
           <div className="map-loading-overlay">
             <div className="map-spinner" aria-label="Map Section Spinner"></div>
             <p className="text-black !important text-center">
-              This can sometimes take several minutes...
+              This can sometimes take a few minutes...
             </p>
           </div>
         )}
