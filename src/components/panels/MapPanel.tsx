@@ -18,6 +18,7 @@ export interface MapComponentProps {
   routeCoords: Route | [];
   wayCategoryValues: number[][] | null;
   wayCategorySummary: Record<string, WayCategorySummary> | null;
+  useCategories: boolean;
   stops?: Stops;
   height?: string;
   width?: string;
@@ -34,6 +35,7 @@ export default function MapComponent({
   routeCoords,
   wayCategoryValues,
   wayCategorySummary,
+  useCategories,
   stops = [],
   height = "100%",
   width = "100%",
@@ -163,7 +165,7 @@ export default function MapComponent({
       map.off("mousemove", handleMouseMove);
       map.off("mouseout", () => setRouteHover(false));
     };
-  }, [mapRef, categorisedRouteCoords]);
+  }, [mapRef, categorisedRouteCoords, useCategories]);
 
   useEffect(() => {
     if (!mapRef.current) return;
@@ -208,7 +210,7 @@ export default function MapComponent({
             attribution='&copy; <a href="https://www.openrouteservice.org">OpenRouteService</a> by <a href="https://www.heigit.org/">HeiGIT</a> | &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           />
 
-          {categorisedRouteCoords && categorisedRouteCoords.map((seg, i) => (
+          {categorisedRouteCoords && useCategories && categorisedRouteCoords.map((seg, i) => (
             <React.Fragment key={i}>
               <Polyline
                 positions={seg.coordinates.map(c => [c.latitude, c.longitude])}
@@ -258,7 +260,7 @@ export default function MapComponent({
           ))}
 
           {/* fallback */}
-          {!categorisedRouteCoords && routeCoords.length > 0 && (
+          {!useCategories && routeCoords.length > 0 && (
             <Polyline
               positions={routeCoords.map(({ latitude, longitude }) => [latitude, longitude] as [number, number])}
               pathOptions={{
@@ -297,7 +299,7 @@ export default function MapComponent({
 
         </MapContainer>
 
-        {routeHover && wayCategorySummary && categorisedRouteCoords && (
+        {routeHover && wayCategorySummary && useCategories && categorisedRouteCoords && (
           <div className="map-panel-overlay-wrapper">
             <RouteHoverPopup 
               summaryData={wayCategorySummary} 
@@ -307,7 +309,7 @@ export default function MapComponent({
         )}
 
 
-        {categorisedRouteCoords && (
+        {categorisedRouteCoords && useCategories && (
           <Legend 
             categories={ORS_WAYCATEGORY} 
             values={[

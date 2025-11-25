@@ -105,7 +105,12 @@ export default function Home() {
     tripVersion,
   });
 
-  const {selectedNoCategoryFuelValue, setSelectedNoCategoryFuelValue} = useNoCategorySelect();
+  const {useCategories, setUseCategories} = useCategorisedRoute();
+
+  const {
+    selectedNoCategoryFuelValue, 
+    setSelectedNoCategoryFuelValue
+  } = useNoCategorySelect();
 
   const results = useResults(
     tripResult,
@@ -113,8 +118,6 @@ export default function Home() {
     parseInt(fuelCost, 10),
     selectedNoCategoryFuelValue
   )
-
-  const {useCategories, setUseCategories} = useCategorisedRoute();
 
   useCursorWhileAny([
     vehicleLoading,
@@ -163,6 +166,7 @@ export default function Home() {
             routeCoords={tripResult?.route || []}
             wayCategoryValues={tripResult?.wayCategory.values || null}
             wayCategorySummary={tripResult?.wayCategory.summary || null}
+            useCategories={useCategories}
             stops={stops}
             setHoveredStopIndex={setHoveredStopIndex}
             isDraggingMarker={isDraggingMarker}
