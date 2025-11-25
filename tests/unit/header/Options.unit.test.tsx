@@ -31,7 +31,7 @@ describe("OptionsTab", () => {
   const getDefaultProps = () => ({
     autoScrollEnabled: false,
     setAutoScrollEnabled,
-    useCategories: false,
+    useCategories: true,
     setUseCategories,
     currency: "$",
     updateCurrency,
@@ -59,6 +59,34 @@ describe("OptionsTab", () => {
     expect(panel).toHaveTextContent("Use Route Categories");
     expect(panel).toHaveTextContent("Currency");
     expect(panel).toHaveTextContent("Fuel consumption to use for \"No Category\" roads");
+  });
+
+    it("removes fuel consumption option when falsse", () => {
+    render(
+      <OptionsTab 
+        autoScrollEnabled={true}
+        setAutoScrollEnabled={setAutoScrollEnabled}
+        useCategories={false}
+        setUseCategories={setUseCategories}
+        currency={"$"}
+        updateCurrency={updateCurrency}
+        selectedNoCategoryFuelValue={"City" as FuelCategoryType}
+        setSelectedNoCategoryFuelValue={setSelectedNoCategoryFuelValue}
+      />
+    );
+    fireEvent.click(screen.getByRole("button"));
+
+    const overlay = document.body.querySelector(".license-overlay");
+    expect(overlay).toBeInTheDocument();
+
+    const panel = overlay!.querySelector(".options-panel");
+    expect(panel).toBeInTheDocument();
+    expect(panel).toHaveTextContent("Settings");
+    expect(panel).toHaveTextContent("Dark Mode");
+    expect(panel).toHaveTextContent("Auto Scroll to Results");
+    expect(panel).toHaveTextContent("Use Route Categories");
+    expect(panel).toHaveTextContent("Currency");
+    expect(panel).not.toHaveTextContent("Fuel consumption to use for \"No Category\" roads");
   });
 
   it("closes modal when overlay is clicked", () => {

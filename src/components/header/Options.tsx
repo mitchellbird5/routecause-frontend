@@ -87,14 +87,15 @@ export default function OptionsTab({
             />
           </div>
 
-          <div className="option-row">
-            <span className="option-label">Fuel consumption to use for &quot;No Category&quot; roads</span>
-            <NoCategoryFuelSelect
-              selectedCategory={selectedNoCategoryFuelValue}
-              onSelectedCategory={setSelectedNoCategoryFuelValue}
-            />
-          </div>
-
+          {useCategories &&
+            <div className="option-row">
+              <span className="option-label">Fuel consumption to use for &quot;No Category&quot; roads</span>
+              <NoCategoryFuelSelect
+                selectedCategory={selectedNoCategoryFuelValue}
+                onSelectedCategory={setSelectedNoCategoryFuelValue}
+              />
+            </div>
+          }
 
         </div>
       </div>

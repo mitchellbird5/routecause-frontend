@@ -19,7 +19,7 @@ import {
 import { useAutoRecalculate } from "@/hooks/trip/useAutoRecalculate";
 import { useVehicleLoading } from "@/hooks/vehicle/useVehicleLoading";
 import { useResults } from "@/hooks/results/useResults";
-import { useCategorisedRoute } from "@/hooks/trip/useCategorisedRoute";
+import { useCategorisedRouteFlag } from "@/hooks/trip/useCategorisedRouteFlag";
 import { useNoCategorySelect } from "@/hooks/options/useNoCategoryFuelValue";
 import { useCursorWhileAny } from "@/lib/setCursor";
 
@@ -105,7 +105,12 @@ export default function Home() {
     tripVersion,
   });
 
-  const {selectedNoCategoryFuelValue, setSelectedNoCategoryFuelValue} = useNoCategorySelect();
+  const {useCategoriesFlag, setUseCategoriesFlag} = useCategorisedRouteFlag();
+
+  const {
+    selectedNoCategoryFuelValue, 
+    setSelectedNoCategoryFuelValue
+  } = useNoCategorySelect();
 
   const results = useResults(
     tripResult,
@@ -113,8 +118,6 @@ export default function Home() {
     parseInt(fuelCost, 10),
     selectedNoCategoryFuelValue
   )
-
-  const {useCategories, setUseCategories} = useCategorisedRoute();
 
   useCursorWhileAny([
     vehicleLoading,
@@ -127,8 +130,8 @@ export default function Home() {
       <HeaderBar
         autoScrollEnabled={autoScrollEnabled}
         setAutoScrollEnabled={setAutoScrollEnabled}
-        useCategories={useCategories}
-        setUseCategories={setUseCategories}
+        useCategories={useCategoriesFlag}
+        setUseCategories={setUseCategoriesFlag}
         currency={currency}
         updateCurrency={updateCurrency}
         selectedNoCategoryFuelValue={selectedNoCategoryFuelValue}
@@ -163,6 +166,7 @@ export default function Home() {
             routeCoords={tripResult?.route || []}
             wayCategoryValues={tripResult?.wayCategory.values || null}
             wayCategorySummary={tripResult?.wayCategory.summary || null}
+            useCategories={useCategoriesFlag}
             stops={stops}
             setHoveredStopIndex={setHoveredStopIndex}
             isDraggingMarker={isDraggingMarker}

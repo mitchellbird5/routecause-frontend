@@ -101,6 +101,7 @@ describe("MapComponent", () => {
     routeCoords: defaultRouteCoords,
     wayCategoryValues: defaultWayCategoryValues,
     wayCategorySummary: defaultWayCategorySummary,
+    useCategories: true,
     stops: defaultStops,
     height: "500px",
     width: "500px",
