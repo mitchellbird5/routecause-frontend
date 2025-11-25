@@ -1,6 +1,6 @@
 // __tests__/useAutoScroll.test.tsx
 import { renderHook } from "@testing-library/react";
-import { useAutoScroll } from "@/hooks/useAutoScroll";
+import { useAutoScroll } from "@/hooks/options/useAutoScroll";
 import { scrollToSection } from "@/lib/scroll";
 
 // Mock scrollToSection
@@ -31,6 +31,10 @@ describe("useAutoScroll", () => {
             hours: 2,
             minutes: 15,
             route: [],
+            wayCategory: {
+              summary: {},
+              values: [],
+            },
           },
           routePlotted: true,
           emissionsLoaded,
@@ -77,6 +81,10 @@ describe("useAutoScroll", () => {
           hours: 2,
           minutes: 15,
           route: [],
+          wayCategory: {
+            summary: {},
+            values: [],
+          },
         },
         routePlotted: false,
         emissionsLoaded: { car: true },
@@ -98,6 +106,10 @@ describe("useAutoScroll", () => {
           hours: 2,
           minutes: 15,
           route: [],
+          wayCategory: {
+            summary: {},
+            values: [],
+          },
         },
         routePlotted: true,
         emissionsLoaded: { car: true, bike: false },
@@ -119,6 +131,10 @@ describe("useAutoScroll", () => {
           hours: 2,
           minutes: 15,
           route: [],
+          wayCategory: {
+            summary: {},
+            values: [],
+          },
         },
         routePlotted: true,
         emissionsLoaded: { car: true, bike: true },
@@ -144,6 +160,10 @@ describe("useAutoScroll", () => {
             hours: 2,
             minutes: 15,
             route: [],
+            wayCategory: {
+              summary: {},
+              values: [],
+            },
           },
           routePlotted: true,
           emissionsLoaded,

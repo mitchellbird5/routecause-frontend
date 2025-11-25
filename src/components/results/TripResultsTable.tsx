@@ -1,22 +1,31 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { TripResult } from "@/types/trip.types";
 
 export interface TripResultsTableProps {
-  trip: TripResult| null;
+  trip: TripResult | null;
   loading?: boolean;
-  onLoaded?: () => void; // new prop
+  onLoaded?: () => void;
 }
 
-export default function TripResultsTable({ 
+export default function TripResultsTable({
   trip,
-  loading = false, 
-  onLoaded 
+  loading = false,
+  onLoaded
 }: TripResultsTableProps) {
   const hasReportedLoaded = useRef(false);
+  const [isMobile, setIsMobile] = useState(false);
 
-  // Trigger onLoaded once data is actually populated
+  // Track screen size
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth <= 768);
+    handleResize();
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  // Trigger onLoaded once
   useEffect(() => {
     if (!hasReportedLoaded.current && !loading) {
       onLoaded?.();
@@ -24,30 +33,53 @@ export default function TripResultsTable({
     }
   }, [loading, onLoaded]);
 
+  const headers = [
+    "Distance",
+    "Hours",
+    "Minutes",
+  ];
+
+  const values = [
+    loading ? "-" : trip?.distance_km != null ? `${trip.distance_km.toFixed(2)} km` : "-",
+    loading ? "-" : trip?.hours ?? "-",
+    loading ? "-" : trip?.minutes ?? "-",
+  ];
+
   return (
     <div className="results-section">
       <h2 className="results-title">Trip Results</h2>
 
-      {/* Existing table */}
-        <table 
-          className="results-table"
-          aria-label="Trip Results"
-        >
-          <thead>
-            <tr>
-              <th>Distance (km)</th>
-              <th>Hours</th>
-              <th>Minutes</th>
-            </tr>
-          </thead>
+      <table className="trip-results-table" aria-label="Trip Results">
+        {!isMobile ? (
+          // Desktop horizontal table
+          <>
+            <thead>
+              <tr>
+                {headers.map((h, idx) => (
+                  <th key={idx}>{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                {values.map((v, idx) => (
+                  <td key={idx}>{v}</td>
+                ))}
+              </tr>
+            </tbody>
+          </>
+        ) : (
+          // Mobile transposed table
           <tbody>
-            <tr>
-              <td>{loading ? "-" : trip?.distance_km?.toFixed(2) ?? "-"}</td>
-              <td>{loading ? "-" : trip?.hours ?? "-"}</td>
-              <td>{loading ? "-" : trip?.minutes ?? "-"}</td>
-            </tr>
+            {headers.map((header, idx) => (
+              <tr key={idx}>
+                <th>{header}</th>
+                <td>{values[idx]}</td>
+              </tr>
+            ))}
           </tbody>
-        </table>
+        )}
+      </table>
     </div>
   );
 }

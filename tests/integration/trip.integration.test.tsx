@@ -19,7 +19,7 @@ describe("TripPlanner Integration", () => {
       ],
       hoveredStopIndex: null,
       isDraggingMarker: false,
-      loading: false,
+      tripLoading: false,
       onStopChange: jest.fn(),
       addStop: jest.fn(),
       removeStop: jest.fn(),

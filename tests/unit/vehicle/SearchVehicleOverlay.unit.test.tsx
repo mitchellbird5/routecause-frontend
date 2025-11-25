@@ -154,6 +154,6 @@ describe("VehicleOverlay", () => {
     );
 
     expect(screen.getByLabelText("Vehicle Section Spinner")).toBeInTheDocument();
-    expect(screen.getByText("This can sometimes take several minutes...")).toBeInTheDocument();
+    expect(screen.getByText("This can sometimes take a few minutes...")).toBeInTheDocument();
   });
 });

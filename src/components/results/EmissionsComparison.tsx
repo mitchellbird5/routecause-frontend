@@ -4,7 +4,7 @@ import { useEffect, useState, useRef } from "react";
 import { EmissionEquivalentRow } from "@/types/emissions.types";
 import { fetchEmissionsComparison } from "@/services/emissionsService";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { emissionsIcons } from "@/styles/emissions_icons";
+import { emissionsIcons } from "@/styles/results/emissionsIcons";
 import { Result } from "@/types/result.types";
 import { showPopup } from "../warnings/Popup";
 
@@ -178,7 +178,7 @@ const EmissionCard = ({
       <ul className="emissions-card-values-list">
         {row.emission_equivalent_value.map((v, index) => (
           <li key={index}>
-            {index + 1}. {v.toFixed(2)} {row.emission_equivalent_unit}
+            ({index + 1}) {v.toFixed(2)} {row.emission_equivalent_unit}
           </li>
         ))}
       </ul>

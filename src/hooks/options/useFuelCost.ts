@@ -18,8 +18,8 @@ export function useFuelCost() {
       setFuelCost(value);
     } else {
       showPopup(
-        'Input Error',
-        'Invalid fuel price input.'
+        'Invalid fuel price input.',
+        'Input Error'
       )
     }
   };

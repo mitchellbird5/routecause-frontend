@@ -22,8 +22,8 @@ export function useTripPlanner() {
         setTripVersion((v) => v + 1);
       } catch {
         showPopup(
-          "Unexpected Error",
-          "An unexpected error has occured."
+          "Route Error",
+          "Unable to provide route for current locations."
         )
         setTripResult(null)
       } finally {

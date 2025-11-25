@@ -5,6 +5,10 @@
   display: flex;
 }
 
+.leaflet-container {
+  cursor: move !important; /* default cursor */
+}
+
 .map-section > .leaflet-container {
   width: 100%;
   height: 100%;
@@ -36,6 +40,11 @@
   font-size: 12px; /* optional: adjust size */
 }
 
+.polyline-hover-pointer {
+  cursor: auto !important;  /* override any default Leaflet cursor */
+  pointer-events: all !important;      /* make sure hover/click still works */
+}
+
 /* =========================
    MAP LOADING OVERLAY
    ========================= */
@@ -64,6 +73,16 @@
   height: 40px;
   animation: spin 1s linear infinite;
 }
+
+.map-panel-overlay-wrapper {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events:none;
+}
+
 
 /* Spinner animation */
 @keyframes spin {

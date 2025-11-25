@@ -1,17 +1,23 @@
 "use client";
 
-import { useEffect, useRef, useMemo, useState, useCallback } from "react";
+import React, { useEffect, useRef, useMemo, useState, useCallback } from "react";
 import { MapContainer, TileLayer, Polyline } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
-import { Stops, OsrmRoute } from "../../types/trip.types";
+import { Stops, Route, WayCategorySummary } from "../../types/trip.types";
 import { Latitude, Longitude } from "../../types/distance.types";
 import { RefreshCw, Trash2 } from "lucide-react";
 import { DraggableMarker } from "../map/MapMarker";
-import { registerMapWarningPortal } from "../warnings/MapWarning";
+import { handleRoute } from "@/lib/handleRoute";
+import { pickColorForValue } from "../../types/trip.types";
+import { ORS_WAYCATEGORY } from "@/types/trip.types";
+import Legend from "../map/MapLegend";
+import RouteHoverPopup from "../map/RouteHoverPanel";
 
-interface MapComponentProps {
-  routeCoords?: OsrmRoute;
+export interface MapComponentProps {
+  routeCoords: Route | [];
+  wayCategoryValues: number[][] | null;
+  wayCategorySummary: Record<string, WayCategorySummary> | null;
   stops?: Stops;
   height?: string;
   width?: string;
@@ -25,7 +31,9 @@ interface MapComponentProps {
 }
 
 export default function MapComponent({
-  routeCoords = [],
+  routeCoords,
+  wayCategoryValues,
+  wayCategorySummary,
   stops = [],
   height = "100%",
   width = "100%",
@@ -43,6 +51,8 @@ export default function MapComponent({
   const userInteractingRef = useRef(false);
   const hoverRef = useRef(false);
   const hasAutoFittedRef = useRef(false);
+  const [routeHover, setRouteHover] = useState(false);
+  const [mousePos, setMousePos] = useState<{ x: number; y: number } | null>(null);
 
   const validCoords = useMemo(
     () => stops.map((s) => s.coords).filter((c) => c.latitude !== 0 && c.longitude !== 0),
@@ -116,11 +126,58 @@ export default function MapComponent({
     }
   }, [routeComplete, onRoutePlotComplete]);
 
-  useEffect(() => {
-    const portal = document.querySelector<HTMLElement>(".map-warning-portal");
-    if (portal) registerMapWarningPortal(portal);
-  }, []);
+  const categorisedRouteCoords = useMemo(() => {
+    if (!wayCategoryValues || wayCategoryValues.length === 0) return null;
+    if (!routeCoords || routeCoords.length === 0) return null;
 
+    return handleRoute(routeCoords, wayCategoryValues);
+  }, [routeCoords, wayCategoryValues]);
+
+  useEffect(() => {
+    if (!mapRef.current || !categorisedRouteCoords) return;
+    const map = mapRef.current;
+
+    const handleMouseMove = (e: L.LeafletMouseEvent) => {
+      const tolerance = 10; // pixels
+      const point = map.latLngToContainerPoint(e.latlng);
+
+      const isNearRoute = categorisedRouteCoords.some(seg =>
+        seg.coordinates.some((coord, i) => {
+          if (i === seg.coordinates.length - 1) return false;
+          const next = seg.coordinates[i + 1];
+          const p1 = map.latLngToContainerPoint([coord.latitude, coord.longitude]);
+          const p2 = map.latLngToContainerPoint([next.latitude, next.longitude]);
+          const dist = L.LineUtil.pointToSegmentDistance(point, p1, p2);
+          return dist <= tolerance;
+        })
+      );
+
+      if (isNearRoute) setRouteHover(true);
+      else setRouteHover(false);
+    };
+
+    map.on("mousemove", handleMouseMove);
+    map.on("mouseout", () => setRouteHover(false));
+
+    return () => {
+      map.off("mousemove", handleMouseMove);
+      map.off("mouseout", () => setRouteHover(false));
+    };
+  }, [mapRef, categorisedRouteCoords]);
+
+  useEffect(() => {
+    if (!mapRef.current) return;
+
+    const map = mapRef.current;
+
+    const close = () => setRouteHover(false);
+    
+    map.on("click", close);
+
+    return () => {
+      map.off("click", close);
+    };
+  }, []);
 
   return (
     <div className="map-section">
@@ -129,7 +186,7 @@ export default function MapComponent({
           <div className="map-loading-overlay">
             <div className="map-spinner" aria-label="Map Section Spinner"></div>
             <p className="text-black !important text-center">
-              This can sometimes take several minutes...
+              This can sometimes take a few minutes...
             </p>
           </div>
         )}
@@ -151,10 +208,63 @@ export default function MapComponent({
             attribution='&copy; <a href="https://www.openrouteservice.org">OpenRouteService</a> by <a href="https://www.heigit.org/">HeiGIT</a> | &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           />
 
-          {routeCoords.length > 0 && (
+          {categorisedRouteCoords && categorisedRouteCoords.map((seg, i) => (
+            <React.Fragment key={i}>
+              <Polyline
+                positions={seg.coordinates.map(c => [c.latitude, c.longitude])}
+                pathOptions={{
+                  color: pickColorForValue(seg.wayCategoryValue),
+                  weight: 3,
+                  opacity: 0.9
+                }}
+              />
+
+              {/* Invisible hit area */}
+              <Polyline
+                positions={seg.coordinates.map(c => [c.latitude, c.longitude])}
+                pathOptions={{
+                  color: 'transparent', // invisible
+                  weight: 30,           // large hit area
+                  opacity: 0,
+                  className: "polyline-hover-pointer",
+                  interactive: true
+                }}
+                eventHandlers={
+                  isMobile?
+                    {
+                      click: (e) => {
+                        const { clientX, clientY } = (e as L.LeafletMouseEvent).originalEvent;
+                        setMousePos({ x: clientX, y: clientY });
+                        setRouteHover(true);
+                      },
+                    } :
+                    {
+                      mouseover: (e) => {
+                        const target = e.target.getElement();
+                        if (target) target.style.cursor = 'auto';  
+                        setRouteHover(true);
+                        setMousePos({ x: e.originalEvent.clientX, y: e.originalEvent.clientY });
+                      },
+                      mouseout: (e) => {
+                        const target = e.target.getElement();
+                        if (target) target.style.cursor = '';
+                        setRouteHover(false);
+                        setMousePos(null); // reset on exit
+                      },
+                    }
+                }
+              />
+            </React.Fragment>
+          ))}
+
+          {/* fallback */}
+          {!categorisedRouteCoords && routeCoords.length > 0 && (
             <Polyline
               positions={routeCoords.map(({ latitude, longitude }) => [latitude, longitude] as [number, number])}
-              pathOptions={{ color: "#0070f3" }}
+              pathOptions={{
+                color: "#0070f3",
+                className: "polyline-hover-pointer"
+              }}
             />
           )}
 
@@ -184,7 +294,29 @@ export default function MapComponent({
               draggable={!isMobile}
             />
           ))}
+
         </MapContainer>
+
+        {routeHover && wayCategorySummary && categorisedRouteCoords && (
+          <div className="map-panel-overlay-wrapper">
+            <RouteHoverPopup 
+              summaryData={wayCategorySummary} 
+              position={mousePos} 
+            />
+          </div>
+        )}
+
+
+        {categorisedRouteCoords && (
+          <Legend 
+            categories={ORS_WAYCATEGORY} 
+            values={[
+              ...new Set(
+                categorisedRouteCoords.map(c => c.wayCategoryValue)
+              )
+            ]}
+          />
+        )}
 
         <div className="map-button-overlay" style={{ pointerEvents: tripLoading ? "none" : "auto" }}>
           <button className="map-button reset-map-button" onClick={fitAllBounds}>

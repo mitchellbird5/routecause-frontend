@@ -62,6 +62,10 @@ describe("ResultsPanel", () => {
     hours: 2,
     minutes: 15,
     route: [],
+    wayCategory: {
+      summary: {},
+      values: [],
+    },
   };
 
   let mockSetEmissionsLoaded: jest.Mock;
@@ -80,6 +84,7 @@ describe("ResultsPanel", () => {
         loading={false}
         setEmissionsLoaded={mockSetEmissionsLoaded}
         resultsRef={mockResultsRef}
+        costEntered={true}
       />
     );
 
@@ -96,6 +101,7 @@ describe("ResultsPanel", () => {
         loading={true}
         setEmissionsLoaded={mockSetEmissionsLoaded}
         resultsRef={mockResultsRef}
+        costEntered={true}
       />
     );
 
@@ -115,6 +121,7 @@ describe("ResultsPanel", () => {
         loading={false}
         setEmissionsLoaded={mockSetEmissionsLoaded}
         resultsRef={mockResultsRef}
+        costEntered={true}
       />
     );
 
@@ -138,6 +145,7 @@ describe("ResultsPanel", () => {
         loading={false}
         setEmissionsLoaded={mockSetEmissionsLoaded}
         resultsRef={mockResultsRef}
+        costEntered={true}
       />
     );
 
@@ -163,6 +171,7 @@ describe("ResultsPanel", () => {
         loading={false}
         setEmissionsLoaded={mockSetEmissionsLoaded}
         resultsRef={mockResultsRef}
+        costEntered={true}
       />
     );
 
@@ -177,6 +186,7 @@ describe("ResultsPanel", () => {
         loading={false}
         setEmissionsLoaded={mockSetEmissionsLoaded}
         resultsRef={mockResultsRef}
+        costEntered={true}
       />
     );
 
@@ -194,6 +204,7 @@ describe("ResultsPanel", () => {
         loading={false}
         setEmissionsLoaded={mockSetEmissionsLoaded}
         resultsRef={mockResultsRef}
+        costEntered={true}
       />
     );
 

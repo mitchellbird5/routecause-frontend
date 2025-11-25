@@ -1,5 +1,5 @@
 import { renderHook, act } from "@testing-library/react";
-import { useFuelCost } from "@/hooks/useFuelCost";
+import { useFuelCost } from "@/hooks/options/useFuelCost";
 import { showPopup } from "@/components/warnings/Popup";
 
 jest.mock("@/components/warnings/Popup", () => ({
@@ -69,8 +69,8 @@ describe("useFuelCost hook", () => {
     });
 
     expect(showPopup).toHaveBeenCalledWith(
-      "Input Error",
-      "Invalid fuel price input."
+      "Invalid fuel price input.",
+      "Input Error"
     );
 
     // fuelCost should not change

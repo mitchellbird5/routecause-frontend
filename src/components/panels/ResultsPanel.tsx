@@ -59,7 +59,7 @@ export default function ResultsPanel({
               <div className="emissions-comparison-loading">
                 <div aria-label="Results Section Spinner" className="spinner" />
                 <p className="text-white text-center">
-                  This can sometimes take several minutes...
+                  This can sometimes take a few minutes...
                 </p>
               </div>
             ) : (

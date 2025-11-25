@@ -77,6 +77,7 @@ describe("ResultsPanel Integration", () => {
         loading={false} 
         setEmissionsLoaded={setEmissionsLoaded} 
         resultsRef={resultsRef} 
+        costEntered={false}
       />
     );
 
@@ -84,7 +85,7 @@ describe("ResultsPanel Integration", () => {
     const tripTable = screen.getByRole("table", { name: /Trip Results/i });
     const tripWithin = within(tripTable);
 
-    expect(await tripWithin.findByText("123.45")).toBeInTheDocument();
+    expect(await tripWithin.findByText("123.45 km")).toBeInTheDocument();
     expect(tripWithin.getByText("2")).toBeInTheDocument(); // Hours
     expect(tripWithin.getByText("30")).toBeInTheDocument(); // Minutes
 
@@ -104,6 +105,7 @@ describe("ResultsPanel Integration", () => {
         loading={false} 
         setEmissionsLoaded={setEmissionsLoaded} 
         resultsRef={resultsRef} 
+        costEntered={false}
       />
     );
 
@@ -127,6 +129,7 @@ describe("ResultsPanel Integration", () => {
         loading={false} 
         setEmissionsLoaded={setEmissionsLoaded} 
         resultsRef={resultsRef} 
+        costEntered={false}
       />
     );
 
@@ -152,6 +155,7 @@ describe("ResultsPanel Integration", () => {
         loading={false} 
         setEmissionsLoaded={setEmissionsLoaded} 
         resultsRef={resultsRef} 
+        costEntered={false}
       />
     );
 

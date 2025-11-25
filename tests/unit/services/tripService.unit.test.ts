@@ -38,6 +38,11 @@ describe("fetchTripResults", () => {
       { latitude: -36.892045, longitude: 174.846594 },
       { latitude: -36.900000, longitude: 174.850000 },
     ],
+    wayCategory: {
+      summary: {},
+      values: [],
+    },
+    
   };
 
   it("returns TripResult for successful API call", async () => {

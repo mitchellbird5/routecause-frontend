@@ -1,5 +1,5 @@
 import { renderHook, act } from "@testing-library/react";
-import { useCurrency } from "@/hooks/useCurrency";
+import { useCurrency } from "@/hooks/options/useCurrency";
 
 describe("useCurrency hook", () => {
   beforeEach(() => {

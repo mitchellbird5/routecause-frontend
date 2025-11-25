@@ -2,23 +2,26 @@
 
 import { useMemo } from "react";
 import dynamic from "next/dynamic";
-import { useStops } from "@/hooks/useStops";
-import { useTripPlanner } from "@/hooks/useTripPlanner";
-import { useAutoScroll } from "@/hooks/useAutoScroll";
+import { useStops } from "@/hooks/trip/useStops";
+import { useTripPlanner } from "@/hooks/trip/useTripPlanner";
+import { useAutoScroll } from "@/hooks/options/useAutoScroll";
 import HeaderBar from "../components/panels/HeaderBar";
 import ResultsPanel from "@/components/panels/ResultsPanel";
-import { useMapState } from "@/hooks/useMap";
+import { useMapState } from "@/hooks/map/useMap";
 import { VehicleTripPanel } from "@/components/panels/VehicleTripPanel";
-import { useCurrency } from "@/hooks/useCurrency";
-import { useFuelCost } from "@/hooks/useFuelCost";
+import { useCurrency } from "@/hooks/options/useCurrency";
+import { useFuelCost } from "@/hooks/options/useFuelCost";
 import {
   createClearStopResults,
   createClearTrip,
   createHandleMarkerDragEnd,
 } from "@/lib/tripHandlers";
-import { useAutoRecalculate } from "@/hooks/useAutoRecalculate";
-import { useVehicleLoading } from "@/hooks/useVehicleLoading";
-import { useResults } from "@/hooks/useResults";
+import { useAutoRecalculate } from "@/hooks/trip/useAutoRecalculate";
+import { useVehicleLoading } from "@/hooks/vehicle/useVehicleLoading";
+import { useResults } from "@/hooks/results/useResults";
+import { useCategorisedRoute } from "@/hooks/trip/useCategorisedRoute";
+import { useNoCategorySelect } from "@/hooks/options/useNoCategoryFuelValue";
+import { useCursorWhileAny } from "@/lib/setCursor";
 
 const DynamicMap = dynamic(() => import("../components/panels/MapPanel"), { ssr: false });
 
@@ -102,19 +105,34 @@ export default function Home() {
     tripVersion,
   });
 
+  const {selectedNoCategoryFuelValue, setSelectedNoCategoryFuelValue} = useNoCategorySelect();
+
   const results = useResults(
     tripResult,
     selectedVehicles,
-    parseInt(fuelCost, 10)
+    parseInt(fuelCost, 10),
+    selectedNoCategoryFuelValue
   )
+
+  const {useCategories, setUseCategories} = useCategorisedRoute();
+
+  useCursorWhileAny([
+    vehicleLoading,
+    tripLoading,
+    shouldRecalculate
+  ]);
 
   return (
     <div className="trip-planner-container-dark">
       <HeaderBar
         autoScrollEnabled={autoScrollEnabled}
         setAutoScrollEnabled={setAutoScrollEnabled}
+        useCategories={useCategories}
+        setUseCategories={setUseCategories}
         currency={currency}
         updateCurrency={updateCurrency}
+        selectedNoCategoryFuelValue={selectedNoCategoryFuelValue}
+        setSelectedNoCategoryFuelValue={setSelectedNoCategoryFuelValue}
       />
 
       <div className="main-panel">
@@ -143,6 +161,8 @@ export default function Home() {
         <div className="panel map-panel">
           <DynamicMap
             routeCoords={tripResult?.route || []}
+            wayCategoryValues={tripResult?.wayCategory.values || null}
+            wayCategorySummary={tripResult?.wayCategory.summary || null}
             stops={stops}
             setHoveredStopIndex={setHoveredStopIndex}
             isDraggingMarker={isDraggingMarker}

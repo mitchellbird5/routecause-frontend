@@ -3,7 +3,7 @@
   color: var(--color-text);
   padding: var(--spacing-lg);
   border-radius: var(--radius-md);
-  width: 25%;
+  width: max-content;
   max-height: 80vh;
   overflow-y: auto;
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
@@ -29,12 +29,23 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 5rem;
+}
+
+.dropdown-menu {
+  vertical-align: center;
+  gap: 0;
+  padding: 0;
+  margin: 0;
+  transform: translateY(-12.5%);
 }
 
 .option-label {
   font-size: 1rem;
   font-weight: 500;
   color: var(--color-text);
+  display: flex;
+  align-items: center;
 }
 
 /* Toggle switch (same as before) */
@@ -81,4 +92,11 @@ input:checked + .slider {
 
 input:checked + .slider:before {
   transform: translateX(26px);
+}
+
+.selected-fuel-category {
+  width: 200px; /* or whatever fixed size you want */
+  white-space: nowrap; /* prevent wrapping inside the button */
+  overflow: hidden;
+  text-overflow: ellipsis;
 }

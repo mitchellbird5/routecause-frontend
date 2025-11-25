@@ -35,7 +35,7 @@ export default function CurrencySelector({ selectedCurrency, onCurrencyChange }:
   }, []);
 
   return (
-    <>
+    <div className="dropdown-menu">
       <div className="custom-select" ref={wrapperRef}>
         <div
           className={`selected-option ${open ? "open" : ""}`}
@@ -75,6 +75,6 @@ export default function CurrencySelector({ selectedCurrency, onCurrencyChange }:
           </ul>,
           document.body
         )}
-    </>
+    </div>
   );
 }

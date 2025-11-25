@@ -3,19 +3,28 @@
 import { useState } from "react";
 import License from "../header/License";
 import OptionsTab from "../header/Options";
+import { FuelCategoryType } from "@/types/fuelCategory.types";
 
 interface HeaderBarProps {
   autoScrollEnabled: boolean;
   setAutoScrollEnabled: (value: boolean) => void;
+  useCategories: boolean;
+  setUseCategories: (value: boolean) => void;
   currency: string;
   updateCurrency: (symbol: string) => void;
+  selectedNoCategoryFuelValue: FuelCategoryType;
+  setSelectedNoCategoryFuelValue: (category: FuelCategoryType) => void;
 }
 
 export default function HeaderBar({ 
   autoScrollEnabled, 
   setAutoScrollEnabled,
+  useCategories,
+  setUseCategories,
   currency,
-  updateCurrency 
+  updateCurrency,
+  selectedNoCategoryFuelValue,
+  setSelectedNoCategoryFuelValue 
 }: HeaderBarProps) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -28,8 +37,12 @@ export default function HeaderBar({
           <OptionsTab 
             autoScrollEnabled={autoScrollEnabled} 
             setAutoScrollEnabled={setAutoScrollEnabled} 
+            useCategories={useCategories}
+            setUseCategories={setUseCategories}
             currency={currency}
             updateCurrency={updateCurrency}
+            selectedNoCategoryFuelValue={selectedNoCategoryFuelValue}
+            setSelectedNoCategoryFuelValue={setSelectedNoCategoryFuelValue}
           />
         </div>
         <button
@@ -58,8 +71,12 @@ export default function HeaderBar({
               <OptionsTab 
                 autoScrollEnabled={autoScrollEnabled} 
                 setAutoScrollEnabled={setAutoScrollEnabled} 
+                useCategories={useCategories}
+                setUseCategories={setUseCategories}
                 currency={currency}
                 updateCurrency={updateCurrency}
+                selectedNoCategoryFuelValue={selectedNoCategoryFuelValue}
+                setSelectedNoCategoryFuelValue={setSelectedNoCategoryFuelValue}
               />
             </div>
           </div>

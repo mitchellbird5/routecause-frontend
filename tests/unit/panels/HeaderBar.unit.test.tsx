@@ -1,5 +1,6 @@
 import { render, screen, fireEvent, within } from "@testing-library/react";
 import HeaderBar from "@/components/panels/HeaderBar";
+import { FuelCategoryType } from "@/types/fuelCategory.types";
 
 // Mock child components
 jest.mock("@/components/header/License", () => () => <button>License</button>);
@@ -9,13 +10,35 @@ jest.mock("@/components/header/Options", () => ({ autoScrollEnabled, setAutoScro
 
 describe("HeaderBar", () => {
   let setAutoScrollEnabled: jest.Mock;
+  let setUseCategories: jest.Mock;
+  let updateCurrency: jest.Mock;
+  let setSelectedNoCategoryFuelValue: jest.Mock;
 
   beforeEach(() => {
     setAutoScrollEnabled = jest.fn();
+    setUseCategories = jest.fn();
+    updateCurrency = jest.fn();
+    setSelectedNoCategoryFuelValue = jest.fn();
   });
 
+  function renderForm() {
+    const mockProps = {
+      autoScrollEnabled: true,
+      setAutoScrollEnabled,
+      useCategories: true,
+      setUseCategories,
+      currency: "NZD",
+      updateCurrency,
+      selectedNoCategoryFuelValue: "Petrol" as FuelCategoryType,
+      setSelectedNoCategoryFuelValue,
+    };
+
+    render(<HeaderBar {...mockProps} />);
+  }
+
+
   it("renders header title and child buttons", () => {
-    render(<HeaderBar autoScrollEnabled={true} setAutoScrollEnabled={setAutoScrollEnabled} />);
+    renderForm();
 
     expect(screen.getByText("RouteCause")).toBeInTheDocument();
     expect(screen.getAllByText("License")[0]).toBeInTheDocument(); // header License button
@@ -24,7 +47,7 @@ describe("HeaderBar", () => {
   });
 
   it("opens mobile menu when menu button is clicked", () => {
-    render(<HeaderBar autoScrollEnabled={true} setAutoScrollEnabled={setAutoScrollEnabled} />);
+    renderForm();
     fireEvent.click(screen.getByLabelText("Open menu"));
 
     const mobileMenuElement = document.querySelector(".mobile-side-menu");
@@ -37,7 +60,7 @@ describe("HeaderBar", () => {
   });
 
   it("closes mobile menu when close button is clicked", () => {
-    render(<HeaderBar autoScrollEnabled={true} setAutoScrollEnabled={setAutoScrollEnabled} />);
+    renderForm();
     fireEvent.click(screen.getByLabelText("Open menu"));
 
     const mobileMenuElement = document.querySelector(".mobile-side-menu");
@@ -50,7 +73,7 @@ describe("HeaderBar", () => {
   });
 
   it("closes mobile menu when overlay is clicked", () => {
-    render(<HeaderBar autoScrollEnabled={true} setAutoScrollEnabled={setAutoScrollEnabled} />);
+    renderForm();
     fireEvent.click(screen.getByLabelText("Open menu"));
 
     const overlayElement = document.querySelector(".mobile-side-menu-overlay");
@@ -61,7 +84,7 @@ describe("HeaderBar", () => {
   });
 
   it("does not close mobile menu when clicking inside menu", () => {
-    render(<HeaderBar autoScrollEnabled={true} setAutoScrollEnabled={setAutoScrollEnabled} />);
+    renderForm();
     fireEvent.click(screen.getByLabelText("Open menu"));
 
     const mobileMenuElement = document.querySelector(".mobile-side-menu");
@@ -72,7 +95,7 @@ describe("HeaderBar", () => {
   });
 
   it("toggles mobile menu multiple times", () => {
-    render(<HeaderBar autoScrollEnabled={true} setAutoScrollEnabled={setAutoScrollEnabled} />);
+    renderForm();
     const menuButton = screen.getByLabelText("Open menu");
 
     fireEvent.click(menuButton);
@@ -86,7 +109,19 @@ describe("HeaderBar", () => {
   });
 
   it("passes correct props to OptionsTab (mocked)", () => {
-    render(<HeaderBar autoScrollEnabled={false} setAutoScrollEnabled={setAutoScrollEnabled} />);
+    const mockProps = {
+      autoScrollEnabled: false,
+      setAutoScrollEnabled,
+      useCategories: true,
+      setUseCategories,
+      currency: "NZD",
+      updateCurrency,
+      selectedNoCategoryFuelValue: "Petrol" as FuelCategoryType,
+      setSelectedNoCategoryFuelValue,
+    };
+
+    render(<HeaderBar {...mockProps} />);
+
     expect(screen.getAllByText("Options")[0]).toBeInTheDocument();
   });
 });

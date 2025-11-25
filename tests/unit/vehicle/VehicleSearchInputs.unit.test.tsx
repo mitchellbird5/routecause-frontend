@@ -7,7 +7,6 @@ describe("VehicleSearchInputs", () => {
   const setModel = jest.fn((v) => (model = v));
   const setYear = jest.fn((v) => (year = v));
   const onClear = jest.fn();
-  const onSearch = jest.fn();
 
   const renderForm = () =>
     render(

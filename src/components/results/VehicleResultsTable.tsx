@@ -33,7 +33,7 @@ export default function VehicleResultsTable({
       <h2 className="results-title">Vehicle Calculations</h2>
 
         <table 
-          className="results-table"
+          className="vehicle-results-table"
           aria-label="Vehicle Calculations"
         >
           <thead>

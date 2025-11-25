@@ -1,5 +1,6 @@
 .custom-marker {
   position: relative;
+  cursor: grab;
 }
 
 @media (max-width: 768px) {
@@ -15,4 +16,16 @@
   display: flex;
   justify-content: center;
   align-items: center;
+}
+
+.custom-marker:active {
+  cursor: grabbing; /* Shows grabbing icon while dragging */
+}
+
+.leaflet-marker-icon.custom-marker {
+  cursor: grab !important;  /* override Leaflet's default pointer */
+}
+
+.leaflet-marker-icon.custom-marker:active {
+  cursor: grabbing !important;
 }
