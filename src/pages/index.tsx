@@ -57,6 +57,8 @@ export default function Home() {
     setTripLoading,
     emissionsLoaded,
     setEmissionsLoaded,
+    snapRadius,
+    setSnapRadius
   } = useTripPlanner();
 
   const {
@@ -136,6 +138,9 @@ export default function Home() {
         updateCurrency={updateCurrency}
         selectedNoCategoryFuelValue={selectedNoCategoryFuelValue}
         setSelectedNoCategoryFuelValue={setSelectedNoCategoryFuelValue}
+        snapRadius={snapRadius}
+        setSnapRadius={setSnapRadius}
+        setShouldRecalculate={setShouldRecalculate}
       />
 
       <div className="main-panel">

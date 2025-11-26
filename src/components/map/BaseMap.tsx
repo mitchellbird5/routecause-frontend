@@ -15,7 +15,6 @@ interface BaseMapProps {
   categorisedRouteCoords: CategorisedRoute[] | null;
   setMousePos: (pos: { x: number; y: number} | null) => void;
   setRouteHover: (v: boolean) => void;
-  setHoverRef: (v: boolean) => void;
   setHoveredStopIndex?: (i: number | null) => void;
   isDraggingMarker?: boolean;
   setIsDraggingMarker?: (dragging: boolean) => void;
@@ -31,7 +30,6 @@ export default function BaseMap({
   categorisedRouteCoords,
   setMousePos,
   setRouteHover,
-  setHoverRef,
   setHoveredStopIndex,
   onMarkerDragEnd,
   isDraggingMarker,
@@ -43,7 +41,6 @@ export default function BaseMap({
 
   return (
     <>
-      <div className="map-warning-portal" />
       <MapContainer
         ref={mapRef}
         style={{ height: "100%", width: "100%" }}
@@ -78,11 +75,9 @@ export default function BaseMap({
               !isMobile
                 ? {
                     mouseover: () => {
-                      setHoverRef(true);
                       setHoveredStopIndex?.(i);
                     },
                     mouseout: () => {
-                      setHoverRef(false);
                       if (!isDraggingMarker) setHoveredStopIndex?.(null);
                     },
                   }

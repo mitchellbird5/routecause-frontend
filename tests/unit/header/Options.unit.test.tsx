@@ -18,12 +18,16 @@ describe("OptionsTab", () => {
   let updateCurrency: jest.Mock;
   let setUseCategories: jest.Mock;
   let setSelectedNoCategoryFuelValue: jest.Mock;
+  let setSnapRadius: jest.Mock;
+  let setShouldRecalculate: jest.Mock;
 
   beforeEach(() => {
     setAutoScrollEnabled = jest.fn();
     updateCurrency = jest.fn();
     setUseCategories = jest.fn();
     setSelectedNoCategoryFuelValue = jest.fn();
+    setSnapRadius = jest.fn();
+    setShouldRecalculate = jest.fn();
     document.body.className = "";
     localStorage.clear();
   });
@@ -37,6 +41,9 @@ describe("OptionsTab", () => {
     updateCurrency,
     selectedNoCategoryFuelValue: "City" as FuelCategoryType,
     setSelectedNoCategoryFuelValue,
+    snapRadius: 1000,
+    setSnapRadius,
+    setShouldRecalculate
   });
 
   it("renders the settings button", () => {
@@ -72,6 +79,9 @@ describe("OptionsTab", () => {
         updateCurrency={updateCurrency}
         selectedNoCategoryFuelValue={"City" as FuelCategoryType}
         setSelectedNoCategoryFuelValue={setSelectedNoCategoryFuelValue}
+        snapRadius={1000}
+        setSnapRadius={setSnapRadius}
+        setShouldRecalculate={setShouldRecalculate}
       />
     );
     fireEvent.click(screen.getByRole("button"));
@@ -121,6 +131,9 @@ describe("OptionsTab", () => {
           updateCurrency={() => {}}
           selectedNoCategoryFuelValue="City"
           setSelectedNoCategoryFuelValue={() => {}}
+          snapRadius={1000}
+          setSnapRadius={setSnapRadius}
+          setShouldRecalculate={setShouldRecalculate}
         />
       );
     };
@@ -157,6 +170,9 @@ describe("OptionsTab", () => {
           updateCurrency={() => {}}
           selectedNoCategoryFuelValue="City"
           setSelectedNoCategoryFuelValue={() => {}}
+          snapRadius={1000}
+          setSnapRadius={setSnapRadius}
+          setShouldRecalculate={setShouldRecalculate}
         />
       );
     };
@@ -230,5 +246,66 @@ describe("CurrencySelector", () => {
 
     const activeOption = screen.getByText("$", { selector: "li.active" });
     expect(activeOption).toHaveClass("active");
+  });
+});
+
+describe("OptionsTab Snap Radius input", () => {
+  let setSnapRadius: jest.Mock;
+  let setShouldRecalculate: jest.Mock;
+
+  beforeEach(() => {
+    setSnapRadius = jest.fn();
+    setShouldRecalculate = jest.fn();
+  });
+
+  const renderComponent = (snapRadiusValue = 1000) => {
+    render(
+      <OptionsTab
+        autoScrollEnabled={false}
+        setAutoScrollEnabled={() => {}}
+        useCategories={false}
+        setUseCategories={() => {}}
+        currency="$"
+        updateCurrency={() => {}}
+        selectedNoCategoryFuelValue="City"
+        setSelectedNoCategoryFuelValue={() => {}}
+        snapRadius={snapRadiusValue}
+        setSnapRadius={setSnapRadius}
+        setShouldRecalculate={setShouldRecalculate}
+      />
+    );
+
+    fireEvent.click(screen.getByRole("button")); // open modal
+  };
+
+  it("renders snap radius input with initial value", () => {
+    renderComponent(2500);
+    const input = screen.getByDisplayValue("2500") as HTMLInputElement;
+    expect(input).toBeInTheDocument();
+    expect(input.value).toBe("2500");
+  });
+
+  it("updates value when user types", () => {
+    renderComponent(1000);
+    const input = screen.getByDisplayValue("1000") as HTMLInputElement;
+
+    fireEvent.change(input, { target: { value: "5000" } });
+    expect(setSnapRadius).toHaveBeenCalledWith(5000);
+  });
+
+  it("calls setShouldRecalculate when Enter is pressed", () => {
+    renderComponent(1000);
+    const input = screen.getByDisplayValue("1000") as HTMLInputElement;
+
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(setShouldRecalculate).toHaveBeenCalledWith(true);
+  });
+
+  it("calls setShouldRecalculate when Escape is pressed", () => {
+    renderComponent(1000);
+    const input = screen.getByDisplayValue("1000") as HTMLInputElement;
+
+    fireEvent.keyDown(input, { key: "Escape" });
+    expect(setShouldRecalculate).toHaveBeenCalledWith(true);
   });
 });

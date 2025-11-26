@@ -100,3 +100,10 @@ input:checked + .slider:before {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+.option-text-input {
+  width: auto;          
+  /* min-width: 20px;        */
+  text-align: right;
+  font-family: inherit;  
+}

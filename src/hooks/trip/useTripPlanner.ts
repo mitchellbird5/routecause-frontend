@@ -10,6 +10,18 @@ export function useTripPlanner() {
   const [tripLoading, setTripLoading] = useState(false);
   const [tripVersion, setTripVersion] = useState(0);
   const [emissionsLoaded, setEmissionsLoaded] = useState<Record<string, boolean>>({});
+  const [snapRadius, setSnapRadiusValue] = useState<number>(1000);
+
+  function setSnapRadius(
+    radius: number
+  ) {
+    if (radius>25e3) {
+      showPopup("Error", "Snap radius must be less than 25km.");
+      return;
+    }
+    setSnapRadiusValue(radius);
+  }
+
 
   const planTrip = useCallback(
     async (stops: Stops) => {
@@ -17,6 +29,7 @@ export function useTripPlanner() {
       try {
         const data = await fetchTripResults(
           stops.map((s) => s.coords),
+          snapRadius
         );
         setTripResult(data);
         setTripVersion((v) => v + 1);
@@ -30,7 +43,7 @@ export function useTripPlanner() {
         setTripLoading(false);
       }
     },
-    []
+    [snapRadius]
   );
 
   const clearTripResults = () => setTripResult(null);
@@ -44,5 +57,7 @@ export function useTripPlanner() {
     setTripLoading,
     emissionsLoaded,
     setEmissionsLoaded,
+    snapRadius,
+    setSnapRadius
   };
 }

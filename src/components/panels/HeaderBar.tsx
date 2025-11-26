@@ -14,6 +14,9 @@ interface HeaderBarProps {
   updateCurrency: (symbol: string) => void;
   selectedNoCategoryFuelValue: FuelCategoryType;
   setSelectedNoCategoryFuelValue: (category: FuelCategoryType) => void;
+  snapRadius: number;
+  setSnapRadius: (v: number) => void;
+  setShouldRecalculate: (v: boolean) => void;
 }
 
 export default function HeaderBar({ 
@@ -24,7 +27,10 @@ export default function HeaderBar({
   currency,
   updateCurrency,
   selectedNoCategoryFuelValue,
-  setSelectedNoCategoryFuelValue 
+  setSelectedNoCategoryFuelValue,
+  snapRadius,
+  setSnapRadius,
+  setShouldRecalculate
 }: HeaderBarProps) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -43,6 +49,9 @@ export default function HeaderBar({
             updateCurrency={updateCurrency}
             selectedNoCategoryFuelValue={selectedNoCategoryFuelValue}
             setSelectedNoCategoryFuelValue={setSelectedNoCategoryFuelValue}
+            snapRadius={snapRadius}
+            setSnapRadius={setSnapRadius}
+            setShouldRecalculate={setShouldRecalculate}
           />
         </div>
         <button
@@ -77,6 +86,9 @@ export default function HeaderBar({
                 updateCurrency={updateCurrency}
                 selectedNoCategoryFuelValue={selectedNoCategoryFuelValue}
                 setSelectedNoCategoryFuelValue={setSelectedNoCategoryFuelValue}
+                snapRadius={snapRadius}
+                setSnapRadius={setSnapRadius}
+                setShouldRecalculate={setShouldRecalculate}
               />
             </div>
           </div>
