@@ -17,10 +17,12 @@ export const fetchTripResults = async(
       }),
   });
 
-  if (res.status === 520) { 
+  if (res.status === 500) { 
     const data = await res.json();
-    showMapWarning(`⚠ ${data.error}`)
-    return null;
+    if (typeof data.error === "string" && data.error.includes("ORS snap request failed")){
+      showMapWarning(`⚠ ${data.error}`)
+      return null;
+    }
   }
 
   const errorResult = await handleApiError(res);
