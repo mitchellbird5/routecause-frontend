@@ -17,6 +17,9 @@ interface OptionsProps {
   updateCurrency: (symbol: string) => void;
   selectedNoCategoryFuelValue: FuelCategoryType;
   setSelectedNoCategoryFuelValue: (category: FuelCategoryType) => void;
+  snapRadius: number;
+  setSnapRadius: (v: number) => void;
+  setShouldRecalculate: (v: boolean) => void;
 }
 
 export default function OptionsTab({ 
@@ -27,7 +30,10 @@ export default function OptionsTab({
   currency,
   updateCurrency,
   selectedNoCategoryFuelValue,
-  setSelectedNoCategoryFuelValue 
+  setSelectedNoCategoryFuelValue,
+  snapRadius,
+  setSnapRadius,
+  setShouldRecalculate 
 }: OptionsProps) {
   const [isVisible, setIsVisible] = useState(false);
 
@@ -96,6 +102,23 @@ export default function OptionsTab({
               />
             </div>
           }
+
+          <div className="option-row">
+            <span className="option-label">Route Snap Radius (m)</span>
+            <input
+              type="text"
+              className="option-text-input"
+              value={snapRadius}
+              onChange={(e) => setSnapRadius(Number(e.target.value))}
+              style={{ width: `${snapRadius.toString().length}ch` }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === "Escape") {
+                  setShouldRecalculate(true);
+                  e.currentTarget.blur(); 
+                }
+              }}
+            />
+          </div>
 
         </div>
       </div>

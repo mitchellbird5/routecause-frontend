@@ -1,24 +1,20 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect } from "react";
 import { Route } from "@/types/trip.types";
-import { useMapInteractionGuards } from "./useMapInteractionGuards";
 import { useRouteComplete } from "./useRouteComplete";
+import { Coordinates } from "@/types/distance.types";
 
 export function useFitAllBounds(
   mapRef: React.MutableRefObject<L.Map | null>,
-  validCoords: {latitude:number;longitude:number}[],
+  validCoords: Coordinates[],
   routeCoords: Route,
   tripLoading: boolean,
   onRoutePlotComplete?: () => void,
-  isDraggingMarker?: boolean,
 ) {
-  const [hoverRef, setHoverRef] = useState(false);
-  const [userInteractingRef, setUserInteractingRef] = useState(false);
 
   const setRouteComplete = useRouteComplete(onRoutePlotComplete)
 
   const fitAllBounds = useCallback(() => {
     if (!mapRef.current) return;
-    if (userInteractingRef || isDraggingMarker || hoverRef) return;
 
     const coords = [...validCoords, ...routeCoords].filter(
       c => c.latitude !== 0 && c.longitude !== 0
@@ -41,23 +37,21 @@ export function useFitAllBounds(
   }, [
     validCoords, 
     routeCoords, 
-    isDraggingMarker,
     mapRef, 
-    hoverRef,
-    userInteractingRef,
     setRouteComplete, 
   ]);
 
   // --- Auto-fit on route/stops change ---
   useEffect(() => {
     fitAllBounds();
-  }, [validCoords, routeCoords, tripLoading, fitAllBounds]);
-
-  // --- Track map interactions ---
-  useMapInteractionGuards(mapRef, setUserInteractingRef)
+  }, [
+    validCoords, 
+    routeCoords, 
+    tripLoading,
+    fitAllBounds
+  ]);
 
   return {
     fitAllBounds,
-    setHoverRef
   };
 }

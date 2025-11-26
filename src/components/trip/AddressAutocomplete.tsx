@@ -114,8 +114,10 @@ export default function AddressAutocomplete({
         onKeyDown={(e) => {
           if (e.key === "Enter") {
             e.preventDefault();
-            // don't trigger the click handler on suggestion — this is manual submit
             handleManualSelect();
+          }
+          if (e.key === "Escape") {
+            e.currentTarget.blur(); 
           }
         }}
       />

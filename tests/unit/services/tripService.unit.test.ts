@@ -52,14 +52,17 @@ describe("fetchTripResults", () => {
       json: jest.fn().mockResolvedValue(mockTripResult),
     });
 
-    const result = await fetchTripResults(mockLocations);
+    const result = await fetchTripResults(mockLocations, 1000);
 
     expect(global.fetch).toHaveBeenCalledWith(
-      "http://mock-api/api/trip",
+      "http://mock-api/api/route",
       expect.objectContaining({
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ locations: mockLocations }),
+        body: JSON.stringify({ 
+          locations: mockLocations,
+          radius: 1000 
+        }),
       })
     );
 
@@ -74,7 +77,7 @@ describe("fetchTripResults", () => {
       json: jest.fn().mockResolvedValue(errorData),
     });
 
-    const result = await fetchTripResults(mockLocations);
+    const result = await fetchTripResults(mockLocations, 1000);
 
     expect(showMapWarning).toHaveBeenCalledWith("⚠ Server down");
     expect(result).toBeNull();
@@ -88,7 +91,7 @@ describe("fetchTripResults", () => {
       json: jest.fn().mockResolvedValue({}),
     });
 
-    await fetchTripResults(mockLocations);
+    await fetchTripResults(mockLocations, 1000);
 
     expect(handleApiError).toHaveBeenCalled();
   });
@@ -96,6 +99,6 @@ describe("fetchTripResults", () => {
   it("handles fetch rejection gracefully", async () => {
     (global.fetch as jest.Mock).mockRejectedValue(new Error("Network error"));
 
-    await expect(fetchTripResults(mockLocations)).rejects.toThrow("Network error");
+    await expect(fetchTripResults(mockLocations, 1000)).rejects.toThrow("Network error");
   });
 });

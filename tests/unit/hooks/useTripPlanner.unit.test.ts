@@ -50,7 +50,8 @@ describe("useTripPlanner", () => {
       [
         { latitude: 1, longitude: 1 }, 
         { latitude: 2, longitude: 2 }
-      ]
+      ],
+      1000
     );
     expect(result.current.tripResult).toEqual(mockResult);
     expect(result.current.tripVersion).toBe(1);

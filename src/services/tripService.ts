@@ -6,12 +6,14 @@ import { handleApiError } from "@/lib/handleError";
 
 export const fetchTripResults = async(
     locations: Coordinates[],
+    radius: number
 ): Promise<TripResult | null> => {
-  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/trip`, {
+  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/route`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        locations
+        locations,
+        radius
       }),
   });
 

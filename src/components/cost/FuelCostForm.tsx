@@ -25,6 +25,11 @@ function FuelCostForm({
               value={fuelCost}
               onChange={(e) => setFuelCost(e.target.value)}
               className="standard-input"
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === "Escape") {
+                  e.currentTarget.blur(); 
+                }
+              }}
             />
             <button
               onClick={() => onClear()}

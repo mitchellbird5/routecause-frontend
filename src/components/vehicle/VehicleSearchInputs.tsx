@@ -30,6 +30,11 @@ export function VehicleSearchInputs({
           value={make}
           onChange={(e) => setMake(e.target.value)}
           className="vehicle-input standard-input"
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === "Escape") {
+              e.currentTarget.blur(); 
+            }
+          }}
         />
         <button
           onClick={() => onClear("make")}
@@ -47,6 +52,11 @@ export function VehicleSearchInputs({
           value={model}
           onChange={(e) => setModel(e.target.value)}
           className="vehicle-input standard-input"
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === "Escape") {
+              e.currentTarget.blur(); 
+            }
+          }}
         />
         <button
           onClick={() => onClear("model")}
@@ -64,6 +74,11 @@ export function VehicleSearchInputs({
           value={year}
           onChange={(e) => setYear(e.target.value)}
           className="vehicle-input standard-input"
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === "Escape") {
+              e.currentTarget.blur(); 
+            }
+          }}
         />
         <button
           onClick={() => onClear("year")}
