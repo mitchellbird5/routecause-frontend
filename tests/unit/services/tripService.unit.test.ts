@@ -70,16 +70,16 @@ describe("fetchTripResults", () => {
     expect(result).toEqual(mockTripResult);
   });
 
-  it("shows map warning and returns null for status 520", async () => {
-    const errorData = { error: "Server down" };
+  it("shows map warning and returns null for status 500", async () => {
+    const errorData = { error: "ORS snap request failed 25km" };
     (global.fetch as jest.Mock).mockResolvedValue({
-      status: 520,
+      status: 500,
       json: jest.fn().mockResolvedValue(errorData),
     });
 
     const result = await fetchTripResults(mockLocations, 1000);
 
-    expect(showMapWarning).toHaveBeenCalledWith("⚠ Server down");
+    expect(showMapWarning).toHaveBeenCalledWith("⚠ ORS snap request failed 25km");
     expect(result).toBeNull();
     expect(handleApiError).not.toHaveBeenCalled();
   });
