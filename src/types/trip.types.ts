@@ -19,6 +19,22 @@ export type WayCategory = {
   values: number[][]
 }
 
+export type OrsRouteRaw = {
+  routes: Array<{
+    geometry: string;
+    summary: {
+      distance: number;
+      duration: number;
+    };
+    extras?: {
+      waycategory?: {
+        summary: Array<{ value: number; distance: number; amount: number }>;
+        values: number[][];
+      };
+    };
+  }>;
+};
+
 export type TripResult = { 
   hours: number;
   minutes: number;
@@ -80,4 +96,34 @@ export function pickColorForValue(value: number): string {
   }
 
   return "#999"; // fallback
+}
+
+export function decodeWayCategorySummary(
+  summary: Array<{ value: number; distance: number; amount: number }>
+): Record<string, WayCategorySummary> {
+  const result: Record<string, WayCategorySummary> = {};
+
+  for (const { value, distance, amount } of summary) {
+    if (value === 0) {
+      result[ORS_WAYCATEGORY[0].name] = {
+        distance_km: distance / 1000,
+        percentage: amount,
+      };
+      continue;
+    }
+
+    // For non-zero: break into bits
+    for (const bit of Object.keys(ORS_WAYCATEGORY).map(Number)) {
+      if (bit === 0) continue;
+      if ((value & bit) === bit) {
+        const name = ORS_WAYCATEGORY[bit].name ?? `Unknown (${bit})`;
+        result[name] = {
+          distance_km: distance / 1000,
+          percentage: amount,
+        };
+      }
+    }
+  }
+
+  return result;
 }
