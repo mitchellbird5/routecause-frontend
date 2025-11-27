@@ -3,6 +3,7 @@ import { showMapWarning } from "@/components/warnings/MapWarning";
 import { handleApiError } from "@/lib/handleError";
 import { TripResult } from "@/types/trip.types";
 import { Coordinates } from "@/types/distance.types";
+import polyline from "@mapbox/polyline";
 
 jest.mock("@/components/warnings/MapWarning", () => ({
   showMapWarning: jest.fn(),
@@ -10,6 +11,10 @@ jest.mock("@/components/warnings/MapWarning", () => ({
 
 jest.mock("@/lib/handleError", () => ({
   handleApiError: jest.fn(),
+}));
+
+jest.mock("@mapbox/polyline", () => ({
+  decode: jest.fn(),
 }));
 
 describe("fetchTripResults", () => {
@@ -30,27 +35,32 @@ describe("fetchTripResults", () => {
     { latitude: -36.900000, longitude: 174.850000 },
   ];
 
-  const mockTripResult: TripResult = {
-    hours: 1,
-    minutes: 30,
-    distance_km: 120,
-    route: [
-      { latitude: -36.892045, longitude: 174.846594 },
-      { latitude: -36.900000, longitude: 174.850000 },
+  const mockOrsResponse = {
+    routes: [
+      {
+        geometry: "encoded-polyline",
+        summary: { distance: 120000, duration: 5400 },
+        extras: { waycategory: { summary: [], values: [] } },
+      },
     ],
-    wayCategory: {
-      summary: {},
-      values: [],
-    },
-    
   };
+
+  const decodedPolyline = [
+    { latitude: -36.892045, longitude: 174.846594 },
+    { latitude: -36.900000, longitude: 174.850000 },
+  ];
 
   it("returns TripResult for successful API call", async () => {
     (global.fetch as jest.Mock).mockResolvedValue({
       status: 200,
       ok: true,
-      json: jest.fn().mockResolvedValue(mockTripResult),
+      json: jest.fn().mockResolvedValue(mockOrsResponse),
     });
+    (polyline.decode as jest.Mock).mockReturnValue([
+      [-36.892045, 174.846594],
+      [-36.900000, 174.850000],
+    ]);
+    (handleApiError as jest.Mock).mockResolvedValue(true);
 
     const result = await fetchTripResults(mockLocations, 1000);
 
@@ -59,18 +69,25 @@ describe("fetchTripResults", () => {
       expect.objectContaining({
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ 
+        body: JSON.stringify({
           locations: mockLocations,
-          radius: 1000 
+          radius: 1000,
+          options: { extra_info: ["waycategory"] },
         }),
       })
     );
 
     expect(handleApiError).toHaveBeenCalled();
-    expect(result).toEqual(mockTripResult);
+    expect(result).toEqual({
+      hours: 1,
+      minutes: 30,
+      distance_km: 120,
+      route: decodedPolyline,
+      wayCategory: { summary: {}, values: [] },
+    });
   });
 
-  it("shows map warning and returns null for status 500", async () => {
+  it("shows map warning and returns null for status 500 ORS snap error", async () => {
     const errorData = { error: "ORS snap request failed 25km" };
     (global.fetch as jest.Mock).mockResolvedValue({
       status: 500,
@@ -84,7 +101,7 @@ describe("fetchTripResults", () => {
     expect(handleApiError).not.toHaveBeenCalled();
   });
 
-  it("calls handleApiError for non-520 errors", async () => {
+  it("calls handleApiError for non-500 errors", async () => {
     (global.fetch as jest.Mock).mockResolvedValue({
       status: 400,
       ok: false,
